@@ -27,6 +27,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1626;font-family:'B
 #plasma.on{transform:translateY(4px);box-shadow:0 2px 0 #4a1a9a,0 0 30px #d9a0ff}
 #plasma.wait{filter:grayscale(.6) brightness(.8)}
 #sWho,#sText,#msg,#hint{text-transform:uppercase}
+/* fighting-game energy bars for the final battle */
+#vs{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);width:min(94%,760px);display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+#vs .side{flex:1;display:flex;flex-direction:column;gap:3px}
+#vs .side.r{align-items:flex-end}
+#vs .nm{font-size:clamp(12px,2.4vw,17px);letter-spacing:1px}
+#vs .bar{position:relative;width:100%;height:clamp(16px,2.8vw,24px);background:#2a0e14;border:3px solid #fff;border-radius:6px;box-shadow:0 3px 0 rgba(0,0,0,.45);overflow:hidden;transform:skewX(-14deg)}
+#vs .side.r .bar{transform:skewX(14deg)}
+#vs .trail,#vs .fill{position:absolute;top:0;bottom:0;transition:width .12s}
+#vs .trail{background:#ff3b2f;transition:width .9s ease-out .25s}
+#vs .side.l .trail,#vs .side.l .fill{left:0}
+#vs .side.r .trail,#vs .side.r .fill{right:0}
+#vs .fill.me{background:linear-gradient(#ffe066,#f2a51a)}
+#vs .fill.boss{background:linear-gradient(#ffe066,#f2a51a)}
+#vs .fill.low{background:linear-gradient(#ff8a5a,#e8431a)}
+#vs .ct{font-size:clamp(12px,2.2vw,16px)}
+#vs .ko{font-size:clamp(18px,3.4vw,28px);color:#ffd84a;padding:0 2px}
+body.vsOn #msg{top:33%}
+@media (orientation:portrait){#vs{top:calc(max(8px,env(safe-area-inset-top)) + 96px)}}
 #gauge{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 34px);transform:translateX(-50%);width:min(460px,70vw);height:28px;border-radius:14px;background:#4a3d55;border:4px solid #fff;z-index:5;pointer-events:none}
 #gZone{position:absolute;top:0;bottom:0;background:#ffcc33;border-radius:8px}
 #gMark{position:absolute;top:-16px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #fff;margin-left:-12px}
@@ -57,7 +75,7 @@ h1 span{color:#e8631a}
 @media (max-width:560px){#levels{grid-template-columns:repeat(2,1fr)}}
 .lv{border:4px solid #3a2a4a;border-radius:16px;background:#ff7a1a;color:#fff;font-family:inherit;font-weight:800;cursor:pointer;padding:6px 4px;line-height:1.1;box-shadow:0 5px 0 #2a1d36}
 .lv b{display:block;font-size:30px}.lv span{display:block;font-size:13px}.lv i{display:block;font-style:normal;font-size:13px;min-height:16px}
-.lv.done{background:#f2b51e}.lv.next{animation:pulse 1s ease-in-out infinite}.lv[disabled]{background:#9a9288;cursor:not-allowed;box-shadow:0 5px 0 #6a625a}
+.lv.done{background:#f2b51e}.lv.free{background:#7a2cff;grid-column:1/-1}.lv.next{animation:pulse 1s ease-in-out infinite}.lv[disabled]{background:#9a9288;cursor:not-allowed;box-shadow:0 5px 0 #6a625a}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #ruota{position:fixed;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 80px);text-align:center;z-index:7;pointer-events:none}
 #ruota span{background:rgba(255,255,255,.9);color:#2a1d36;font-weight:800;border-radius:12px;padding:3px 12px;font-size:14px}
@@ -68,6 +86,7 @@ h1 span{color:#e8631a}
 <a id="home" class="tb" href="index.html" aria-label="Torna ai giochi">🏠 Giochi</a>
 <button id="audio" class="tb" aria-label="Audio">🔊</button>
 <button id="mapBtn" class="tb hidden" aria-label="Livelli">🗺️</button>
+<div id="vs" class="hidden"><div class="side l"><div class="nm">🐉 BRACE</div><div class="bar"><div class="trail" id="vsMeT"></div><div class="fill me" id="vsMe"></div></div><div class="ct" id="vsMeC"></div></div><div class="ko">VS</div><div class="side r"><div class="nm">GUARDIANO 🗿</div><div class="bar"><div class="trail" id="vsBoT"></div><div class="fill boss" id="vsBo"></div></div><div class="ct" id="vsBoC"></div></div></div>
 <div id="hud" class="hidden"><span class="pill" id="hInfo"></span><span class="pill" id="hHp"></span></div>
 <div id="msg"></div>
 <div id="hint"></div>
@@ -478,12 +497,12 @@ let cur=null;
 function go(s){if(cur){if(cur.exit)cur.exit();if(cur.scene&&cur.scene!==s.scene)disposeScene(cur.scene)}
   ptrs.clear();for(const k in keys)keys[k]=false;cur=s;fitCam(s.cam);
   ['#hud','#msg','#hint'].forEach(q=>$(q).classList.toggle('hidden',s.ui!=='level'));$('#msg').textContent='';$('#hint').textContent=s.hint||'';
-  $('#gauge').classList.add('hidden');setAct(null);plEl.classList.toggle('hidden',!s.plasma);$('#mapBtn').classList.toggle('hidden',!(s.ui==='level'||s.ui==='story'));
+  $('#gauge').classList.add('hidden');setAct(null);plEl.classList.toggle('hidden',!s.plasma);$('#vs').classList.toggle('hidden',!s.vs);document.body.classList.toggle('vsOn',!!s.vs);$('#mapBtn').classList.toggle('hidden',!(s.ui==='level'||s.ui==='story'));
   $('#story').classList.toggle('hidden',s.ui!=='story');$('#result').classList.add('hidden');$('#mapUI').classList.toggle('hidden',s.ui!=='map');
   if(s.enter)s.enter()}
 $('#mapBtn').addEventListener('click',()=>{sfx('tap');go(mapScene())});
-const TITLES=['','Il Bosco delle Nebbie','Un amico da conquistare','La toppa del fabbro','Il primo volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra'];
-const ICONS=['','🌫️','🐟','🔨','🌊','🏆','⛈️','💎','🗿'];
+const TITLES=['','Il Bosco delle Nebbie','Un amico da conquistare','La toppa del fabbro','Il primo volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','Gioco libero'];
+const ICONS=['','🌫️','🐟','🔨','🌊','🏆','⛈️','💎','🗿','🌍'];
 let msgTimer=null;
 function say(s,d){const m=$('#msg');m.textContent=s;m.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.style.opacity=0},(d||2.4)*1000)}
 function baseLevel(n,o){return Object.assign({n,ui:'level',hp:3,maxhp:3,showHp:true,inv:0,over:false,t:0,hint:'',info:''},o)}
@@ -628,10 +647,9 @@ function level3(){const s=newScene('#2a1c18'),cam=new THREE.PerspectiveCamera(52
    Shared forward flight (levels 4, 6, 7): Brace at z=0 flies toward -Z,
    the world moves toward the camera.
    ===================================================================== */
-const XR=7,YMIN=1.6,YMAX=10;
-function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace({rider:true,torn:true,patch:true,fly:true});br.rotation.y=Math.PI;br.scale.setScalar(.8);s.add(br);
-  const waves=[];for(let i=0;i<70;i++)waves.push(mesh(G.box(rand(.6,1.6),.05,.15),mat(o.wave||'#e8f4ff',{transparent:true,opacity:.6}),s,rand(-40,40),.06,rand(-150,10)));
-  L.d=d;L.br=br;L.waves=waves;L.speed=o.speed||30;L.dist=0;
+/* plasma breath rig, shared by the story flights and free play; the beam follows Brace's heading */
+const QFLIP=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
+function plasmaRig(L,s,br){
   /* plasma breath: a white laser core inside a violet glow, straight ahead (button PLASMA, or P / X) */
   const PG=new THREE.CylinderGeometry(1,1,1,16,1,true);PG.rotateX(Math.PI/2);PG.translate(0,0,-.5);
   const pCore=new THREE.Mesh(PG,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:1,depthWrite:false,fog:false}));
@@ -643,10 +661,16 @@ function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace
   L.plasma=()=>{if(L.over||L.pCool>0)return;L.pT=.45;L.pCool=.8;sfx('plasma');L.shake=.15;const m=braceMouth(br);
     if(L.plasmaHit)L.plasmaHit(m.x,m.y);burst(L,m,10,'#d9a0ff',4,.35)};
   function plasmaStep(dt){if(L.pCool>0){L.pCool-=dt;plEl.classList.toggle('wait',L.pCool>0)}
-    if(L.pT>0){L.pT-=dt;const k=Math.max(0,L.pT/.45),m=braceMouth(br),len=70;pBeam.visible=true;pBeam.position.copy(m);
+    if(L.pT>0){L.pT-=dt;const k=Math.max(0,L.pT/.45),m=braceMouth(br),len=70;pBeam.visible=true;pBeam.position.copy(m);br.getWorldQuaternion(pBeam.quaternion);pBeam.quaternion.multiply(QFLIP);
       const w=.5+.5*Math.sin(L.t*60);pCore.scale.set(.09+.03*w,.09+.03*w,len);pGlow.scale.set(.55*k+.15,.55*k+.15,len);pOut.scale.set(1.2*k+.25,1.2*k+.25,len*.95);pBall.scale.setScalar(.45+.25*w);
       pCore.material.opacity=Math.min(1,k*2);pGlow.material.opacity=.6*k;pOut.material.opacity=.32*k;pBall.material.opacity=.9*k;pLight.position.copy(m);pLight.intensity=3*k}
     else{pBeam.visible=false;pLight.intensity=0}}
+  return plasmaStep}
+const XR=7,YMIN=1.6,YMAX=10;
+function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace({rider:true,torn:true,patch:true,fly:true});br.rotation.y=Math.PI;br.scale.setScalar(.8);s.add(br);
+  const waves=[];for(let i=0;i<70;i++)waves.push(mesh(G.box(rand(.6,1.6),.05,.15),mat(o.wave||'#e8f4ff',{transparent:true,opacity:.6}),s,rand(-40,40),.06,rand(-150,10)));
+  L.d=d;L.br=br;L.waves=waves;L.speed=o.speed||30;L.dist=0;
+  const plasmaStep=plasmaRig(L,s,br);
   L.fly=dt=>{const ox=d.x;if(!L.over){const st=steer();let tx=null,ty=null;
       if(st){tx=clamp(st.nx*XR*1.25,-XR,XR);ty=clamp(YMIN+(st.ny+1)/2*(YMAX-YMIN)*1.15-.6,YMIN,YMAX)}
       if(tx!==null){const m=16*dt;d.x+=clamp(tx-d.x,-m,m);d.y+=clamp(ty-d.y,-m,m)}
@@ -777,7 +801,7 @@ function level8(){const s=newScene('#5a2430',30,110),cam=new THREE.PerspectiveCa
   for(let i=0;i<8;i++){const p=mesh(G.cyl(rand(1.5,3),rand(1.5,3),.1,12),matB('#ff6a1a'),s,rand(-30,30),.06,rand(-60,10));if(Math.abs(p.position.x)<9&&p.position.z>-30)p.position.x+=p.position.x<0?-12:12}
   for(let i=0;i<14;i++){const r=rand(2,5);mesh(G.dod(r),mat('#2e2228'),s,(i%2?1:-1)*rand(18,40),r*.4,rand(-70,0))}
   const gd=makeGuardian();gd.position.set(0,0,-19);s.add(gd);const GU=gd.userData;
-  const L=baseLevel(8,{scene:s,cam,hp:5,maxhp:5,ri:0,runeHp:[3,3,3],phase:'fight',fireT:1,throwT:2.5,helpT:8,helper:null,balls:[],rocks:[],gt:0,stag:0,dz:0,endT:0,
+  const L=baseLevel(8,{scene:s,cam,vs:true,showHp:false,hp:5,maxhp:5,ri:0,runeHp:[3,3,3],phase:'fight',fireT:1,throwT:2.5,helpT:8,helper:null,balls:[],rocks:[],gt:0,stag:0,dz:0,endT:0,
     hint:'Metti Brace davanti alla runa che brilla: il fuoco parte da solo! (Spazio o 🔥 = fuoco in più)'});
   flight(L,{speed:0});L.speed=0;L.waves.forEach(w=>w.visible=false);
   const tgtPos=V3();function runePos(i){GU.runes[i].getWorldPosition(tgtPos);return tgtPos}
@@ -788,7 +812,7 @@ function level8(){const s=newScene('#5a2430',30,110),cam=new THREE.PerspectiveCa
       if(L.ri>=3){L.phase='heart';L.rocks.forEach(r=>s.remove(r.m));L.rocks=[];setAct(null);say('Il Guardiano si calma! Porta il Cuore nel suo petto!',3.5);setHint(L,'Vola dentro il cerchio azzurro nel petto del Guardiano!')}
       else{setRune(gd,L.ri,1);say(['Una runa è calma! Ora quella sul petto!','Ancora una, sulla fronte!'][L.ri-1],2.4)}}}
   L.plasmaHit=(x,y)=>{L.rocks=L.rocks.filter(r=>{if(Math.abs(r.m.position.x-x)<2.4&&Math.abs(r.m.position.y-y)<2.4){burst(L,r.m.position,16,'#d9a0ff',6,.6);s.remove(r.m);return false}return true});
-    if(L.phase==='fight'){const rp=runePos(L.ri);if(Math.abs(rp.x-x)<2.6&&Math.abs(rp.y-y)<2.6){burst(L,rp,20,'#d9a0ff',6,.7);runeHit(rp.clone())}}};
+    if(L.phase==='fight'){const rp=runePos(L.ri);if(Math.abs(rp.x-x)<3.2&&Math.abs(rp.y-y)<3.2){burst(L,rp,20,'#d9a0ff',6,.7);runeHit(rp.clone())}}};
   const NAMES={felce:'Maeve e Felce',bolla:'Tobi e Bolla',miele:'Nessa e Miele'};let hk=0;
   L.enter=()=>{say('Calma le 3 rune del Guardiano!',3);musicStart('boss');sfx('roar');setAct('🔥','#e8431a',()=>shoot(true));[0,1,2].forEach(i=>setRune(gd,i,i===0?1:0))};
   L.update=dt=>{common(L,dt);const d=L.d;L.gt+=dt*(L.phase==='fight'?1:.3);if(L.stag>0)L.stag-=dt;
@@ -807,10 +831,72 @@ function level8(){const s=newScene('#5a2430',30,110),cam=new THREE.PerspectiveCa
     if(L.phase!=='fight'){const c=Math.min(1,(L.t-0)*.5);GU.EYE.color.set('#7fe8ff');GU.glow.material.opacity=L.phase==='heart'?.5+.4*Math.sin(L.t*6):0;}
     if(L.phase==='heart'&&!L.over){const hp=V3();GU.heart.getWorldPosition(hp);const m=braceMouth(L.br);if(m.distanceTo(hp)<3.2){L.phase='end';GU.heart.visible=true;sfx('crystal');sfx('ding');burst(L,hp,40,'#8fe9ff',8,1.2);say('Il Cuore di Cristallo è tornato a casa!',4);L.stars=L.hp>=5?3:L.hp>=3?2:1;win(L,3.2)}}
     if(L.phase==='end'){L.endT+=dt;L.dz=lerp(L.dz,-4,dt);gd.position.y=lerp(gd.position.y,-2.5,dt*.8);GU.mouth.scale.x=1.6;hemi.color.set('#cfe8ff');s.background.lerp(new THREE.Color('#7aa0d8'),dt*.5);s.fog.color.copy(s.background)}
-    L.info=L.phase==='fight'?`Rune calmate: ${L.ri} / 3`:'Il Cuore di Cristallo'};
+    L.info=L.phase==='fight'?`Rune calmate: ${L.ri} / 3`:'Il Cuore di Cristallo';vsBars()};
+  function vsBars(){const me=Math.max(0,L.hp)/L.maxhp,left=L.phase==='fight'?L.runeHp.reduce((a,b)=>a+Math.max(0,b),0):0,bo=left/9;
+    const W=v=>(v*100).toFixed(1)+'%';$('#vsMe').style.width=W(me);$('#vsMeT').style.width=W(me);$('#vsBo').style.width=W(bo);$('#vsBoT').style.width=W(bo);
+    $('#vsMe').classList.toggle('low',me<=.4);$('#vsBo').classList.toggle('low',bo<=.34&&bo>0);
+    $('#vsMeC').textContent='❤️'.repeat(Math.max(0,L.hp))+'🤍'.repeat(Math.max(0,L.maxhp-L.hp));
+    $('#vsBoC').textContent=L.phase==='fight'?`MANCANO ${left} COLPI`:'SCONFITTO! 💎'}
   return L}
 
-const LEVELS=[null,level1,level2,level3,level4,level5,level6,level7,level8];
+
+/* =====================================================================
+   FREE PLAY (unlocked after the last level): walk around Rocciamarina as
+   Brann, climb on Brace whenever you like, fly anywhere, land, climb down.
+   ===================================================================== */
+const HOUSES=[[-9,-8,2.2],[-2,-12,1.8],[6,-9,2.5],[-15,-3,1.9],[13,-14,2]];
+function overLand(x,z){return x>-34&&x<34&&z>-25&&z<13}
+function freePlay(){const s=newScene('#8fd0f2',60,260),cam=new THREE.PerspectiveCamera(52,1,.1,700);lights(s,0xeef8ff,0x5aa24a,1,0xffffff,.75);
+  const V=village(s,{});const vol=volcano3(s,90,-230,1.1);
+  for(let i=0;i<26;i++){const r=rng(i+300),a=r()*Math.PI*2,d=55+r()*90;const g=grp(s,Math.cos(a)*d,0,Math.sin(a)*d);const h=8+r()*16,rr=2+r()*3;mesh(pillarGeo(rr*.8,rr,h),mat('#6e675f'),g,0,h/2,0);const t=mesh(G.sph(rr*.82,20,10),mat('#5f9c4a'),g,0,h,0);t.scale.y=.32}
+  for(let i=0;i<8;i++)cloud3(s,-120+i*34,30+i%3*6,-90-(i%2)*60,3);
+  const brann=makePerson(PEOPLE.brann,{});brann.position.set(-2,0,6);s.add(brann);
+  const br=makeBrace({rider:true,patch:true});br.rotation.order='YXZ';br.position.set(6.5,0,-1);br.rotation.y=-.9;s.add(br);const BU=br.userData;BU.rider.visible=false;
+  const pals=['felce','bolla','miele'].map((k,i)=>{const d=makeSmall(k,{rider:true});s.add(d);return d});
+  const gems=[];function gem(){const r=Math.random;const a=r()*Math.PI*2,d=10+r()*90;const c=mesh(G.oct(.7),mat('#8fe9ff',{emissive:'#2fa6c0'}),s,Math.cos(a)*d,4+r()*30,Math.sin(a)*d-10);c.scale.set(.7,1.3,.7);gems.push(c)}
+  for(let i=0;i<14;i++)gem();
+  const L=baseLevel(9,{scene:s,cam,showHp:false,mode:'walk',gems:0,f:{x:0,y:0,z:0,yaw:0,pitch:0,yr:0},land:0,camYaw:0,hint:''});
+  const plasmaStep=plasmaRig(L,s,br);
+  const cp=V3(),lk=V3();
+  function walkMode(){L.mode='walk';BU.rider.visible=false;brann.visible=true;BU.fly=false;BU.fold=1;br.rotation.x=0;br.rotation.z=0;br.position.y=0;
+    const f=L.f;brann.position.set(f.x+Math.cos(f.yaw)*2.4,0,f.z-Math.sin(f.yaw)*2.4);plEl.classList.add('hidden');
+    setHint(L,'Muoviti trascinando il dito (o con le frecce). Vai vicino a Brace e tocca 🐉 per salire!');setAct(null)}
+  function mount(){if(L.mode!=='walk')return;const f=L.f;f.x=br.position.x;f.z=br.position.z;f.y=0;f.yaw=br.rotation.y;f.pitch=-.5;f.yr=0;L.mode='fly';L.takeoff=1;
+    brann.visible=false;BU.rider.visible=true;BU.fly=true;BU.fold=0;sfx('whoosh');sfx('roar');plEl.classList.remove('hidden');
+    setHint(L,'Trascina il dito per girare, salire e scendere (frecce). PLASMA (P) per sparare, ⬇️ per atterrare.');setAct('⬇️','#3fa34d',land)}
+  function land(){if(L.mode!=='fly')return;if(!overLand(L.f.x,L.f.z)){say("Atterra sopra l'isola!",1.6);sfx('bad');return}L.mode='landing';setAct(null)}
+  L.key=k=>{if(k==='Space'||k==='Enter'){if(L.mode==='fly')land();else if(L.mode==='walk'&&near())mount()}};
+  const near=()=>brann.position.distanceTo(br.position)<4;
+  L.enter=()=>{musicStart('fly');say('Gioco libero! Vai dove vuoi!',2.6);walkMode()};
+  L.update=dt=>{common(L,dt);animVolcano(vol,L.t);const st=steer(),f=L.f;
+    pals.forEach((d,i)=>{const a=L.t*.25+i*2.1,r=24+i*6;d.position.set(Math.cos(a)*r,9+i*3+Math.sin(L.t+i)*1.5,-6+Math.sin(a)*r);d.rotation.y=-a;updSmall(d,L.t)});
+    gems.forEach(c=>c.rotation.y+=dt*2);
+    if(L.mode==='walk'){let mx=kx(),mz=-ky();if(st){const dx=st.nx,dy=st.ny;if(Math.hypot(dx,dy)>.12){mx=dx;mz=-dy}}
+      const m=Math.min(1,Math.hypot(mx,mz)),walking=m>.1;
+      if(walking){const sp=5.5*dt*m,a=Math.atan2(mx,mz);brann.rotation.y=a;let nx=brann.position.x+Math.sin(a)*sp,nz=brann.position.z+Math.cos(a)*sp;
+        nx=clamp(nx,-33,33);nz=clamp(nz,-24,12);for(const h of HOUSES){const dx=nx-h[0],dz=nz-h[1],r=h[2]+.5,d=Math.hypot(dx,dz);if(d<r){nx=h[0]+dx/d*r;nz=h[1]+dz/d*r}}
+        const dx=nx-br.position.x,dz=nz-br.position.z,d=Math.hypot(dx,dz);if(d<2.2){nx=br.position.x+dx/d*2.2;nz=br.position.z+dz/d*2.2}
+        brann.position.x=nx;brann.position.z=nz}
+      animPerson(brann,walking,L.t);BU.fly=false;updBrace(br,L.t);
+      const a=Math.atan2(brann.position.x-br.position.x,brann.position.z-br.position.z);br.rotation.y+=clamp(((a-br.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI,-dt*1.5,dt*1.5);
+      const ok=near();if(ok&&!L.okShown){setAct('🐉','#7a2cff',mount);L.okShown=true;say('Sali su Brace!',1.4)}else if(!ok&&L.okShown){setAct(null);L.okShown=false}
+      cp.set(brann.position.x,6,brann.position.z+10);lk.set(brann.position.x,1.2,brann.position.z-2.5);cam.position.lerp(cp,Math.min(1,dt*5));cam.lookAt(lk)}
+    else{ // flying or landing
+      if(L.mode==='fly'){let tx=kx(),ty=ky();if(st){tx=clamp(st.nx*1.4,-1,1);ty=clamp(st.ny*1.4,-1,1)}
+        if(L.takeoff>0){L.takeoff-=dt;ty=Math.max(ty,.8)}
+        f.yr=lerp(f.yr,-tx*1.5,dt*4);f.yaw+=f.yr*dt;f.pitch=lerp(f.pitch,-ty*.55,dt*3);
+        const sp=16;f.x+=Math.sin(f.yaw)*Math.cos(f.pitch)*sp*dt;f.z+=Math.cos(f.yaw)*Math.cos(f.pitch)*sp*dt;f.y-=Math.sin(f.pitch)*sp*dt;
+        const floor=overLand(f.x,f.z)?1.4:.9;if(f.y<floor){f.y=floor;if(f.pitch>0)f.pitch*=.5}if(f.y>55){f.y=55}
+        const R=Math.hypot(f.x,f.z+6);if(R>175){f.yaw+=dt*1.8;if(!L.edgeT||L.t-L.edgeT>3){say('Torna verso il villaggio!',1.6);L.edgeT=L.t}}
+        BU.fly=true;br.rotation.set(f.pitch*.8,f.yaw,f.yr*.35)}
+      else{f.y=Math.max(0,f.y-dt*Math.max(3,f.y*1.6));f.pitch=lerp(f.pitch,0,dt*4);f.yr=lerp(f.yr,0,dt*4);br.rotation.set(0,f.yaw,0);BU.fly=f.y>.4;
+        if(f.y<=0){br.position.set(f.x,0,f.z);walkMode();sfx('good')}}
+      br.position.set(f.x,f.y,f.z);updBrace(br,L.t);plasmaStep(dt);
+      gems.forEach((c,i)=>{if(c.visible&&c.position.distanceTo(br.position)<2.6){c.visible=false;L.gems++;sfx('crystal');burst(L,c.position,10,'#8fe9ff',3,.6);setTimeout(()=>{c.position.set(rand(-90,90),rand(4,34),rand(-100,80));c.visible=true},6000)}});
+      const fx=Math.sin(f.yaw),fz=Math.cos(f.yaw);cp.set(f.x-fx*10,f.y+3.6-Math.sin(f.pitch)*3,f.z-fz*10);lk.set(f.x+fx*6,f.y+1,f.z+fz*6);cam.position.lerp(cp,Math.min(1,dt*4));cam.lookAt(lk);shakeCam(L)}
+    L.info=`Gioco libero · 💎 ${L.gems}`};
+  return L}
+const LEVELS=[null,level1,level2,level3,level4,level5,level6,level7,level8,freePlay];
 function startLevel(n){go(LEVELS[n]())}
 
 /* =====================================================================
@@ -917,14 +1003,15 @@ function mapScene(){const S=titleScene('map');S.enter=()=>{musicStart('calm');bu
 function buildMap(){const box=$('#levels');box.innerHTML='';for(let n=1;n<=8;n++){const b=document.createElement('button');b.className='lv';const open=n<=SAVE.un,st=SAVE.stars[n]||0;
     if(st)b.classList.add('done');if(n===SAVE.un)b.classList.add('next');b.disabled=!open;
     b.innerHTML=`<b>${open?ICONS[n]:'🔒'}</b>${n}. ${TITLES[n]}<i>${st?'⭐'.repeat(st):''}</i>`;b.onclick=()=>{sfx('tap');startLevel(n)};box.appendChild(b)}
-  $('#mapMsg').textContent=SAVE.un>8?'🏆 Hai completato la storia! Rigioca i livelli per prendere tutte le stelle.':'Scegli un livello: quello che lampeggia è il prossimo!'}
+  {const b=document.createElement('button');b.className='lv free';const open=SAVE.un>8;b.disabled=!open;b.innerHTML=`<b>${open?'🌍':'🔒'}</b>Gioco libero<i>${open?'vola dove vuoi':'finisci la storia'}</i>`;b.onclick=()=>{sfx('tap');startLevel(9)};box.appendChild(b)}
+  $('#mapMsg').textContent=SAVE.un>8?'🏆 Hai completato la storia! Ora puoi giocare libero 🌍 oppure rigiocare i livelli.':'Scegli un livello: quello che lampeggia è il prossimo!'}
 $('#reset').addEventListener('click',()=>{if(confirm('Vuoi ricominciare la storia da capo? I progressi verranno cancellati.')){SAVE={un:1,stars:{},intro:false};store();buildMap()}});
 $('#rewatch').addEventListener('click',()=>{sfx('tap');go(storyScene('intro',()=>go(mapScene())))});
 function progText(){const n=Object.keys(SAVE.stars).length;$('#prog').textContent=n?`Livelli superati: ${Math.min(8,n)} / 8 ⭐`:'';$('#play').textContent=n?'Continua ▶':'Gioca ▶'}
 $('#play').addEventListener('click',()=>{audioInit();sfx('tap');$('#menu').classList.add('hidden');
   if(!SAVE.intro)go(storyScene('intro',()=>{SAVE.intro=true;store();startLevel(1)}));else go(mapScene())});
 const WIN_TXT=['','Hai trovato il drago nero!','Brace ora si fida di te!',"L'ala di Brace è aggiustata!",'Il primo volo è riuscito!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!'];
-function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plEl.classList.add('hidden');$('#rLink').innerHTML='';setAct(null);
+function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plEl.classList.add('hidden');$('#vs').classList.add('hidden');$('#rLink').innerHTML='';setAct(null);
   if(won){const st=clamp(L.stars||3,1,3);SAVE.stars[L.n]=Math.max(SAVE.stars[L.n]||0,st);SAVE.un=Math.max(SAVE.un,L.n+1);store();
     $('#rTit').textContent=`Livello ${L.n} superato!`;$('#rStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#rTxt').textContent=WIN_TXT[L.n];
     $('#rA').textContent='Avanti ▶';$('#rA').onclick=()=>{sfx('tap');go(storyScene('s'+L.n,()=>L.n<8?go(mapScene()):showFinal()))};
@@ -933,7 +1020,7 @@ function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plE
     $('#rA').textContent='↺ Riprova';$('#rA').onclick=()=>{sfx('tap');startLevel(L.n)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())}}}
 function showFinal(){go(titleScene('final'));const r=$('#result');r.classList.remove('hidden');$('#rTit').textContent='🏆 Hai finito la storia!';$('#rStar').textContent='🐉';
   $('#rTxt').textContent='Brann e Brace hanno salvato Rocciamarina. Grazie per aver giocato!';
-  $('#rA').textContent='🗺️ Livelli';$('#rA').onclick=()=>{sfx('tap');go(mapScene())};$('#rB').textContent='🏠 Altri giochi';$('#rB').onclick=()=>{location.href='index.html'};
+  $('#rA').textContent='🌍 Gioco libero';$('#rA').onclick=()=>{sfx('tap');startLevel(9)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())};
   $('#rLink').innerHTML='<a href="libri.html">📚 Scopri i libri di Teo e Leo</a>';sfx('win')}
 
 /* =====================================================================
