@@ -20,9 +20,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1626;font-family:'B
 @media (max-width:600px){#hud{top:calc(max(8px,env(safe-area-inset-top)) + 40px);width:96%}}
 #msg{position:fixed;top:19%;left:0;right:0;text-align:center;z-index:5;pointer-events:none;color:#fff;font-weight:800;font-size:clamp(22px,4.6vw,42px);text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 16px rgba(0,0,0,.4);transition:opacity .3s;padding:0 12px}
 #hint{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.9);z-index:4;pointer-events:none;padding:0 120px}
-@media (max-width:600px){#hint{padding:0 100px 0 10px;text-align:left}}
+@media (max-width:600px){#hint{padding:0 100px 0 110px;text-align:center}}
 #act{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;width:92px;height:92px;border-radius:50%;border:4px solid #fff;background:#ff7a1a;color:#fff;font-size:40px;box-shadow:0 6px 0 #a8440a;cursor:pointer;touch-action:none;font-family:inherit;padding:0}
 #act.on{transform:translateY(4px);box-shadow:0 2px 0 #a8440a}
+#plasma{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;width:92px;height:92px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#fff 0 18%,#c77dff 40%,#7a2cff 100%);color:#fff;font-size:15px;font-weight:800;box-shadow:0 6px 0 #4a1a9a,0 0 22px #b44dff;cursor:pointer;touch-action:none;font-family:inherit;padding:0;text-shadow:0 1px 3px #3a0a7a}
+#plasma.on{transform:translateY(4px);box-shadow:0 2px 0 #4a1a9a,0 0 30px #d9a0ff}
+#plasma.wait{filter:grayscale(.6) brightness(.8)}
+#sWho,#sText,#msg,#hint{text-transform:uppercase}
 #gauge{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 34px);transform:translateX(-50%);width:min(460px,70vw);height:28px;border-radius:14px;background:#4a3d55;border:4px solid #fff;z-index:5;pointer-events:none}
 #gZone{position:absolute;top:0;bottom:0;background:#ffcc33;border-radius:8px}
 #gMark{position:absolute;top:-16px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #fff;margin-left:-12px}
@@ -69,6 +73,7 @@ h1 span{color:#e8631a}
 <div id="hint"></div>
 <div id="gauge" class="hidden"><div id="gZone"></div><div id="gMark"></div></div>
 <button id="act" class="hidden"></button>
+<button id="plasma" class="hidden">PLASMA</button>
 <div id="ruota" class="hidden"><span>📱 Gira il telefono in orizzontale per vedere meglio</span></div>
 
 <div id="menu" class="overlay">
@@ -77,7 +82,7 @@ h1 span{color:#e8631a}
     <p class="sub">Brann, piccolo apprendista fabbro, trova nel bosco un <b>drago nero ferito</b>. Conquista la sua fiducia, aggiustagli l'ala, vola con lui e salva il villaggio! <b>8 livelli in 3D</b> e una storia tutta nuova.</p>
     <div class="comandi">
       <div class="box"><b>📱 Telefono e tablet</b><br>Tocca, tieni premuto e trascina il dito. Ogni livello ti spiega cosa fare.</div>
-      <div class="box"><b>⌨️ Computer</b><br><b>Frecce</b> per muoverti, <b>Spazio</b> per l'azione. Va bene anche il mouse.</div>
+      <div class="box"><b>⌨️ Computer</b><br><b>Frecce</b> per muoverti, <b>Spazio</b> per l'azione, <b>P</b> per il plasma quando voli. Va bene anche il mouse.</div>
     </div>
     <div class="row"><button class="btn" id="play">Gioca ▶</button></div>
     <p class="record" id="prog"></p>
@@ -270,7 +275,7 @@ function makeBrace(o){o=o||{};const g=new THREE.Group(),body=grp(g);
   for(const s of[-1,1]){mesh(G.sph(.09,8,6),EYE,head,.26*s,.08,.22);blob(head,mat('#1a0d00'),.06,.25,1.05,.4,.335*s,.08,.25);
     const br=blob(head,BL2,.1,1,.35,1.05,.23*s,.19,.2);br.rotation.z=-.3*s;
     mesh(G.sph(.03,5,4),EMB,head,.09*s,-.02,.82);
-    const hg=grp(head,.2*s,.24,-.12);const h1=mesh(G.cone(.1,.5,6),HORN,hg,0,.16,-.15);h1.rotation.x=-1.05;const h2=mesh(G.cone(.06,.4,6),HORN,hg,0,.3,-.5);h2.rotation.x=-1.9}
+    const hg=grp(head,.2*s,.24,-.12);const h1=mesh(G.cone(.1,.5,6),HORN,hg,0,.16,-.15);h1.rotation.x=-1.05;const h2=mesh(G.cone(.06,.4,6),s<0?mat('#d42a2a'):HORN,hg,0,.3,-.5);h2.rotation.x=-1.9}
   const crest=[];const addC=(p,x,y,z,sz)=>{const c=mesh(G.oct(sz),CRY,p,x,y,z);c.scale.set(.6,1.4,.6);crest.push(c);return c};
   addC(head,0,.4,-.1,.14);addC(head,0,.34,-.32,.12);
   const backC=[];for(let i=0;i<6;i++)backC.push(addC(body,0,1.86-i*.03,.75-i*.32,lerp(.13,.08,i/5)));
@@ -416,7 +421,7 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
 function pup(e){ptrs.delete(e.pointerId)}cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 function steer(){for(const p of ptrs.values())return p;return null}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&!overlayOpen())e.preventDefault();
-  if(!keys[e.code]){keys[e.code]=true;audioInit();if(!overlayOpen()&&cur&&cur.key)cur.key(e.code)}});
+  if(!keys[e.code]){keys[e.code]=true;audioInit();if(!overlayOpen()&&cur&&cur.key)cur.key(e.code);if(!overlayOpen()&&cur&&cur.plasma&&(e.code==='KeyP'||e.code==='KeyX'))cur.plasma()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptrs.clear();act.held=false});
 const kx=()=>(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
@@ -425,6 +430,9 @@ function overlayOpen(){return!$('#menu').classList.contains('hidden')||!$('#resu
 const act={held:false,tap:null};const actEl=$('#act');
 actEl.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();act.held=true;actEl.classList.add('on');if(act.tap)act.tap()});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>actEl.addEventListener(n,()=>{act.held=false;actEl.classList.remove('on')}));
+const plEl=$('#plasma');
+plEl.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();plEl.classList.add('on');if(cur&&cur.plasma&&!cur.over)cur.plasma()});
+['pointerup','pointercancel','pointerleave'].forEach(n=>plEl.addEventListener(n,()=>plEl.classList.remove('on')));
 function setAct(icon,col,tap){actEl.classList.toggle('hidden',!icon);if(icon){actEl.textContent=icon;actEl.style.background=col||'#ff7a1a'}act.tap=tap||null;act.held=false}
 
 /* =====================================================================
@@ -442,7 +450,7 @@ const SFX={pick(){tone(880,.12,'triangle',.15);tone(1320,.18,'triangle',.12,0,.0
   hit(){noise(.3,.3,500);tone(140,.3,'sawtooth',.1,.5)},clang(){tone(1200,.25,'square',.05,.98);tone(1810,.3,'triangle',.08);noise(.08,.2,4000,0,'highpass')},ding(){tone(1568,.5,'triangle',.12);tone(2350,.4,'sine',.06)},
   chomp(){noise(.08,.25,900);noise(.08,.25,900,.12)},growl(){tone(90,.6,'sawtooth',.12,.8);noise(.6,.12,300)},purr(){for(let i=0;i<5;i++)tone(70,.12,'sawtooth',.06,1,i*.11)},whoosh(){noise(.35,.18,1400,0,'bandpass')},
   stitch(){tone(1000,.06,'square',.05);tone(1400,.06,'square',.04,0,.05)},thunder(){noise(1.4,.35,260)},roar(){tone(110,.9,'sawtooth',.14,.6);tone(165,.9,'square',.05,.6);noise(.9,.2,500)},
-  fire(){noise(.16,.1,2200,0,'bandpass');tone(300,.12,'triangle',.04,2)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,0,i*.12))},lose(){[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.18))},
+  plasma(){tone(1500,.35,'sawtooth',.06,.25);tone(760,.4,'square',.04,.4);noise(.3,.14,3200,0,'bandpass')},fire(){noise(.16,.1,2200,0,'bandpass');tone(300,.12,'triangle',.04,2)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,0,i*.12))},lose(){[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.18))},
   crystal(){[1318,1760,2093].forEach((f,i)=>tone(f,.3,'sine',.08,0,i*.05))},tap(){tone(660,.06,'triangle',.08)}};
 function sfx(n){if(!muto&&AC&&SFX[n])SFX[n]()}
 const MUSIC={timer:null,next:0,step:0,theme:null,name:''};
@@ -470,7 +478,7 @@ let cur=null;
 function go(s){if(cur){if(cur.exit)cur.exit();if(cur.scene&&cur.scene!==s.scene)disposeScene(cur.scene)}
   ptrs.clear();for(const k in keys)keys[k]=false;cur=s;fitCam(s.cam);
   ['#hud','#msg','#hint'].forEach(q=>$(q).classList.toggle('hidden',s.ui!=='level'));$('#msg').textContent='';$('#hint').textContent=s.hint||'';
-  $('#gauge').classList.add('hidden');setAct(null);$('#mapBtn').classList.toggle('hidden',!(s.ui==='level'||s.ui==='story'));
+  $('#gauge').classList.add('hidden');setAct(null);plEl.classList.toggle('hidden',!s.plasma);$('#mapBtn').classList.toggle('hidden',!(s.ui==='level'||s.ui==='story'));
   $('#story').classList.toggle('hidden',s.ui!=='story');$('#result').classList.add('hidden');$('#mapUI').classList.toggle('hidden',s.ui!=='map');
   if(s.enter)s.enter()}
 $('#mapBtn').addEventListener('click',()=>{sfx('tap');go(mapScene())});
@@ -558,7 +566,7 @@ function level2(){const s=newScene('#c3d6c8',14,45),cam=new THREE.PerspectiveCam
     else if(L.phase==='approach'){L.moodT-=dt;if(L.moodT<=0){if(L.mood==='calm'){L.mood='warn';L.moodT=1}else if(L.mood==='warn'){L.mood='alert';L.moodT=1.7;sfx('growl')}else{L.mood='calm';L.moodT=rand(2,3.6)}}
       u.hd=lerp(u.hd,L.mood==='alert'?0:L.mood==='warn'?.55:.85,dt*5);u.angry=L.mood==='alert'?1:0;
       const walking=!L.over&&L.backT<=0&&(act.held||keys.Space||keys.ArrowUp||keys.KeyW);
-      if(L.backT>0){L.backT-=dt;L.bz+=2.2*dt}else if(walking){if(L.mood==='alert'){L.mistakes++;L.backT=.45;sfx('bad');say('Fermo! Aspetta che si calmi...',2)}else L.bz-=1.05*dt}
+      if(L.backT>0){L.backT-=dt;L.bz+=2.2*dt}else if(walking){if(L.mood==='alert'){L.mistakes++;L.backT=.45;sfx('bad');say('Fermo! Aspetta che si calmi...',2)}else L.bz-=1.6*dt}
       L.bz=clamp(L.bz,1.8,6.4);animPerson(brann,walking&&L.mood!=='alert',L.t);
       bang.visible=L.mood==='warn';bang.position.copy(u.head.localToWorld(V3(0,1,0)));
       if(L.bz<=1.8){L.phase='reach';L.reachT=0;setAct(null);bang.visible=false;u.angry=0;pose(brann,'reach');setHint(L,'')}}
@@ -624,6 +632,21 @@ const XR=7,YMIN=1.6,YMAX=10;
 function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace({rider:true,torn:true,patch:true,fly:true});br.rotation.y=Math.PI;br.scale.setScalar(.8);s.add(br);
   const waves=[];for(let i=0;i<70;i++)waves.push(mesh(G.box(rand(.6,1.6),.05,.15),mat(o.wave||'#e8f4ff',{transparent:true,opacity:.6}),s,rand(-40,40),.06,rand(-150,10)));
   L.d=d;L.br=br;L.waves=waves;L.speed=o.speed||30;L.dist=0;
+  /* plasma breath: a white laser core inside a violet glow, straight ahead (button PLASMA, or P / X) */
+  const PG=new THREE.CylinderGeometry(1,1,1,16,1,true);PG.rotateX(Math.PI/2);PG.translate(0,0,-.5);
+  const pCore=new THREE.Mesh(PG,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:1,depthWrite:false,fog:false}));
+  const pGlow=new THREE.Mesh(PG,new THREE.MeshBasicMaterial({color:'#9b30ff',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  const pOut=new THREE.Mesh(PG,new THREE.MeshBasicMaterial({color:'#7a00ff',transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  const pBall=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:'#e2b8ff',transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  const pBeam=grp(s);[pOut,pGlow,pCore,pBall].forEach(m=>pBeam.add(m));pBeam.visible=false;const pLight=new THREE.PointLight(0xb44dff,0,30);s.add(pLight);
+  L.pT=0;L.pCool=0;
+  L.plasma=()=>{if(L.over||L.pCool>0)return;L.pT=.45;L.pCool=.8;sfx('plasma');L.shake=.15;const m=braceMouth(br);
+    if(L.plasmaHit)L.plasmaHit(m.x,m.y);burst(L,m,10,'#d9a0ff',4,.35)};
+  function plasmaStep(dt){if(L.pCool>0){L.pCool-=dt;plEl.classList.toggle('wait',L.pCool>0)}
+    if(L.pT>0){L.pT-=dt;const k=Math.max(0,L.pT/.45),m=braceMouth(br),len=70;pBeam.visible=true;pBeam.position.copy(m);
+      const w=.5+.5*Math.sin(L.t*60);pCore.scale.set(.09+.03*w,.09+.03*w,len);pGlow.scale.set(.55*k+.15,.55*k+.15,len);pOut.scale.set(1.2*k+.25,1.2*k+.25,len*.95);pBall.scale.setScalar(.45+.25*w);
+      pCore.material.opacity=Math.min(1,k*2);pGlow.material.opacity=.6*k;pOut.material.opacity=.32*k;pBall.material.opacity=.9*k;pLight.position.copy(m);pLight.intensity=3*k}
+    else{pBeam.visible=false;pLight.intensity=0}}
   L.fly=dt=>{const ox=d.x;if(!L.over){const st=steer();let tx=null,ty=null;
       if(st){tx=clamp(st.nx*XR*1.25,-XR,XR);ty=clamp(YMIN+(st.ny+1)/2*(YMAX-YMIN)*1.15-.6,YMIN,YMAX)}
       if(tx!==null){const m=16*dt;d.x+=clamp(tx-d.x,-m,m);d.y+=clamp(ty-d.y,-m,m)}
@@ -631,7 +654,7 @@ function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace
     d.vx=lerp(d.vx,(d.x-ox)/Math.max(dt,.001),dt*6);
     br.position.set(d.x,d.y-1.15*.8,0);br.rotation.z=clamp(-d.vx*.05,-.5,.5);br.rotation.x=0;updBrace(br,L.t);blink(L,br);
     for(const w of waves){w.position.z+=L.speed*dt;if(w.position.z>12){w.position.z-=160;w.position.x=rand(-40,40)}}
-    L.cam.position.set(d.x*.55,d.y+3,10.5);L.cam.lookAt(d.x*.75,d.y+.2,-14);shakeCam(L)};
+    L.cam.position.set(d.x*.55,d.y+3,10.5);L.cam.lookAt(d.x*.75,d.y+.2,-14);shakeCam(L);plasmaStep(dt)};
   L.body=()=>V3(d.x,d.y,-.6)}
 
 /* LEVEL 4 — First flight among the sea stacks */
@@ -642,7 +665,8 @@ function level4(){const s=newScene('#9fd4f2',40,170),cam=new THREE.PerspectiveCa
   const LH=lighthouse3(s,0,-9999,false);mesh(G.box(18,3,12),mat('#5aa24a'),LH,0,-1,0);
   function stack(x,z,r,h){const g=grp(s,x,0,z);mesh(pillarGeo(r*.8,r,h),mat('#6e675f'),g,0,h/2,0);const top=mesh(G.sph(r*.82,20,10),mat('#5f9c4a'),g,0,h,0);top.scale.y=.32;
     mesh(G.cyl(r*1.3,r*1.3,.1,10),mat('#e8f4ff',{transparent:true,opacity:.5}),g,0,.08,0);L.obs.push({g,r,h});}
-  L.enter=()=>{say('Vola, Brace! Schiva gli scogli!',3);musicStart('fly')};
+  L.plasmaHit=(x,y)=>{L.obs=L.obs.filter(o=>{const z=o.g.position.z;if(z<0&&z>-75&&Math.abs(o.g.position.x-x)<o.r+1.2&&y<o.h+1){burst(L,V3(o.g.position.x,Math.min(y,o.h),z),26,'#9a8f84',7,.9);burst(L,V3(o.g.position.x,y,z),14,'#d9a0ff',5,.6);s.remove(o.g);sfx('clang');return false}return true})};
+  L.enter=()=>{say('Vola, Brace! Schiva gli scogli! Il PLASMA li fa a pezzi!',3);musicStart('fly')};
   L.update=dt=>{common(L,dt);L.fly(dt);const b=L.body(),sp=L.speed*dt;
     for(const m of sides){m.position.z+=sp;if(m.position.z>30)m.position.z-=180}
     L.spawnT-=dt;if(L.spawnT<=0&&L.dist<L.goal-200){L.spawnT=rand(1.4,1.9);const n=Math.random()<.25?2:1;const xs=[];for(let i=0;i<n;i++){let x;do{x=rand(-8,8)}while(xs.some(q=>Math.abs(q-x)<6));xs.push(x);stack(x,-150,rand(1.4,2.2),rand(4,14))}}
@@ -720,6 +744,7 @@ function level7(){const s=newScene('#d07a4a',30,150),cam=new THREE.PerspectiveCa
   const ash=new THREE.BufferGeometry(),AN=400,ap=new Float32Array(AN*3);for(let i=0;i<AN;i++){ap[i*3]=rand(-30,30);ap[i*3+1]=rand(0,25);ap[i*3+2]=rand(-60,12)}ash.setAttribute('position',new THREE.BufferAttribute(ap,3));
   const ashP=new THREE.Points(ash,new THREE.PointsMaterial({color:0xccbbbb,size:.15,transparent:true,opacity:.7}));s.add(ashP);
   const friends=['felce','bolla','miele'].map(k=>{const f=makeSmall(k,{rider:true});f.rotation.y=Math.PI;f.scale.setScalar(.75);s.add(f);return f});const FO=[[-4.6,1,-1],[4.6,0,-1.6],[-1.5,3.8,-6]];
+  L.plasmaHit=(x,y)=>{L.haz.forEach(h=>{if(h.k==='rock'&&!h.done&&Math.abs(h.rk.position.x-x)<2.6&&Math.abs(h.rk.position.y-y)<3.5){h.done=true;h.t=99;burst(L,h.rk.position,20,'#d9a0ff',6,.7);sfx('clang')}})};
   L.enter=()=>{say("Tutti insieme verso l'Isola di Cenere!",3);musicStart('fly')};
   L.update=dt=>{common(L,dt);L.fly(dt);const b=L.body(),sp=L.speed*dt,d=L.d;animVolcano(vol,L.t);vol.scale.setScalar(1.6+L.shards*.12);
     const a=ashP.geometry.attributes.position;for(let i=0;i<AN;i++){let z=a.getZ(i)+sp,y=a.getY(i)-dt;if(z>12)z-=72;if(y<0)y+=25;a.setZ(i,z);a.setY(i,y)}a.needsUpdate=true;
@@ -758,6 +783,12 @@ function level8(){const s=newScene('#5a2430',30,110),cam=new THREE.PerspectiveCa
   const tgtPos=V3();function runePos(i){GU.runes[i].getWorldPosition(tgtPos);return tgtPos}
   function shoot(manual){if(L.phase!=='fight'||L.over)return;if(manual&&L.fireT>.2)L.fireT=0;if(L.fireT>0)return;const m=braceMouth(L.br);const f=mesh(G.sph(.4,8,6),matB('#ff8a1a'),s,m.x,m.y,m.z);mesh(G.sph(.22,6,5),matB('#fff2a8'),f);L.balls.push(f);L.fireT=.55;sfx('fire')}
   L.key=k=>{if(k==='Space'||k==='Enter')shoot(true)};
+  function runeHit(rp){L.runeHp[L.ri]--;sfx('ding');burst(L,rp,12,'#ffb24a',5,.5);
+    if(L.runeHp[L.ri]<=0){setRune(gd,L.ri,2);burst(L,rp,24,'#6fe3ff',7,.9);L.ri++;L.stag=1;L.shake=.5;sfx('roar');
+      if(L.ri>=3){L.phase='heart';L.rocks.forEach(r=>s.remove(r.m));L.rocks=[];setAct(null);say('Il Guardiano si calma! Porta il Cuore nel suo petto!',3.5);setHint(L,'Vola dentro il cerchio azzurro nel petto del Guardiano!')}
+      else{setRune(gd,L.ri,1);say(['Una runa è calma! Ora quella sul petto!','Ancora una, sulla fronte!'][L.ri-1],2.4)}}}
+  L.plasmaHit=(x,y)=>{L.rocks=L.rocks.filter(r=>{if(Math.abs(r.m.position.x-x)<2.4&&Math.abs(r.m.position.y-y)<2.4){burst(L,r.m.position,16,'#d9a0ff',6,.6);s.remove(r.m);return false}return true});
+    if(L.phase==='fight'){const rp=runePos(L.ri);if(Math.abs(rp.x-x)<2.6&&Math.abs(rp.y-y)<2.6){burst(L,rp,20,'#d9a0ff',6,.7);runeHit(rp.clone())}}};
   const NAMES={felce:'Maeve e Felce',bolla:'Tobi e Bolla',miele:'Nessa e Miele'};let hk=0;
   L.enter=()=>{say('Calma le 3 rune del Guardiano!',3);musicStart('boss');sfx('roar');setAct('🔥','#e8431a',()=>shoot(true));[0,1,2].forEach(i=>setRune(gd,i,i===0?1:0))};
   L.update=dt=>{common(L,dt);const d=L.d;L.gt+=dt*(L.phase==='fight'?1:.3);if(L.stag>0)L.stag-=dt;
@@ -770,10 +801,7 @@ function level8(){const s=newScene('#5a2430',30,110),cam=new THREE.PerspectiveCa
       L.throwT-=dt;if(L.throwT<=0&&!L.over){L.throwT=[2.9,2.4,2.0][L.ri];const fp=V3();GU.fist.getWorldPosition(fp);const r=mesh(G.dod(.9),mat('#7a5040',{emissive:'#a03000'}),s,fp.x,fp.y,fp.z+1.5);const v=b.clone().sub(r.position).normalize().multiplyScalar(11+L.ri*2);L.rocks.push({m:r,v})}
       L.helpT-=dt;if(L.helpT<=0&&!L.helper){L.helpT=10;const k=['felce','bolla','miele'][hk++%3];const h=makeSmall(k,{rider:true});h.rotation.y=Math.PI/2;s.add(h);L.helper={h,x:-26,y:rand(3,9)};say(NAMES[k]+': «Ti copro io!»',2)}}
     if(L.helper){const H=L.helper;H.x+=26*dt;H.h.position.set(H.x,H.y,-6);updSmall(H.h,L.t);L.rocks=L.rocks.filter(r=>{if(r.m.position.distanceTo(H.h.position)<5){burst(L,r.m.position,10,'#9a8f84',4);s.remove(r.m);return false}return true});if(H.x>28){s.remove(H.h);L.helper=null}}
-    L.balls=L.balls.filter(f=>{f.position.z-=40*dt;if(L.phase==='fight'){const rp=runePos(L.ri);if(f.position.distanceTo(rp)<1.9){L.runeHp[L.ri]--;sfx('ding');burst(L,rp,12,'#ffb24a',5,.5);s.remove(f);
-        if(L.runeHp[L.ri]<=0){setRune(gd,L.ri,2);burst(L,rp,24,'#6fe3ff',7,.9);L.ri++;L.stag=1;L.shake=.5;sfx('roar');
-          if(L.ri>=3){L.phase='heart';L.rocks.forEach(r=>s.remove(r.m));L.rocks=[];setAct(null);say('Il Guardiano si calma! Porta il Cuore nel suo petto!',3.5);setHint(L,'Vola dentro il cerchio azzurro nel petto del Guardiano!')}
-          else{setRune(gd,L.ri,1);say(['Una runa è calma! Ora quella sul petto!','Ancora una, sulla fronte!'][L.ri-1],2.4)}}return false}}
+    L.balls=L.balls.filter(f=>{f.position.z-=40*dt;if(L.phase==='fight'){const rp=runePos(L.ri);if(f.position.distanceTo(rp)<1.9){s.remove(f);runeHit(rp.clone());return false}}
       if(f.position.z<-17.5){burst(L,f.position,5,'#ff8a1a',2,.3);s.remove(f);return false}return true});
     L.rocks=L.rocks.filter(r=>{r.m.position.addScaledVector(r.v,dt);r.m.rotation.x+=dt*4;if(!L.over&&r.m.position.distanceTo(b)<1.45){hurt(L,'Ahi! Schiva i massi!');burst(L,r.m.position,10,'#9a8f84',4);s.remove(r.m);return false}if(r.m.position.z>14||r.m.position.y<-2){s.remove(r.m);return false}return true});
     if(L.phase!=='fight'){const c=Math.min(1,(L.t-0)*.5);GU.EYE.color.set('#7fe8ff');GU.glow.material.opacity=L.phase==='heart'?.5+.4*Math.sin(L.t*6):0;}
@@ -896,7 +924,7 @@ function progText(){const n=Object.keys(SAVE.stars).length;$('#prog').textConten
 $('#play').addEventListener('click',()=>{audioInit();sfx('tap');$('#menu').classList.add('hidden');
   if(!SAVE.intro)go(storyScene('intro',()=>{SAVE.intro=true;store();startLevel(1)}));else go(mapScene())});
 const WIN_TXT=['','Hai trovato il drago nero!','Brace ora si fida di te!',"L'ala di Brace è aggiustata!",'Il primo volo è riuscito!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!'];
-function showResult(L,won){const r=$('#result');r.classList.remove('hidden');$('#rLink').innerHTML='';setAct(null);
+function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plEl.classList.add('hidden');$('#rLink').innerHTML='';setAct(null);
   if(won){const st=clamp(L.stars||3,1,3);SAVE.stars[L.n]=Math.max(SAVE.stars[L.n]||0,st);SAVE.un=Math.max(SAVE.un,L.n+1);store();
     $('#rTit').textContent=`Livello ${L.n} superato!`;$('#rStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#rTxt').textContent=WIN_TXT[L.n];
     $('#rA').textContent='Avanti ▶';$('#rA').onclick=()=>{sfx('tap');go(storyScene('s'+L.n,()=>L.n<8?go(mapScene()):showFinal()))};
