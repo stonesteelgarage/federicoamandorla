@@ -71,7 +71,7 @@ h1 span{color:#e8631a}
 #sWho{font-weight:800;color:#c4501a;font-size:17px;line-height:1.1}
 #sText{margin:2px 0 4px;font-size:clamp(16px,2.5vw,21px);line-height:1.28;color:#22192e}
 #sNext{float:right;margin:0;font-size:20px;padding:5px 22px}
-#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+#levels{max-height:60vh;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
 @media (max-width:560px){#levels{grid-template-columns:repeat(2,1fr)}}
 .lv{border:4px solid #3a2a4a;border-radius:16px;background:#ff7a1a;color:#fff;font-family:inherit;font-weight:800;cursor:pointer;padding:6px 4px;line-height:1.1;box-shadow:0 5px 0 #2a1d36}
 .lv b{display:block;font-size:30px}.lv span{display:block;font-size:13px}.lv i{display:block;font-style:normal;font-size:13px;min-height:16px}
@@ -98,12 +98,12 @@ h1 span{color:#e8631a}
 <div id="menu" class="overlay">
   <div class="card">
     <h1>Il Drago Nero<br><span>di Picio</span></h1>
-    <p class="sub">Brann, piccolo apprendista fabbro, trova nel bosco un <b>drago nero ferito</b>. Conquista la sua fiducia, aggiustagli l'ala, vola con lui e salva il villaggio! <b>8 livelli in 3D</b> e una storia tutta nuova.</p>
+    <p class="sub">Brann, piccolo apprendista fabbro, trova nel bosco un <b>drago nero ferito</b>. Conquista la sua fiducia, aggiustagli l'ala, vola con lui e salva il villaggio! <b>Una storia in 16 episodi</b>, oppure il <b>gioco libero</b> con tutti i draghi.</p>
     <div class="comandi">
       <div class="box"><b>📱 Telefono e tablet</b><br>Tocca, tieni premuto e trascina il dito. Ogni livello ti spiega cosa fare.</div>
       <div class="box"><b>⌨️ Computer</b><br><b>Frecce</b> per muoverti, <b>Spazio</b> per l'azione, <b>P</b> per il plasma quando voli. Va bene anche il mouse.</div>
     </div>
-    <div class="row"><button class="btn" id="play">Gioca ▶</button></div>
+    <div class="row"><button class="btn" id="play">📖 Storia</button><button class="btn" id="freeBtn" style="background:#7a2cff;box-shadow:0 5px 0 #4a1a9a">🌍 Gioco libero</button></div>
     <p class="record" id="prog"></p>
     <p class="link"><a href="index.html">🏠 Altri giochi</a> · <a href="libri.html">📚 I libri di Teo e Leo</a></p>
   </div>
@@ -522,8 +522,8 @@ function go(s){if(cur){if(cur.exit)cur.exit();if(cur.scene&&cur.scene!==s.scene)
   $('#story').classList.toggle('hidden',s.ui!=='story');$('#result').classList.add('hidden');$('#mapUI').classList.toggle('hidden',s.ui!=='map');
   if(s.enter)s.enter()}
 $('#mapBtn').addEventListener('click',()=>{sfx('tap');go(mapScene())});
-const TITLES=['','Il Bosco delle Nebbie','Un amico da conquistare','La toppa del fabbro','Il primo volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','Gioco libero'];
-const ICONS=['','🌫️','🐟','🔨','🌊','🏆','⛈️','💎','🗿','🌍'];
+const TITLES=['','Il Bosco delle Nebbie','Un amico da conquistare','La toppa del fabbro','Il primo volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','La Valle dei Funghi','Il drago di ghiaccio','Il Deserto Rosso','La Laguna di Corallo','Il drago di lava','La Valle delle Stelle','Le Isole del Cielo','Il cuore della tempesta','Gioco libero'];
+const ICONS=['','🌫️','🐟','🔨','🌊','🏆','⛈️','💎','🗿','🍄','❄️','🏜️','🐚','🌋','🌙','☁️','🌪️','🌍'];
 let msgTimer=null;
 function say(s,d){const m=$('#msg');m.textContent=s;m.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.style.opacity=0},(d||2.4)*1000)}
 function baseLevel(n,o){return Object.assign({n,ui:'level',hp:3,maxhp:3,showHp:true,inv:0,over:false,t:0,hint:'',info:''},o)}
@@ -959,6 +959,7 @@ const WILD={
   duna:{name:'Duna',what:'il drago della sabbia',body:'#d8a85a',belly:'#f6e0b0',wing:'#b8803a',eye:'#3a2a1a',horns:2,spikes:'#8a5a2a',shot:'#c89a5a',shape:'rock',hp:5,rate:2.4,size:1.6,frill:'#c0502a'},
   corallo:{name:'Corallo',what:'il drago della laguna',body:'#2ab0a8',belly:'#ffb0a0',wing:'#ff7a6a',eye:'#ffffff',horns:0,spikes:'#ff7a6a',shot:'#9ff0ff',shape:'bubble',hp:4,rate:2.0,size:1.5,frill:'#ff7a6a'},
   ombra:{name:'Ombra',what:'il drago della notte',body:'#2a2a33',belly:'#4a4a5a',wing:'#1a1a22',eye:'#9ff8ff',horns:3,spikes:'#9ff8ff',shot:'#9ff8ff',shape:'orb',hp:5,rate:2.1,size:1.6},
+  nembo:{name:'Nembo',what:'il drago della tempesta',body:'#7a808c',belly:'#c8ccd4',wing:'#4a505c',eye:'#bff4ff',horns:3,spikes:'#e0e4ea',shot:'#c8ccd4',shape:'orb',hp:12,rate:1.6,size:3},
   vento:{name:'Vento',what:'il drago del vento',body:'#f4f0ff',belly:'#ffffff',wing:'#ffc0d8',eye:'#3aa0ff',horns:1,spikes:'#ffc0d8',shot:'#ffffff',shape:'swirl',hp:4,rate:1.8,size:1.4,feathers:1}
 };
 function makeWild(k){const T=WILD[k],g=new THREE.Group(),b=grp(g),BM=mat(T.body),SP=mat(T.spikes);
@@ -984,12 +985,12 @@ function wildShot(s,T){let m;const M=matB(T.shot);if(T.shape==='oct'){m=mesh(G.o
   else if(T.shape==='rock'){m=mesh(rockGeo(.55,Math.random()*9),mat(T.shot,{emissive:shade(T.shot,.6)}),s)}else if(T.shape==='bubble'){m=mesh(G.sph(.6,16,12),new THREE.MeshBasicMaterial({color:T.shot,transparent:true,opacity:.6}),s)}
   else if(T.shape==='swirl'){m=mesh(G.tor(.5,.14),M,s)}else{m=mesh(G.sph(.55,16,12),M,s)}return m}
 /* fights in free play: wild dragons roam; when Brace flies near they attack */
-function wildSystem(L,s,W,br){const list=[],shots=[];SAVE.tamed=SAVE.tamed||{};
+function wildSystem(L,s,W,br,ep){const list=[],shots=[];SAVE.tamed=SAVE.tamed||{};
   const bars=k=>{const bg=mesh(new THREE.PlaneGeometry(2.4,.32),new THREE.MeshBasicMaterial({color:'#2a0e14',depthTest:false}),s);const fg=mesh(new THREE.PlaneGeometry(2.3,.22),new THREE.MeshBasicMaterial({color:'#ffd84a',depthTest:false}),s);bg.renderOrder=fg.renderOrder=11;return{bg,fg}};
   function spawn(k,i){const T=WILD[k],g=makeWild(k);s.add(g);const a=i*2.6+Math.random();const e={k,T,g,hp:T.hp,a,r:38+i*8,y:14+i*4,fireT:T.rate,state:'roam',pos:V3(),gone:0,...bars(k)};e.pos.set(Math.cos(a)*e.r,e.y,Math.sin(a)*e.r);list.push(e)}
   (W.dragons||[]).forEach((k,i)=>spawn(k,i));
   const tmp=V3(),q=V3();
-  function step(dt,flying,P,cam){for(const e of list){if(e.gone>0){e.gone-=dt;e.g.position.y+=dt*8;e.g.position.x+=dt*6;if(e.gone<=0){e.g.visible=false;e.respawn=25}continue}
+  function step(dt,flying,P,cam){for(const e of list){if(e.gone>0){e.gone-=dt;e.g.position.y+=dt*8;e.g.position.x+=dt*6;if(e.gone<=0){e.g.visible=false;e.respawn=ep?1e9:25}continue}
       if(e.respawn>0){e.respawn-=dt;e.bg.visible=e.fg.visible=false;if(e.respawn<=0){e.hp=e.T.hp;e.g.visible=true;e.state='roam'}continue}
       const d=e.pos.distanceTo(P);e.state=flying&&d<55?'attack':'roam';
       if(e.state==='roam'){e.a+=dt*.25;tmp.set(Math.cos(e.a)*e.r,e.y+Math.sin(L.t+e.a)*2,Math.sin(e.a)*e.r)}
@@ -1002,35 +1003,42 @@ function wildSystem(L,s,W,br){const list=[],shots=[];SAVE.tamed=SAVE.tamed||{};
       if(flying&&!L.over&&sh.m.position.distanceTo(P)<1.9){shots.splice(i,1);s.remove(sh.m);if(L.inv<=0){L.hp--;L.inv=1.4;L.shake=.35;sfx('hit');burst(L,P,12,'#ffffff',4);if(L.hp<=0&&L.onTired)L.onTired()}continue}
       if(sh.l<=0){shots.splice(i,1);s.remove(sh.m)}}}
   function hit(o,dir){for(const e of list){if(e.gone>0||e.respawn>0||!e.g.visible)continue;tmp.copy(e.pos).sub(o);const t=tmp.dot(dir);if(t<0||t>75)continue;const dd=tmp.addScaledVector(dir,-t).length();
-      if(dd<3.6*e.T.size/1.5||dd<t*.7){e.hp--;burst(L,e.pos,14,e.T.shot,5,.6);sfx('ding');if(e.hp<=0){e.gone=2.5;e.bg.visible=e.fg.visible=false;const first=!SAVE.tamed[e.k];SAVE.tamed[e.k]=true;store();sfx('win');burst(L,e.pos,40,'#ffd84a',8,1.2);
-        const n=Object.keys(SAVE.tamed).length;say(`${e.T.name}, ${e.T.what}, si arrende e diventa tuo amico! 🐉 ${n}/8`,3.2)}}}}
+      if(dd<3.6*e.T.size/1.5||dd<t*.7){e.hp--;burst(L,e.pos,14,e.T.shot,5,.6);sfx('ding');if(e.hp<=0){e.gone=2.5;e.bg.visible=e.fg.visible=false;if(e.k!=='nembo'){SAVE.tamed[e.k]=true;store()}if(L.onTame)L.onTame(e.k);sfx('win');burst(L,e.pos,40,'#ffd84a',8,1.2);
+        const n=Object.keys(SAVE.tamed).length;if(e.k!=='nembo')say(`${e.T.name}, ${e.T.what}, si arrende e diventa tuo amico! 🐉 ${n}/8`,3.2)}}}}
   return{step,hit,list,active:()=>list.some(e=>e.state==='attack'&&e.gone<=0&&!(e.respawn>0))}}
 function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk]);W.cols=W.cols.slice();
+  const EPD=o.ep?EPS[o.ep]:null;if(EPD){W.dragons=EPD.dr;if(EPD.storm){W.sky='#5d6676';W.fog=[30,220];W.li=[0x9aa4b8,0x2a3040,.85,0xd0d8ff,.55];W.items=[]}}
   const s=newScene(W.sky,W.fog[0],W.fog[1]),cam=new THREE.PerspectiveCamera(52,1,.1,800);lights(s,...W.li);
   const env=W.build(s,W)||{};
   const brann=makePerson(PEOPLE.brann,{});brann.position.set(W.brann[0],0,W.brann[1]);s.add(brann);
   const br=makeBrace({rider:true,patch:true});br.rotation.order='YXZ';br.position.set(W.brace[0],0,W.brace[1]);br.rotation.y=-.9;s.add(br);const BU=br.userData;BU.rider.visible=false;
   const pals=['felce','bolla','miele'].map(k=>{const d=makeSmall(k,{rider:true});s.add(d);return d});
   // things to find
-  SAVE.found=SAVE.found||{};const found=SAVE.found[wk]=SAVE.found[wk]||[];
+  SAVE.found=SAVE.found||{};const found=EPD?[]:(SAVE.found[wk]=SAVE.found[wk]||[]);
   const items=W.items.map((q,i)=>{let y=q[1];if(wk==='cielo'&&W.landIsles){for(const I of W.landIsles)if(Math.hypot(q[0]-I[0],q[2]-I[2])<1)y=I[1]+1}const m=W.item(s);m.position.set(q[0],y,q[2]);m.visible=!found.includes(i);
     const bm=beam(s,q[0],q[2],W.col,6);bm.position.y=y+3;bm.visible=m.visible;return{m,bm,i,y}});
   // portals to the other worlds
-  const portals=Object.keys(WORLDS).filter(k=>k!==wk).map((k,i,arr)=>{const a=i/arr.length*Math.PI*2+.6,x=Math.cos(a)*62,z=Math.sin(a)*62-4,y=16,D=WORLDS[k];
+  const portals=Object.keys(WORLDS).filter(k=>!EPD&&k!==wk).map((k,i,arr)=>{const a=i/arr.length*Math.PI*2+.6,x=Math.cos(a)*62,z=Math.sin(a)*62-4,y=16,D=WORLDS[k];
     const g=grp(s,x,y,z);g.lookAt(0,y,-4);const ring=mesh(G.tor(3.4,.4),mat(D.col,{emissive:shade(D.col,.6)}),g);const disc=mesh(new THREE.CircleGeometry(3.1,40),new THREE.MeshBasicMaterial({map:portalTex(D.col),transparent:true,side:THREE.DoubleSide,depthWrite:false,fog:false}),g);
     const lb=label(D.short,'#fff',4);lb.position.set(0,5.2,0);g.add(lb);return{k,g,disc,pos:V3(x,y,z)}});
-  const L=baseLevel(9,{scene:s,cam,showHp:false,mode:'walk',f:{x:0,y:0,z:0,yaw:0,pitch:0,yr:0},portalCD:0,hint:''});
+  const L=baseLevel(EPD?o.ep:17,{scene:s,cam,showHp:false,mode:'walk',f:{x:0,y:0,z:0,yaw:0,pitch:0,yr:0},portalCD:0,hint:''});
   const plasmaStep=plasmaRig(L,s,br);const cp=V3(),lk=V3();
-  const WS=wildSystem(L,s,W,br);L.WS=WS;L.hp=L.maxhp=5;const fwd=V3();
+  const WS=wildSystem(L,s,W,br,!!EPD);L.WS=WS;L.hp=L.maxhp=5;const fwd=V3();
+  // episode: the world's Light on a stone pedestal, the friends who help in the storm, the rain
+  let tamedHere=0,ready=false,bcry=null,bbeam=null,rain=null,friends=[];const BP=V3(0,0,-8);
+  if(EPD&&!EPD.storm){const bg=grp(s,BP.x,0,BP.z);mesh(pillarGeo(1.3,1.6,1.6,7),mat('#8a8578'),bg,0,.8,0);bcry=mesh(G.oct(1),mat('#9aa0a8',{emissive:'#222222'}),bg,0,2.6,0);bcry.scale.set(.7,1.3,.7);W.cols.push([BP.x,BP.z,1.9]);bbeam=beam(s,BP.x,BP.z,'#ffffff',8);bbeam.position.y=6;bbeam.visible=false}
+  if(EPD&&EPD.storm){friends=Object.keys(WILD).filter(k=>k!=='nembo').map((k,i)=>{const g=makeWild(k);g.scale.multiplyScalar(.8);s.add(g);return{g,k,i,t:1+i*.4}});rain=particles(s,500,0xc8d0e0,.25,[90,40,90])}
+  L.onTame=()=>{if(EPD)tamedHere++};
+  function relight(){L.lit=true;bcry.material=mat('#ffffff',{emissive:W.col});bbeam.visible=false;burst(L,V3(BP.x,2.6,BP.z),40,W.col,7,1.2);sfx('crystal');say('La Luce è di nuovo accesa! ✨',2.4);L.stars=L.hp>=4?3:L.hp>=2?2:1;win(L,1.6)}
   // friend dragons you can ride (Brace + every wild dragon you have befriended)
   let steed='brace';const SM={},myShots=[];
   function steedModel(k){if(!SM[k]){const M=makeWild(k);const rd=makePerson(PEOPLE.brann,{sit:1});rd.scale.setScalar(.5);rd.position.set(0,1.3,.35);M.add(rd);M.userData.rider=rd;M.visible=false;s.add(M);SM[k]=M}return SM[k]}
-  function steedList(){return['brace',...Object.keys(WILD).filter(k=>(SAVE.tamed||{})[k])]}
+  function steedList(){return['brace',...Object.keys(WILD).filter(k=>k!=='nembo'&&(!EPD||(SAVE.tamed||{})[k]))]}
   function steedLabel(){stEl.textContent='🔄 '+(steed==='brace'?'Brace':WILD[steed].name)}
   stEl.onclick=e=>{e.preventDefault();if(cur!==L||L.mode!=='walk')return;const li=steedList();steed=li[(li.indexOf(steed)+1)%li.length];if(steed!=='brace')steedModel(steed);steedLabel();sfx('tap');say('Ora cavalchi '+(steed==='brace'?'Brace':WILD[steed].name)+'!',1.4)};
   const P0=L.plasma;L.plasma=()=>{if(steed!=='brace'){if(L.over||L.pCool>0||L.mode!=='fly')return;L.pCool=.55;br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);const o=braceMouth(br);const m=wildShot(s,WILD[steed]);m.position.copy(o);myShots.push({m,v:fwd.clone().multiplyScalar(42),l:1.6});sfx('fire');WS.hit(o,fwd);return}
     P0();if(L.pCool>.5)L.pCool=.5;if(L.pT>.4){br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);WS.hit(braceMouth(br),fwd)}};
-  L.onTired=()=>{if(L.over)return;L.over=true;say('Brace è stanco! Torniamo a casa a riposare.',2.6);setTimeout(()=>go(freePlay('casa')),2200)};
+  L.onTired=()=>{if(L.over)return;if(EPD){L.over=true;L.why='Brace è stanco: i draghi lo hanno colpito troppe volte.';setTimeout(()=>{if(cur===L)showResult(L,false)},1200);return}L.over=true;say('Brace è stanco! Torniamo a casa a riposare.',2.6);setTimeout(()=>go(freePlay('casa')),2200)};
   const isLand=(x,z)=>W.land(x,z)||(W.landIsles||[]).some(I=>Math.hypot(x-I[0],z-I[2])<I[3]-1);
   const groundY=(x,z)=>{if(W.landIsles&&!W.land(x,z))for(const I of W.landIsles)if(Math.hypot(x-I[0],z-I[2])<I[3]-1)return I[1];return 0};
   const near=()=>brann.position.distanceTo(br.position)<4;
@@ -1039,15 +1047,15 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
     brann.position.set(bx,gy,bz);plEl.classList.add('hidden');L.okShown=false;
     setHint(L,'Muoviti trascinando il dito (o con le frecce). Vai vicino a Brace e tocca 🐉 per salire!');setAct(null)}
   function flyMode(){L.mode='fly';brann.visible=false;BU.rider.visible=true;BU.fly=true;BU.fold=0;plEl.classList.remove('hidden');
-    setHint(L,'Trascina il dito per girare, salire e scendere (frecce). Entra negli anelli luminosi per cambiare mondo! ⬇️ per atterrare.');setAct('⬇️','#3fa34d',land)}
+    setHint(L,'Trascina il dito per girare, salire e scendere (frecce). '+(EPD?'':'Entra negli anelli luminosi per cambiare mondo! ')+'⬇️ per atterrare.');setAct('⬇️','#3fa34d',land)}
   function mount(){if(L.mode!=='walk')return;const f=L.f;f.x=br.position.x;f.z=br.position.z;f.y=br.position.y;f.yaw=br.rotation.y;f.pitch=-.5;f.yr=0;L.takeoff=1;sfx('whoosh');sfx('roar');flyMode()}
   function land(){if(L.mode!=='fly')return;if(!isLand(L.f.x,L.f.z)){say('Atterra sulla terra!',1.6);sfx('bad');return}L.mode='landing';setAct(null)}
   L.key=k=>{if(k==='Space'||k==='Enter'){if(L.mode==='fly')land();else if(L.mode==='walk'&&near())mount()}};
   function collect(it){it.m.visible=false;it.bm.visible=false;found.push(it.i);store();sfx('crystal');sfx('good');burst(L,it.m.position,16,W.col,4,.7);
-    const n=found.length;say(n>=W.items.length?`Hai trovato tutti i ${W.thing}! 🏆`:`${W.ti} ${n} / ${W.items.length}`,n>=W.items.length?3:1.4);if(n>=W.items.length)sfx('win')}
+    if(EPD){const n=found.length;say(W.ti+' '+Math.min(n,EPD.need)+' / '+EPD.need,1.4);return}const n=found.length;say(n>=W.items.length?`Hai trovato tutti i ${W.thing}! 🏆`:`${W.ti} ${n} / ${W.items.length}`,n>=W.items.length?3:1.4);if(n>=W.items.length)sfx('win')}
   L.enter=()=>{musicStart('fly');steedLabel();
     if(o.arrive){const f=L.f;f.x=0;f.z=48;f.y=14;f.yaw=Math.PI;f.pitch=0;f.yr=0;L.portalCD=2.5;flyMode();br.position.set(f.x,f.y,f.z);cam.position.set(0,18,60);say(W.icon+' '+W.name+'!',2.6)}
-    else{walkMode();say(wk==='casa'?'Gioco libero! Vola negli anelli luminosi per scoprire nuovi mondi!':W.icon+' '+W.name,3)}};
+    else{walkMode();say(EPD?EPD.goal:wk==='casa'?'Gioco libero! Vola negli anelli luminosi per scoprire nuovi mondi! Tutti i draghi sono tuoi: scegli col pulsante 🔄':W.icon+' '+W.name,EPD?4.5:3.5)}};
   L.update=dt=>{common(L,dt);if(env.anim)env.anim(L.t,dt);const st=steer(),f=L.f;if(L.portalCD>0)L.portalCD-=dt;
     pals.forEach((d,i)=>{const a=L.t*.25+i*2.1,r=24+i*6;d.position.set(Math.cos(a)*r,9+i*3+Math.sin(L.t+i)*1.5,-6+Math.sin(a)*r);d.rotation.y=-a;updSmall(d,L.t)});
     items.forEach(it=>{it.m.rotation.y+=dt*2;it.m.position.y=it.y+Math.sin(L.t*2+it.i)*.15});portals.forEach((P,i)=>{P.disc.rotation.z+=dt*(1.5+i*.2)});
@@ -1081,11 +1089,28 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
     for(const k in SM)SM[k].visible=false;
     if(steed!=='brace'){const M=steedModel(steed);M.visible=!(L.inv>0&&Math.sin(L.t*30)>0);M.position.copy(br.position);M.quaternion.copy(br.quaternion);updWild(M,L.t);M.userData.rider.visible=L.mode!=='walk';br.visible=false}
     {const showSt=L.mode==='walk'&&steedList().length>1&&!L.over;stEl.classList.toggle('hidden',!showSt);if(showSt&&!stEl.textContent)steedLabel();plEl.textContent=steed==='brace'?'PLASMA':'SOFFIO'}
-    L.info=`${W.icon} ${W.name} · ${W.ti} ${found.length}/${W.items.length} · 🐉 ${Object.keys(SAVE.tamed||{}).length}/8`};
+    if(EPD){const need=EPD.need,got=found.length,dn=EPD.dr.length;
+      if(EPD.storm){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*14;if(y<0)y=40;a.setY(i,y)}a.needsUpdate=true;
+        const tg=WS.list[0];friends.forEach(F=>{const an=L.t*.45+F.i*.785,c=tg?tg.pos:V3(0,16,0);F.g.position.set(c.x+Math.cos(an)*17,c.y+2+Math.sin(L.t+F.i)*3,c.z+Math.sin(an)*17);F.g.rotation.y=-an;updWild(F.g,L.t);F.t-=dt;
+          if(F.t<=0&&tg&&tg.gone<=0&&!L.over){F.t=2.5+Math.random()*2;const m=wildShot(s,WILD[F.k]);m.position.copy(F.g.position);myShots.push({m,v:tg.pos.clone().sub(m.position).multiplyScalar(1/1.2),l:1.2})}});
+        if(tamedHere>=1&&!L.over){L.stars=L.hp>=4?3:L.hp>=2?2:1;win(L,2.4)}L.info='🌪️ Ep. 8 · Calma il drago della tempesta!'}
+      else{if(!L.lit){if(!ready&&got>=need&&tamedHere>=dn){ready=true;bbeam.visible=true;say('Ora riaccendi la Luce! Torna al cristallo sulla pietra ✨',3.2);sfx('good')}
+          if(ready){const P=L.mode==='walk'?brann.position:br.position;if(Math.hypot(P.x-BP.x,P.z-BP.z)<3.4&&P.y<9)relight()}}
+        L.info=`${ICONS[o.ep]} Ep. ${o.ep-8} · ${W.ti} ${Math.min(got,need)}/${need} · 🐉 ${tamedHere}/${dn}${ready&&!L.lit?' · ✨ Luce!':''}`}}
+    else L.info=`${W.icon} ${W.name} · ${W.ti} ${found.length}/${W.items.length} · 🐉 ${Object.keys(SAVE.tamed||{}).length}/8`};
   return L}
 
-const LEVELS=[null,level1,level2,level3,level4,level5,level6,level7,level8,()=>freePlay('casa')];
-function startLevel(n){go(LEVELS[n]())}
+/* season 2 episodes: each happens in one world; find five treasures, befriend its dragon, relight its Light */
+const EPS={9:{wk:'funghi',dr:['spina'],need:5,goal:"Raccogli 5 ghiande d'oro 🌰, fai amicizia con Spina in volo e riaccendi la Luce!"},
+  10:{wk:'ghiaccio',dr:['brina'],need:5,goal:'Raccogli 5 fiocchi di cristallo ❄️, fai amicizia con Brina e riaccendi la Luce!'},
+  11:{wk:'deserto',dr:['duna'],need:5,goal:"Raccogli 5 anelli d'oro 💍, fai amicizia con Duna e riaccendi la Luce!"},
+  12:{wk:'laguna',dr:['corallo'],need:5,goal:'Raccogli 5 perle ⚪, fai amicizia con Corallo e riaccendi la Luce!'},
+  13:{wk:'cenere',dr:['magma'],need:5,goal:'Raccogli 5 pietre di brace 🔥, fai amicizia con Magma e riaccendi la Luce!'},
+  14:{wk:'notte',dr:['ombra'],need:5,goal:'Raccogli 5 stelle cadute ⭐, fai amicizia con Ombra e riaccendi la Luce!'},
+  15:{wk:'cielo',dr:['tuono','vento'],need:5,goal:'Raccogli 5 monete-runa 🪙, fai amicizia con Tuono e Vento e riaccendi la Luce!'},
+  16:{wk:'casa',dr:['nembo'],need:0,storm:1,goal:'Vola nella tempesta e calma il drago delle nuvole! Tutti i tuoi amici draghi sono con te!'}};
+const LEVELS=[null,level1,level2,level3,level4,level5,level6,level7,level8,...[9,10,11,12,13,14,15,16].map(n=>()=>freePlay(EPS[n].wk,{ep:n})),()=>freePlay('casa')];
+function startLevel(n){if(n>=9&&n<=16&&!(SAVE.seen||{})[n]){go(storyScene('e'+n,()=>{SAVE.seen=SAVE.seen||{};SAVE.seen[n]=1;store();go(LEVELS[n]())}));return}go(LEVELS[n]())}
 
 /* =====================================================================
    STORY — 3D tableaux with a slowly moving camera
@@ -1169,14 +1194,68 @@ const STORY={
     [TB.guardian,N,'Ma il Guardiano di Pietra si alza, enorme. Le sue tre rune bruciano di rabbia. Bisogna calmarle prima di restituirgli il Cuore!']],
   s8:[[TB.calm,'Il Guardiano di Pietra','Il Cuore torna al suo posto. Gli occhi del Guardiano diventano azzurri: «Grazie, piccoli amici.» Poi si inginocchia e torna a dormire, tranquillo.'],
     [TB.party,'Zio Garrick','A Rocciamarina tutti hanno visto Brace volare. Zio Garrick si gratta la testa pelata: «Mi sbagliavo. Questo drago nero è un eroe!»'],
-    [TB.fine,N,'Da quel giorno Brann è il Custode della Forgia, e ogni mattina Brace accende il fuoco con un soffio. FINE... per ora! 🐉']]
+    [TB.fine,N,'Da quel giorno Brann è il Custode della Forgia, e ogni mattina Brace accende il fuoco con un soffio.'],
+    [TB.crest,N,"Ma una mattina la cresta di Brace diventa grigia. Dal mare arriva una nuvola enorme che non porta pioggia: è la Tempesta Grigia."],
+    [TB.calm,'Il Guardiano di Pietra',"Il Guardiano apre un occhio: «Oltre gli Archi di Pietra ci sono sette terre dei draghi, e in ognuna brilla una Luce. La tempesta le sta spegnendo: al buio i draghi hanno paura e diventano selvatici.»"],
+    [TB.plan,'Brann',"«Andiamo noi, Brace! Riaccendiamo le Sette Luci e facciamo amicizia con quei draghi.» FINE DELLA PRIMA STAGIONE... la storia continua! 🐉"]]
 };
+/* season 2 tableaux: a world with Brace, Brann and that world's dragons */
+function worldTab(wk,drs,o){o=o||{};return tab((s,cam)=>{const W=Object.assign({},WORLDS[wk]);W.cols=[];const sky=o.storm?'#5d6676':W.sky;s.background=new THREE.Color(sky);s.fog=new THREE.Fog(sky,W.fog[0],W.fog[1]);
+  lights(s,...(o.storm?[0x9aa4b8,0x2a3040,.85,0xd0d8ff,.55]:W.li));const env=W.build(s,W)||{};
+  const b=makeBrace({patch:true,torn:true,fold:true,hd:.2});b.position.set(2.2,0,1.5);b.rotation.y=-.6;s.add(b);person(s,'brann',-.8,3.4,.3);
+  const ds=(drs||[]).map(k=>{const g=makeWild(k);if(k==='nembo')g.scale.multiplyScalar(o.small?.35:1);s.add(g);return g});
+  return{cp:V3(0,4,13),lk:V3(0,3,0),upd:t=>{if(env.anim)env.anim(t,.016);updBrace(b,t);ds.forEach((g,i)=>{const a=t*.4+i*Math.PI;g.position.set(Math.cos(a)*8,6+i*2+Math.sin(t)*.8,-6+Math.sin(a)*4);g.rotation.y=-a;updWild(g,t)});orbit(cam,t,13,4.5,V3(0,3,0),.08)}}})}
+Object.assign(STORY,{
+  e9:[[worldTab('funghi',['spina']),N,"Brann e Brace attraversano l'Arco di Pietra in cima alla scogliera. Dall'altra parte c'è una valle di funghi giganti che brillano al buio."],
+    [worldTab('funghi',['spina']),'Brann',"«Guarda, Brace: la Luce della valle è spenta. E quel drago verde pieno di spine trema di paura!»"],
+    [worldTab('funghi',['spina']),N,"Raccogli 5 ghiande d'oro: tengono la luce della valle. Poi vola vicino a Spina e calmalo col plasma, senza fargli male. Alla fine torna al cristallo sulla pietra."]],
+  s9:[[worldTab('funghi',['spina']),N,"La Luce della valle si riaccende! Spina smette di tremare e fa le fusa, come un gatto grande come un carro."],
+    [worldTab('funghi',['spina']),'Brann',"«Sulla pietra della Luce c'è una piuma grigia... Chi l'ha lasciata qui?» Brace annusa: sa di pioggia."]],
+  e10:[[worldTab('ghiaccio',['brina']),N,"Il secondo Arco porta ai Ghiacci del Nord. Fa così freddo che Brann si mette due mantelli di lana."],
+    [worldTab('ghiaccio',['brina']),'Brann',"«Brace, scaldami le mani!» Brace soffia piano. Ma laggiù Brina, il drago di ghiaccio, lancia schegge contro tutti."],
+    [worldTab('ghiaccio',['brina']),N,"Raccogli 5 fiocchi di cristallo, fai amicizia con Brina e riaccendi la Luce dei Ghiacci."]],
+  s10:[[worldTab('ghiaccio',['brina']),N,"La Luce dei Ghiacci brilla di nuovo e l'aurora torna a ballare nel cielo."],
+    [worldTab('ghiaccio',['brina']),N,"Brina regala a Brann un fiocco di neve che non si scioglie mai. Ma lassù, dentro la Tempesta Grigia, qualcosa piange..."]],
+  e11:[[worldTab('deserto',['duna']),N,"Nel Deserto Rosso il sole scotta e la sabbia vola. La Tempesta Grigia ha coperto la strada di casa di Duna."],
+    [worldTab('deserto',['duna']),'Brann',"«Duna è arrabbiato perché non trova più la sua tana. Aiutiamolo!»"],
+    [worldTab('deserto',['duna']),N,"Raccogli 5 anelli d'oro, fai amicizia con Duna e riaccendi la Luce del deserto."]],
+  s11:[[worldTab('deserto',['duna']),N,"La Luce del deserto si riaccende e Duna ritrova la sua tana tra le rocce rosse."],
+    [worldTab('deserto',[]),N,"Ogni volta che una Luce si accende la Tempesta Grigia diventa un po' più piccola, e la cresta di Brace torna a brillare."]],
+  e12:[[worldTab('laguna',['corallo']),N,"Nella Laguna di Corallo l'acqua è turchese e piena di bollicine. Ma le perle che tengono la luce sono sparse ovunque."],
+    [worldTab('laguna',['corallo']),'Brann',"«Corallo sputa bolle a chiunque si avvicini. Piano piano, Brace: vogliamo essere suoi amici.»"],
+    [worldTab('laguna',['corallo']),N,"Raccogli 5 perle, fai amicizia con Corallo e riaccendi la Luce della laguna."]],
+  s12:[[worldTab('laguna',['corallo']),N,"Corallo fa un giro di festa sull'acqua e schizza Brann da capo a piedi. Tutti ridono!"],
+    [worldTab('laguna',[]),N,"Sulla sabbia c'è un'altra piuma grigia, più grande. Qualcuno della tempesta passa proprio di qui..."]],
+  e13:[[worldTab('cenere',['magma']),N,"Si torna all'Isola di Cenere, dall'altra parte del vulcano. Lì vive Magma, il drago di lava, e le sue pietre di brace sono tutte sparse."],
+    [worldTab('cenere',['magma']),'Brann',"«Il Guardiano di Pietra dorme qui vicino. Facciamo piano... ma dobbiamo calmare Magma!»"],
+    [worldTab('cenere',['magma']),N,"Raccogli 5 pietre di brace, fai amicizia con Magma e riaccendi la Luce del vulcano."]],
+  s13:[[worldTab('cenere',['magma']),N,"La Luce del vulcano si riaccende, rossa e calda. Magma si sdraia sulla lava come su un materasso."],
+    [TB.calm,'Il Guardiano di Pietra',"Il Guardiano apre un occhio: «La tempesta non è cattiva, piccoli. È triste. Cercate da dove viene.» E si riaddormenta."]],
+  e14:[[worldTab('notte',['ombra']),N,"Nella Valle delle Stelle è sempre notte. Le stelle sono cadute a terra e la Luce non brilla più."],
+    [worldTab('notte',['ombra']),'Brann',"«Ombra si nasconde nel buio. Ma ha gli occhi che brillano: lo troveremo!»"],
+    [worldTab('notte',['ombra']),N,"Raccogli 5 stelle cadute, fai amicizia con Ombra e riaccendi la Luce delle stelle."]],
+  s14:[[worldTab('notte',['ombra']),N,"Brann rimette le stelle in cielo e la Valle torna a scintillare. Ombra si accoccola vicino a Brace."],
+    [worldTab('notte',[]),N,"Dall'alto Brann vede che la Tempesta Grigia gira intorno a un punto solo: sopra le Isole del Cielo."]],
+  e15:[[worldTab('cielo',['tuono','vento']),N,"Le Isole del Cielo galleggiano sopra le nuvole. Qui la tempesta è fortissima: tuoni, lampi e vento."],
+    [worldTab('cielo',['tuono','vento']),'Brann',"«Due draghi insieme: Tuono e Vento! Brace, voliamo più veloci del vento!»"],
+    [worldTab('cielo',['tuono','vento']),N,"Raccogli 5 monete-runa, fai amicizia con Tuono e con Vento e riaccendi la settima Luce."]],
+  s15:[[worldTab('cielo',['tuono','vento']),N,"La settima Luce si riaccende! Le Isole del Cielo brillano come lanterne."],
+    [worldTab('cielo',['nembo'],{storm:1}),N,"Ma la Tempesta Grigia non sparisce: scappa verso Rocciamarina! In mezzo alle nuvole Brann vede due grandi occhi azzurri."],
+    [worldTab('cielo',[]),'Brann',"«Amici draghi, tutti con noi! Torniamo a casa!»"]],
+  e16:[[worldTab('casa',['nembo'],{storm:1}),N,"La Tempesta Grigia è sopra Rocciamarina. Piove, tuona, e tutti si nascondono nelle case rotonde."],
+    [worldTab('casa',['nembo'],{storm:1}),'Zio Garrick',"«Brann! Quel drago enorme fatto di nuvole ci porterà via i tetti!»"],
+    [worldTab('casa',['nembo'],{storm:1}),'Brann',"«Non è cattivo, zio: ha paura. Lo calmeremo tutti insieme, senza fargli male!»"]],
+  s16:[[worldTab('casa',['nembo'],{small:1}),N,"Il drago della tempesta si calma e diventa piccolo piccolo. Le nuvole si aprono e torna il sole."],
+    [worldTab('casa',['nembo'],{small:1}),N,"Si chiama Nembo: è un cucciolo di drago delle nuvole che si era perso. Era solo e piangeva, e il suo pianto diventava tempesta. Spegneva le Luci perché voleva che qualcuno venisse a cercarlo."],
+    [TB.party,'Zio Garrick',"«Un drago nero, otto draghi selvatici e adesso un drago delle nuvole... Rocciamarina diventerà il villaggio dei draghi!» E tutti ridono."],
+    [TB.fine,N,"Nembo ora vive sopra la scogliera e porta la pioggia solo quando serve all'orto di Nonna Morwen. FINE! 🐉"]]
+});
 function storyScene(id,after){const pages=STORY[id];let i=0,tb=null;
   const S={ui:'story',t:0,scene:null,cam:null,enter(){show();musicStart('calm')},
     update(dt){S.t+=dt;tb.upd(S.t)},next(){sfx('tap');i++;if(i>=pages.length)after();else show()},key(k){if(k==='Space'||k==='Enter'||k==='ArrowRight')S.next()},
     exit(){if(tb)disposeScene(tb.s)}};
   function show(){if(tb&&tb.s!==null){const old=tb.s;setTimeout(()=>disposeScene(old),0)}tb=pages[i][0]();S.scene=tb.s;S.cam=tb.cam;tb.cam.userData.story=1;fitCam(tb.cam);tb.cam.position.copy(tb.cp);tb.cam.lookAt(tb.lk);S.t=0;
-    $('#sWho').textContent=pages[i][1];$('#sText').textContent=pages[i][2];$('#sNext').textContent=i===pages.length-1?(id==='s8'?'Fine 🏆':'Gioca ▶'):'Avanti ▶'}
+    $('#sWho').textContent=pages[i][1];$('#sText').textContent=pages[i][2];$('#sNext').textContent=i===pages.length-1?(id==='s16'?'Fine 🏆':'Gioca ▶'):'Avanti ▶'}
   return S}
 $('#sNext').addEventListener('click',()=>{if(cur&&cur.next)cur.next()});
 
@@ -1187,28 +1266,31 @@ function titleScene(ui){const s=newScene('#8fd0f2',40,160),cam=new THREE.Perspec
   const b=makeBrace({rider:true,torn:true,patch:true,fly:true});b.scale.setScalar(.8);s.add(b);const f=makeSmall('felce',{rider:true});s.add(f);
   return{ui:ui||'title',scene:s,cam,t:0,update(dt){this.t+=dt;const t=this.t;animVolcano(v,t);const a=t*.35;b.position.set(Math.cos(a)*14,9+Math.sin(t)*1.2,-6+Math.sin(a)*8);b.rotation.set(0,-a+Math.PI,-.35);updBrace(b,t);
     const a2=a-.5;f.position.set(Math.cos(a2)*16,8,-6+Math.sin(a2)*9);f.rotation.y=-a2+Math.PI;updSmall(f,t);cam.position.set(Math.sin(t*.05)*4,5,22);cam.lookAt(0,5,-4)}}}
-function mapScene(){const S=titleScene('map');S.enter=()=>{musicStart('calm');buildMap()};S.key=k=>{if(k==='Enter'||k==='Space')startLevel(Math.min(8,SAVE.un))};return S}
-function buildMap(){const box=$('#levels');box.innerHTML='';for(let n=1;n<=8;n++){const b=document.createElement('button');b.className='lv';const open=n<=SAVE.un,st=SAVE.stars[n]||0;
+function mapScene(){const S=titleScene('map');S.enter=()=>{musicStart('calm');buildMap()};S.key=k=>{if(k==='Enter'||k==='Space')startLevel(Math.min(16,SAVE.un))};return S}
+function buildMap(){const box=$('#levels');box.innerHTML='';const hd=t=>{const h=document.createElement('div');h.style.cssText='grid-column:1/-1;font:800 17px "Baloo 2",sans-serif;color:#5a3a1a;margin:6px 0 -2px;text-align:left';h.textContent=t;box.appendChild(h)};
+  for(let n=1;n<=16;n++){if(n===1)hd('📖 Stagione 1 · Brann e Brace');if(n===9)hd('🌪️ Stagione 2 · La Tempesta Grigia');
+    const b=document.createElement('button');b.className='lv';const open=n<=SAVE.un,st=SAVE.stars[n]||0;
     if(st)b.classList.add('done');if(n===SAVE.un)b.classList.add('next');b.disabled=!open;
-    b.innerHTML=`<b>${open?ICONS[n]:'🔒'}</b>${n}. ${TITLES[n]}<i>${st?'⭐'.repeat(st):''}</i>`;b.onclick=()=>{sfx('tap');startLevel(n)};box.appendChild(b)}
-  {const b=document.createElement('button');b.className='lv free';const open=SAVE.un>8;b.disabled=!open;b.innerHTML=`<b>${open?'🌍':'🔒'}</b>Gioco libero<i>${open?'8 mondi · 8 draghi':'finisci la storia'}</i>`;b.onclick=()=>{sfx('tap');startLevel(9)};box.appendChild(b)}
-  $('#mapMsg').textContent=SAVE.un>8?'🏆 Hai completato la storia! Ora puoi giocare libero 🌍 oppure rigiocare i livelli.':'Scegli un livello: quello che lampeggia è il prossimo!'}
+    b.innerHTML=`<b>${open?ICONS[n]:'🔒'}</b>${n>8?'Ep. '+(n-8):n+'.'} ${TITLES[n]}<i>${st?'⭐'.repeat(st):''}</i>`;b.onclick=()=>{sfx('tap');startLevel(n)};box.appendChild(b)}
+  {const b=document.createElement('button');b.className='lv free';b.innerHTML=`<b>🌍</b>Gioco libero<i>8 mondi · tutti i draghi</i>`;b.onclick=()=>{sfx('tap');startLevel(17)};box.appendChild(b)}
+  $('#mapMsg').textContent=SAVE.un>16?'🏆 Hai finito tutta la storia! Rigioca gli episodi o vai nel gioco libero 🌍':'La storia è salvata: quello che lampeggia è il prossimo episodio!'}
 $('#reset').addEventListener('click',()=>{if(confirm('Vuoi ricominciare la storia da capo? I progressi verranno cancellati.')){SAVE={un:1,stars:{},intro:false};store();buildMap()}});
+$('#freeBtn').addEventListener('click',()=>{audioInit();sfx('tap');$('#menu').classList.add('hidden');startLevel(17)});
 $('#rewatch').addEventListener('click',()=>{sfx('tap');go(storyScene('intro',()=>go(mapScene())))});
-function progText(){const n=Object.keys(SAVE.stars).length;$('#prog').textContent=n?`Livelli superati: ${Math.min(8,n)} / 8 ⭐`:'';$('#play').textContent=n?'Continua ▶':'Gioca ▶'}
+function progText(){const n=Object.keys(SAVE.stars).length;$('#prog').textContent=n?`Episodi superati: ${Math.min(16,n)} / 16 ⭐`:'';$('#play').textContent=n?'📖 Continua la storia':'📖 Storia'}
 $('#play').addEventListener('click',()=>{audioInit();sfx('tap');$('#menu').classList.add('hidden');
   if(!SAVE.intro)go(storyScene('intro',()=>{SAVE.intro=true;store();startLevel(1)}));else go(mapScene())});
-const WIN_TXT=['','Hai trovato il drago nero!','Brace ora si fida di te!',"L'ala di Brace è aggiustata!",'Il primo volo è riuscito!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!'];
+const WIN_TXT=['','Hai trovato il drago nero!','Brace ora si fida di te!',"L'ala di Brace è aggiustata!",'Il primo volo è riuscito!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!','La Luce della valle è accesa!','La Luce dei Ghiacci è accesa!','La Luce del deserto è accesa!','La Luce della laguna è accesa!','La Luce del vulcano è accesa!','La Luce delle stelle è accesa!','La settima Luce è accesa!','Nembo è tuo amico!'];
 function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plEl.classList.add('hidden');$('#vs').classList.add('hidden');$('#rLink').innerHTML='';setAct(null);
   if(won){const st=clamp(L.stars||3,1,3);SAVE.stars[L.n]=Math.max(SAVE.stars[L.n]||0,st);SAVE.un=Math.max(SAVE.un,L.n+1);store();
-    $('#rTit').textContent=`Livello ${L.n} superato!`;$('#rStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#rTxt').textContent=WIN_TXT[L.n];
-    $('#rA').textContent='Avanti ▶';$('#rA').onclick=()=>{sfx('tap');go(storyScene('s'+L.n,()=>L.n<8?go(mapScene()):showFinal()))};
+    $('#rTit').textContent=(L.n>8?`Episodio ${L.n-8} superato!`:`Livello ${L.n} superato!`);$('#rStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#rTxt').textContent=WIN_TXT[L.n];
+    $('#rA').textContent='Avanti ▶';$('#rA').onclick=()=>{sfx('tap');go(storyScene('s'+L.n,()=>L.n<16?go(mapScene()):showFinal()))};
     $('#rB').textContent='↺ Rigioca';$('#rB').onclick=()=>{sfx('tap');startLevel(L.n)}}
   else{$('#rTit').textContent='Oh no!';$('#rStar').textContent='';$('#rTxt').textContent=(L.why||'')+' Riprova, ce la puoi fare!';
     $('#rA').textContent='↺ Riprova';$('#rA').onclick=()=>{sfx('tap');startLevel(L.n)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())}}}
 function showFinal(){go(titleScene('final'));const r=$('#result');r.classList.remove('hidden');$('#rTit').textContent='🏆 Hai finito la storia!';$('#rStar').textContent='🐉';
-  $('#rTxt').textContent='Brann e Brace hanno salvato Rocciamarina. Grazie per aver giocato!';
-  $('#rA').textContent='🌍 Gioco libero';$('#rA').onclick=()=>{sfx('tap');startLevel(9)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())};
+  $('#rTxt').textContent='Brann, Brace e i loro amici draghi hanno riacceso le Sette Luci e salvato Rocciamarina. Grazie per aver giocato!';
+  $('#rA').textContent='🌍 Gioco libero';$('#rA').onclick=()=>{sfx('tap');startLevel(17)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())};
   $('#rLink').innerHTML='<a href="libri.html">📚 Scopri i libri di Teo e Leo</a>';sfx('win')}
 
 /* =====================================================================
