@@ -336,7 +336,7 @@ function updBrace(g,t){const u=g.userData,hd=u.hd,m=dragonMotion(g,t),FL=u.fly,m
     if(FL)wingBeat(w,sg,m,.1);
     else{const f=u.fold;w.rotation.set(0,sg*lerp(0,1.0,f),sg*(lerp(.25,.75,f)+breath*.03+(mv?Math.sin(m.wp*2)*.04:0)))}}
   u.legs.forEach((l,i)=>{const fr=i<2,ph=[0,Math.PI,Math.PI,0][i];
-    if(FL){l.rotation.set((fr?.75:1.25)+Math.sin(m.fp-.9-i*.3)*.14*m.amp+m.climb*.15,0,(i%2?1:-1)*.08-m.turn*.12)}
+    l.scale.setScalar(lerp(l.scale.x,FL?.55:1,Math.min(1,(m.dt||.016)*6)));if(FL){l.rotation.set(1.5+Math.sin(m.fp-.9-i*.3)*.04*m.amp,0,(i%2?1:-1)*.05)}
     else if(mv){l.rotation.set(Math.sin(m.wp+ph)*.55,0,0)}else{l.rotation.set(0,0,0)}});
   if(FL){u.body.position.y=-m.stroke*.14*m.amp;u.body.rotation.set(-m.climb*.22+Math.cos(m.fp)*.05*m.amp,0,-m.turn*.28)}
   else{u.body.position.y=mv?Math.abs(Math.sin(m.wp))*.07:breath*.015;u.body.rotation.set(mv?Math.sin(m.wp*2)*.03:0,0,mv?Math.sin(m.wp)*.04:0)}
@@ -998,7 +998,7 @@ function updWild(g,t){const u=g.userData,sw=t+u.ph,m=dragonMotion(g,t);g.getWorl
   u.tail.forEach((q,i)=>{q.position.x=Math.sin(sw*(mv?3.4:2.4)-i*.4)*i*(FL?.02:.035)-(FL?m.turn*i*i*.01:0);q.position.y=q.userData.by+(FL?Math.sin(m.fp-i*.5)*i*.02-m.climb*i*.03:0)});
   u.nk.forEach((q,i)=>{q.position.x=(FL?-m.turn*.1:Math.sin(t*.5+u.ph)*.1)*i/4;q.position.y=1.15+i*.13+(FL?Math.sin(m.fp-i*.6)*.04*i/4:br*.02)});
   u.head.position.x=FL?-m.turn*.12:Math.sin(t*.5+u.ph)*.12;u.head.position.y=1.85+(FL?m.stroke*.06*m.amp:br*.03);u.head.rotation.set(FL?-m.climb*.2:0,FL?m.turn*.25:Math.sin(t*.5+u.ph)*.3,0);
-  u.legs.forEach((l,i)=>{const fr=i<2,ph=[0,Math.PI,Math.PI,0][i];if(FL)l.rotation.set((fr?.8:1.3)+Math.sin(m.fp-.9-i*.3)*.15*m.amp+m.climb*.15,0,(i%2?1:-1)*.08-m.turn*.12);else l.rotation.set(mv?Math.sin(m.wp+ph)*.55:0,0,0)});
+  u.legs.forEach((l,i)=>{const fr=i<2,ph=[0,Math.PI,Math.PI,0][i];l.scale.setScalar(lerp(l.scale.x,FL?.5:1,Math.min(1,(m.dt||.016)*6)));if(FL)l.rotation.set(1.5+Math.sin(m.fp-.9-i*.3)*.04*m.amp,0,(i%2?1:-1)*.05);else l.rotation.set(mv?Math.sin(m.wp+ph)*.55:0,0,0)});
   if(FL){u.body.position.y=-m.stroke*.14*m.amp;u.body.rotation.set(-m.climb*.22+Math.cos(m.fp)*.05*m.amp,0,-m.turn*.3)}else{u.body.position.y=mv?Math.abs(Math.sin(m.wp))*.07:br*.015;u.body.rotation.set(0,0,0)}}
 const UPV=new THREE.Vector3(0,1,0),LASERG=new THREE.CylinderGeometry(.1,.1,1,8);LASERG.rotateX(Math.PI/2);LASERG.userData.keep=1;
 function spawnShots(s,T,o,v,l,list){const n=T.multi||1;for(let i=0;i<n;i++){const m=wildShot(s,T);m.position.copy(o);const vv=v.clone();if(n>1)vv.applyAxisAngle(UPV,(i-(n-1)/2)*.2);
