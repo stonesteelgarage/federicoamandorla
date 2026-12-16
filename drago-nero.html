@@ -273,6 +273,8 @@ const PATCH=(()=>{let cx=0,cy=0;HOLE.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=HOLE.le
 const GEO={};
 function wingGeo(hole){const k=hole?'wh':'w';if(!GEO[k]){const s=new THREE.Shape(WP.map(p=>new THREE.Vector2(p[0],p[1])));if(hole)s.holes.push(new THREE.Path(HOLE.map(p=>new THREE.Vector2(p[0],p[1]))));GEO[k]=new THREE.ShapeGeometry(s);GEO[k].userData.keep=1}return GEO[k]}
 function bone(p,a,b,r,m,z){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);const c=mesh(G.cyl(r,r*.7,L,5),m,p,(a[0]+b[0])/2,(a[1]+b[1])/2,z||0);c.rotation.z=Math.atan2(dy,dx)-Math.PI/2;return c}
+function spadeGeo(){if(!GEO.spade){const p=new THREE.Shape();p.moveTo(0,0);p.quadraticCurveTo(.18,.38,.42,.34);p.quadraticCurveTo(.62,.2,.9,0);p.quadraticCurveTo(.62,-.2,.42,-.34);p.quadraticCurveTo(.18,-.38,0,0);
+  GEO.spade=new THREE.ShapeGeometry(p,10);GEO.spade.rotateY(Math.PI/2);GEO.spade.userData.keep=1}return GEO.spade}
 function makeWing(parent,s,torn,patch,mem,emb){const pv=grp(parent),inner=grp(pv);inner.scale.x=s;const pl=grp(inner);pl.rotation.x=Math.PI/2;
   const m=new THREE.Mesh(wingGeo(torn&&!patch),mem);pl.add(m);
   const BN=mat('#0f0d13');bone(pl,WP[0],WP[1],.07,BN);bone(pl,WP[1],WP[2],.05,BN);[WP[4],WP[6],WP[8]].forEach(t=>bone(pl,WP[1],t,.04,BN));
@@ -301,12 +303,13 @@ function makeBrace(o){o=o||{};const g=new THREE.Group(),body=grp(g);
   const legs=[];[[.4,.72],[-.4,.72],[.42,-.62],[-.42,-.62]].forEach(([x,z])=>{const pv=grp(body,x,.95,z);const th=mesh(G.sph(.3,8,6),BL,pv);th.scale.set(.8,1.1,.9);
     mesh(G.cyl(.13,.1,.55,16),BL,pv,0,-.45,.05);blob(pv,BL,.16,.9,.45,1.3,0,-.75,.14);for(let k=-1;k<=1;k++){const cl=mesh(G.cone(.035,.13,5),mat('#cfc8d6'),pv,k*.08,-.78,.38);cl.rotation.x=Math.PI/2}legs.push(pv)});
   const tail=[];for(let i=0;i<26;i++){const u=i/25;tail.push(mesh(G.sph(lerp(.3,.07,u),16,12),BL,body,0,lerp(1.1,.8,u),lerp(-1.15,-4.25,u)))}
+  {const c0=new THREE.Color('#1a1720'),c1=new THREE.Color('#e8641a');tail.forEach((q,i)=>{if(i>=13){const k=Math.min(1,(i-12)/8);q.material=mat('#'+c0.clone().lerp(c1,k).getHexString())}})}
   const temb=[];
-  const tip=mesh(G.oct(.18),CRY,body,0,.8,-4.45);tip.scale.set(.6,.6,1.7);
+  const tip=mesh(G.oct(.18),CRY,body,0,.8,-4.45);const fin=mesh(spadeGeo(),mat('#1a1720',{side:THREE.DoubleSide}),body,0,.8,-4.3);fin.scale.setScalar(1.1);tip.scale.set(.6,.6,1.7);
   const wings=[makeWing(body,1,false,false,MEM,EMB),makeWing(body,-1,!!o.torn,!!o.patch,MEM,EMB)];
   wings[0].position.set(.4,1.55,.35);wings[1].position.set(-.4,1.55,.35);
   let rider=null;if(o.rider){rider=makePerson(PEOPLE.brann,{sit:1});rider.scale.setScalar(.75);rider.position.set(0,1.18,.6);body.add(rider)}
-  g.userData={body,torso,head,neck,nemb,tail,temb,tip,wings,legs,EMB,EYE,backC,rider,hd:o.hd||0,fold:o.fold?1:0,fly:!!o.fly,angry:0,ph:Math.random()*6};
+  g.userData={body,torso,head,neck,nemb,tail,temb,tip,fin,wings,legs,EMB,EYE,backC,rider,hd:o.hd||0,fold:o.fold?1:0,fly:!!o.fly,angry:0,ph:Math.random()*6};
   updBrace(g,0);return g}
 /* ---- living dragon motion shared by Brace and the wild dragons: reads the dragon's own world
    movement (speed, climb, turn) and drives an uneven wingbeat, body bob and pitch, banking, a
@@ -328,7 +331,7 @@ function updBrace(g,t){const u=g.userData,hd=u.hd,m=dragonMotion(g,t),FL=u.fly,m
   
   const sw=t+u.ph,TN=u.tail.length,TK=11/(TN-1);for(let i=0;i<TN;i++){const j=i*TK,q=u.tail[i];if(q.userData.by===undefined)q.userData.by=q.position.y;q.position.x=Math.sin(sw*(mv?3.2:2.2)-j*.45)*j*(FL?.022:mv?.05:.035)-(FL?m.turn*j*j*.012:0);q.position.y=q.userData.by+(FL?Math.sin(m.fp-j*.5)*j*.018-m.climb*j*.03:0)}
   for(let i=0;i<u.temb.length;i++){const s=u.tail[1+i*2];u.temb[i].position.set(s.position.x,s.position.y+s.geometry.parameters.radius*.95,s.position.z)}
-  u.tip.position.x=u.tail[u.tail.length-1].position.x;
+  u.tip.position.x=u.tail[u.tail.length-1].position.x;if(u.fin){u.fin.position.x=u.tip.position.x;u.fin.position.y=u.tail[u.tail.length-1].position.y}
   const pulse=.75+.25*Math.sin(t*3);u.EMB.color.setRGB(1,(.36+.12*pulse)*(1-u.angry*.5),.1*pulse);u.EYE.color.set(u.angry>.5?'#ff3a1a':'#ffb300');
   for(let s=0;s<2;s++){const w=u.wings[s],sg=s?-1:1;
     if(FL)wingBeat(w,sg,m,.1);
@@ -351,7 +354,7 @@ function makeSmall(k,o){o=o||{};const D=SMALL[k],g=new THREE.Group(),b=grp(g),BM
   const head=grp(b,0,1.3,.75);mesh(G.sph(.42,12,10),BM,head);const sn=mesh(G.sph(.26,10,8),BM,head,0,-.1,.32);sn.scale.set(1,.8,1);
   for(const s of[-1,1]){mesh(G.sph(.13,10,8),mat('#ffffff'),head,.17*s,.1,.3);mesh(G.sph(.075,8,6),mat('#1d1d2b'),head,.19*s,.1,.4);mesh(G.sph(.025,5,4),mat('#ffffff'),head,.21*s,.14,.47)}
   for(const [x,z] of[[.35,.4],[-.35,.4],[.35,-.35],[-.35,-.35]])mesh(G.sph(.17,8,6),BM,b,x,.32,z);
-  const tail=[];for(let i=0;i<16;i++){const u=i/15;tail.push(mesh(G.sph(lerp(.26,.07,u),16,12),BM,b,0,lerp(.75,.95,u),lerp(-.7,-2.1,u)))}
+  const tail=[];for(let i=0;i<16;i++){const u=i/15;tail.push(mesh(G.sph(lerp(.26,.07,u),16,12),BM,b,0,lerp(.75,.95,u),lerp(-.7,-2.1,u)))}{const f=mesh(spadeGeo(),mat(D.body,{side:THREE.DoubleSide}),tail[15],0,0,-.02);f.scale.setScalar(.7)}
   const tip=D.feat==='bubble'?mesh(G.sph(.16,8,6),AM,b,0,.98,-2.25):mesh(G.sph(.2,8,6),AM,b,0,.98,-2.25);if(D.feat!=='bubble')tip.scale.set(.4,.4,1.2);
   if(D.feat==='leaf'){for(let i=0;i<4;i++){const l=mesh(G.sph(.17,8,6),AM,b,0,1.2-i*.12,.5-i*.38);l.scale.set(.25,1,.7);l.rotation.x=-.5}}
   else if(D.feat==='bubble'){for(let i=0;i<6;i++)mesh(G.sph(.08+Math.random()*.05,7,5),AM,b,(i%2?.25:-.25),1.05+Math.random()*.1,.4-i*.18);for(const s of[-1,1])mesh(G.cone(.06,.2,6),AM,head,.18*s,.42,-.05)}
@@ -990,7 +993,7 @@ function makeWild(k){const T=WILD[k],g=new THREE.Group(),b=grp(g),BM=mat(T.body)
   const tail=[];for(let i=0;i<14;i++){const u=i/13;tail.push(mesh(G.sph(lerp(.28,.07,u),14,10),BM,b,0,lerp(.85,1.0,u),lerp(-1,-3.3,u)))}
   const wings=[];for(const sx of[1,-1]){const pv=grp(b,.45*sx,1.2,.2),inner=grp(pv);inner.scale.set(sx*1.9,1,1.9);const pl=grp(inner);pl.rotation.x=Math.PI/2;pl.add(new THREE.Mesh(smallWingGeo(),mat(T.wing,{side:THREE.DoubleSide})));
     if(T.feathers)for(let f=0;f<5;f++){const fe=mesh(G.sph(.12,10,8),mat('#ffffff'),inner,.35+f*.25,0,-.55-f*.06);fe.scale.set(.6,.15,2.2)}wings.push(pv)}
-  g.scale.setScalar(T.size);tail.forEach(q=>q.userData.by=q.position.y);g.userData={body:b,wings,tail,head,nk,legs,ph:Math.random()*6};return g}
+  {const f=mesh(spadeGeo(),mat(T.body,{side:THREE.DoubleSide}),tail[tail.length-1],0,0,-.02);f.scale.setScalar(.9)}g.scale.setScalar(T.size);tail.forEach(q=>q.userData.by=q.position.y);g.userData={body:b,wings,tail,head,nk,legs,ph:Math.random()*6};return g}
 function updWild(g,t){const u=g.userData,sw=t+u.ph,m=dragonMotion(g,t);g.getWorldPosition(MV);const FL=MV.y>1.2,mv=!FL&&m.spd>.6,br=Math.sin(t*1.7+u.ph);
   u.wings.forEach((w,i)=>{const sg=i?-1:1;if(FL)wingBeat(w,sg,m,.05);else w.rotation.set(0,sg*.9,sg*(.55+br*.04))});
   u.tail.forEach((q,i)=>{q.position.x=Math.sin(sw*(mv?3.4:2.4)-i*.4)*i*(FL?.02:.035)-(FL?m.turn*i*i*.01:0);q.position.y=q.userData.by+(FL?Math.sin(m.fp-i*.5)*i*.02-m.climb*i*.03:0)});
