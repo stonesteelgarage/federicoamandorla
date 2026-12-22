@@ -493,6 +493,7 @@ const SFX={pick(){tone(880,.12,'triangle',.15);tone(1320,.18,'triangle',.12,0,.0
   chomp(){noise(.08,.25,900);noise(.08,.25,900,.12)},growl(){tone(90,.6,'sawtooth',.12,.8);noise(.6,.12,300)},purr(){for(let i=0;i<5;i++)tone(70,.12,'sawtooth',.06,1,i*.11)},whoosh(){noise(.35,.18,1400,0,'bandpass')},
   stitch(){tone(1000,.06,'square',.05);tone(1400,.06,'square',.04,0,.05)},thunder(){noise(1.4,.35,260)},roar(){tone(110,.9,'sawtooth',.14,.6);tone(165,.9,'square',.05,.6);noise(.9,.2,500)},
   plasma(){tone(1500,.35,'sawtooth',.06,.25);tone(760,.4,'square',.04,.4);noise(.3,.14,3200,0,'bandpass')},fire(){noise(.16,.1,2200,0,'bandpass');tone(300,.12,'triangle',.04,2)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,0,i*.12))},lose(){[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.18))},
+  bell(){[262,524,660,786,1048].forEach((f,i)=>tone(f,2.6-i*.35,'sine',.16-i*.025));noise(.05,.15,3000,0,'highpass')},
   crystal(){[1318,1760,2093].forEach((f,i)=>tone(f,.3,'sine',.08,0,i*.05))},tap(){tone(660,.06,'triangle',.08)}};
 function sfx(n){if(!muto&&AC&&SFX[n])SFX[n]()}
 const MUSIC={timer:null,next:0,step:0,theme:null,name:''};
@@ -524,8 +525,8 @@ function go(s){if(cur){if(cur.exit)cur.exit();if(cur.scene&&cur.scene!==s.scene)
   $('#story').classList.toggle('hidden',s.ui!=='story');$('#result').classList.add('hidden');$('#mapUI').classList.toggle('hidden',s.ui!=='map');
   if(s.enter)s.enter()}
 $('#mapBtn').addEventListener('click',()=>{sfx('tap');go(mapScene())});
-const TITLES=['','Il Bosco delle Nebbie','Un amico da conquistare','La toppa del fabbro','Il primo volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','La Valle dei Funghi','Il drago di ghiaccio','Il Deserto Rosso','La Laguna di Corallo','Il drago di lava','La Valle delle Stelle','Le Isole del Cielo','Il cuore della tempesta','Gioco libero'];
-const ICONS=['','🌫️','🐟','🔨','🌊','🏆','⛈️','💎','🗿','🍄','❄️','🏜️','🐚','🌋','🌙','☁️','🌪️','🌍'];
+const TITLES=['','Il Bosco delle Nebbie','Un amico da conquistare','La toppa del fabbro','Il primo volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','La piuma grigia','La forgia ghiacciata','La corsa nella sabbia','La nave sommersa','Il segreto di Nonna Morwen','Il fuoco del vulcano','La campana muta','La notte della tempesta','Gioco libero'];
+const ICONS=['','🌫️','🐟','🔨','🌊','🏆','⛈️','💎','🗿','🪶','❄️','🏜️','🚢','🌙','🌋','🔔','🌪️','🌍'];
 let msgTimer=null;
 function say(s,d){const m=$('#msg');m.textContent=s;m.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.style.opacity=0},(d||2.4)*1000)}
 function baseLevel(n,o){return Object.assign({n,ui:'level',hp:3,maxhp:3,showHp:true,inv:0,over:false,t:0,hint:'',info:''},o)}
@@ -955,7 +956,7 @@ const WORLDS={
     dragons:['corallo','corallo'],land:(x,z)=>Math.hypot(x,z)<24,cols:[],brann:[0,8],brace:[5,1],
     items:[[10,1,-8],[-12,1,6],[3,1,16],[-6,1,-17],[16,1,10],[40,12,-40],[-50,16,20],[30,20,60],[-25,26,-70],[70,10,10]],
     build(s,W){plane(s,'#1fa8b8',800,800,-.02);terrain(s,56,56,'#f0dca0','#d8c080',.5,18);const R=rng(66);for(let i=0;i<6;i++)oak(s,Math.cos(i*1.05)*14,Math.sin(i*1.05)*14,.8);W.cols=[0,1,2,3,4,5].map(i=>[Math.cos(i*1.05)*14,Math.sin(i*1.05)*14,1.3]);
-      const cc=['#ff7a6a','#ffb04a','#ff5ab0','#c46bff'];for(let i=0;i<40;i++){const a=R()*Math.PI*2,d=30+R()*120,r=1.5+R()*4;const c=mesh(rockGeo(r,R()*20),mat(cc[i%4]),s,Math.cos(a)*d,r*.3,Math.sin(a)*d);c.scale.y=1.4}
+      const cc=['#ff7a6a','#ffb04a','#ff5ab0','#c46bff'];for(let i=0;i<40;i++){const a=R()*Math.PI*2,d=30+R()*120,r=1.5+R()*4,sd=R()*20;if(Math.hypot(Math.cos(a)*d-29,Math.sin(a)*d-88)<22)continue;const c=mesh(rockGeo(r,sd),mat(cc[i%4]),s,Math.cos(a)*d,r*.3,Math.sin(a)*d);c.scale.y=1.4}
       const bub=particles(s,300,0xdffcff,.3,[90,25,90]);return{anim:(t,dt)=>{const a=bub.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+dt*2;if(y>25)y=0;a.setY(i,y)}a.needsUpdate=true}}},
     item(p){const m=mesh(G.sph(.4,18,14),mat('#ffffff',{emissive:'#6a7a8a'}),p);const sh=mesh(G.cap(.6,.5),mat('#ffb0a0',{side:THREE.DoubleSide}),m,0,-.15,0);return m}},
   notte:{short:'Notte',name:'Valle delle Stelle',icon:'🌙',col:'#9ff8ff',sky:'#0b1030',fog:[30,210],li:[0x6a7ad0,0x101428,.8,0xb0c8ff,.45],minY:3,thing:'stelle cadute',ti:'⭐',
@@ -1025,9 +1026,9 @@ function wildSystem(L,s,W,br,ep){const list=[],shots=[];SAVE.tamed=SAVE.tamed||{
       if(e.respawn>0){e.respawn-=dt;e.bg.visible=e.fg.visible=false;if(e.respawn<=0){e.hp=e.T.hp;e.g.visible=true;e.state='roam'}continue}
       const d=e.pos.distanceTo(P);e.state=flying&&d<55?'attack':'roam';
       if(e.state==='roam'){e.a+=dt*.25;tmp.set(Math.cos(e.a)*e.r,e.y+Math.sin(L.t+e.a)*2,Math.sin(e.a)*e.r)}
-      else{e.a+=dt*.7;tmp.set(P.x+Math.cos(e.a)*13,Math.max(3,P.y+2+Math.sin(L.t*1.3+e.a)*3),P.z+Math.sin(e.a)*13);e.fireT-=dt;
-        if(e.fireT<=0&&!L.over){e.fireT=e.T.rate*rand(.85,1.2);const o=e.g.userData.head.getWorldPosition(q).clone();spawnShots(s,e.T,o,P.clone().sub(o).normalize().multiplyScalar(e.T.shape==='laser'?26:15),5,shots);sfx('fire')}}
-      e.pos.lerp(tmp,Math.min(1,dt*1.5));q.copy(e.g.position);e.g.position.copy(e.pos);if(q.distanceToSquared(e.pos)>1e-4)e.g.lookAt(e.pos.clone().add(e.pos.clone().sub(q)));updWild(e.g,L.t);
+      else{/* attacking dragons sway in front of Brace, so a child can aim at them */e.a+=dt*.7;const yw=br.rotation.y,sd=Math.sin(e.a)*9,ah=27;tmp.set(P.x+Math.sin(yw)*ah+Math.cos(yw)*sd,Math.max(3,P.y+1+Math.sin(L.t*1.3+e.a)*3),P.z+Math.cos(yw)*ah-Math.sin(yw)*sd);e.fireT-=dt;
+        if(e.fireT<=0&&!L.over){e.fireT=e.T.rate*rand(1.3,1.8);const o=e.g.userData.head.getWorldPosition(q).clone();spawnShots(s,e.T,o,P.clone().sub(o).normalize().multiplyScalar(e.T.shape==='laser'?26:15),5,shots);sfx('fire')}}
+      e.pos.lerp(tmp,Math.min(1,dt*1.5));q.copy(e.g.position);e.g.position.copy(e.pos);if(e.state==='attack')e.g.lookAt(P);else if(q.distanceToSquared(e.pos)>1e-4)e.g.lookAt(e.pos.clone().add(e.pos.clone().sub(q)));updWild(e.g,L.t);
       e.bg.visible=e.fg.visible=e.state==='attack';e.bg.position.copy(e.pos);e.bg.position.y+=3.4*e.T.size/1.5;e.fg.position.copy(e.bg.position);e.bg.quaternion.copy(cam.quaternion);e.fg.quaternion.copy(cam.quaternion);
       const f=e.hp/e.T.hp;e.fg.scale.x=Math.max(.001,f);e.fg.translateX(-(1-f)*1.15);e.fg.material.color.set(f>.34?'#ffd84a':'#ff5a2a')}
     for(let i=shots.length-1;i>=0;i--){const sh=shots[i];sh.l-=dt;sh.m.position.addScaledVector(sh.v,dt);shotFx(L,sh,dt);
@@ -1036,9 +1037,9 @@ function wildSystem(L,s,W,br,ep){const list=[],shots=[];SAVE.tamed=SAVE.tamed||{
   function hit(o,dir){for(const e of list){if(e.gone>0||e.respawn>0||!e.g.visible)continue;tmp.copy(e.pos).sub(o);const t=tmp.dot(dir);if(t<0||t>75)continue;const dd=tmp.addScaledVector(dir,-t).length();
       if(dd<3.6*e.T.size/1.5||dd<t*.7){e.hp--;burst(L,e.pos,14,e.T.shot,5,.6);sfx('ding');if(e.hp<=0){e.gone=2.5;e.bg.visible=e.fg.visible=false;if(e.k!=='nembo'){SAVE.tamed[e.k]=true;store()}if(L.onTame)L.onTame(e.k);sfx('win');burst(L,e.pos,40,'#ffd84a',8,1.2);
         const n=Object.keys(SAVE.tamed).length;if(e.k!=='nembo')say(`${e.T.name}, ${e.T.what}, si arrende e diventa tuo amico! 🐉 ${n}/8`,3.2)}}}}
-  return{step,hit,list,active:()=>list.some(e=>e.state==='attack'&&e.gone<=0&&!(e.respawn>0))}}
+  return{step,hit,list,spawn,active:()=>list.some(e=>e.state==='attack'&&e.gone<=0&&!(e.respawn>0))}}
 function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk]);W.cols=W.cols.slice();
-  const EPD=o.ep?EPS[o.ep]:null;if(EPD){W.dragons=EPD.dr;if(EPD.storm){W.sky='#5d6676';W.fog=[30,220];W.li=[0x9aa4b8,0x2a3040,.85,0xd0d8ff,.55];W.items=[]}}
+  const EPD=o.ep?EPS[o.ep]:null;if(EPD){W.dragons=[];W.items=[];if(EPD.storm){W.sky='#5d6676';W.fog=[30,220];W.li=[0x9aa4b8,0x2a3040,.85,0xd0d8ff,.55];W.items=[]}}
   const s=newScene(W.sky,W.fog[0],W.fog[1]),cam=new THREE.PerspectiveCamera(52,1,.1,800);lights(s,...W.li);
   const env=W.build(s,W)||{};
   const brann=makePerson(PEOPLE.brann,{});brann.position.set(W.brann[0],0,W.brann[1]);s.add(brann);
@@ -1056,20 +1057,18 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
   const plasmaStep=plasmaRig(L,s,br);const cp=V3(),lk=V3();
   const WS=wildSystem(L,s,W,br,!!EPD);L.WS=WS;L.hp=L.maxhp=5;const fwd=V3();
   // episode: the world's Light on a stone pedestal, the friends who help in the storm, the rain
-  let tamedHere=0,ready=false,bcry=null,bbeam=null,rain=null,friends=[];const BP=V3(0,0,-8);
-  if(EPD&&!EPD.storm){const bg=grp(s,BP.x,0,BP.z);mesh(pillarGeo(1.3,1.6,1.6,7),mat('#8a8578'),bg,0,.8,0);bcry=mesh(G.oct(1),mat('#9aa0a8',{emissive:'#222222'}),bg,0,2.6,0);bcry.scale.set(.7,1.3,.7);W.cols.push([BP.x,BP.z,1.9]);bbeam=beam(s,BP.x,BP.z,'#ffffff',8);bbeam.position.y=6;bbeam.visible=false}
+  let rain=null,friends=[];
   if(EPD&&EPD.storm){friends=Object.keys(WILD).filter(k=>k!=='nembo').map((k,i)=>{const g=makeWild(k);g.scale.multiplyScalar(.8);s.add(g);return{g,k,i,t:1+i*.4}});rain=particles(s,500,0xc8d0e0,.25,[90,40,90])}
-  L.onTame=()=>{if(EPD)tamedHere++};
-  function relight(){L.lit=true;bcry.material=mat('#ffffff',{emissive:W.col});bbeam.visible=false;burst(L,V3(BP.x,2.6,BP.z),40,W.col,7,1.2);sfx('crystal');say('La Luce è di nuovo accesa! ✨',2.4);L.stars=L.hp>=4?3:L.hp>=2?2:1;win(L,1.6)}
+  const MI=EPD?mission(L,{s,W,br,brann,WS,ep:o.ep,D:EPD}):null;L.MI=MI;L.onTame=k=>{if(MI)MI.tamed(k)};
   // friend dragons you can ride (Brace + every wild dragon you have befriended)
   let steed='brace';const SM={},myShots=[];
   function steedModel(k){if(!SM[k]){const M=makeWild(k);const rd=makePerson(PEOPLE.brann,{sit:1});rd.scale.setScalar(.5);rd.position.set(0,1.3,.35);M.add(rd);M.userData.rider=rd;M.visible=false;s.add(M);SM[k]=M}return SM[k]}
   function steedList(){return['brace',...Object.keys(WILD).filter(k=>k!=='nembo'&&(!EPD||(SAVE.tamed||{})[k]))]}
   function steedLabel(){stEl.textContent='🔄 '+(steed==='brace'?'Brace':WILD[steed].name)}
-  stEl.onclick=e=>{e.preventDefault();if(cur!==L||L.mode!=='walk')return;const li=steedList();steed=li[(li.indexOf(steed)+1)%li.length];if(steed!=='brace')steedModel(steed);steedLabel();sfx('tap');say('Ora cavalchi '+(steed==='brace'?'Brace':WILD[steed].name)+'!',1.4)};
-  const P0=L.plasma;L.plasma=()=>{if(steed!=='brace'){if(L.over||L.pCool>0||L.mode!=='fly')return;L.pCool=.55;br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);const o=braceMouth(br);spawnShots(s,WILD[steed],o,fwd.clone().multiplyScalar(WILD[steed].shape==='laser'?80:42),1.6,myShots);sfx('fire');WS.hit(o,fwd);return}
-    P0();if(L.pCool>.5)L.pCool=.5;if(L.pT>.4){br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);WS.hit(braceMouth(br),fwd)}};
-  L.onTired=()=>{if(L.over)return;if(EPD){L.over=true;L.why='Brace è stanco: i draghi lo hanno colpito troppe volte.';setTimeout(()=>{if(cur===L)showResult(L,false)},1200);return}L.over=true;say('Brace è stanco! Torniamo a casa a riposare.',2.6);setTimeout(()=>go(freePlay('casa')),2200)};
+  stEl.onclick=e=>{e.preventDefault();if(cur!==L||L.mode!=='walk'||L.busy)return;const li=steedList();steed=li[(li.indexOf(steed)+1)%li.length];if(steed!=='brace')steedModel(steed);steedLabel();sfx('tap');say('Ora cavalchi '+(steed==='brace'?'Brace':WILD[steed].name)+'!',1.4)};
+  const P0=L.plasma;L.plasma=()=>{if(steed!=='brace'){if(L.over||L.pCool>0||L.mode!=='fly')return;L.pCool=.55;br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);const o=braceMouth(br);spawnShots(s,WILD[steed],o,fwd.clone().multiplyScalar(WILD[steed].shape==='laser'?80:42),1.6,myShots);sfx('fire');WS.hit(o,fwd);if(MI)MI.hit(o,fwd);return}
+    P0();if(L.pCool>.5)L.pCool=.5;if(L.pT>.4){br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);const o=braceMouth(br);WS.hit(o,fwd);if(MI)MI.hit(o,fwd)}};
+  L.onTired=()=>{if(L.over)return;if(EPD){L.hp=L.maxhp;L.inv=5;MI.tired();say('Brace riprende fiato... Forza, si riparte da qui! 💪',2.6);return}L.over=true;say('Brace è stanco! Torniamo a casa a riposare.',2.6);setTimeout(()=>go(freePlay('casa')),2200)};
   const isLand=(x,z)=>W.land(x,z)||(W.landIsles||[]).some(I=>Math.hypot(x-I[0],z-I[2])<I[3]-1);
   const groundY=(x,z)=>{if(W.landIsles&&!W.land(x,z))for(const I of W.landIsles)if(Math.hypot(x-I[0],z-I[2])<I[3]-1)return I[1];return 0};
   const near=()=>brann.position.distanceTo(br.position)<4;
@@ -1079,19 +1078,19 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
     setHint(L,'Muoviti trascinando il dito (o con le frecce). Vai vicino a Brace e tocca 🐉 per salire!');setAct(null)}
   function flyMode(){L.mode='fly';brann.visible=false;BU.rider.visible=true;BU.fly=true;BU.fold=0;plEl.classList.remove('hidden');
     setHint(L,'Trascina il dito per girare, salire e scendere (frecce). '+(EPD?'':'Entra negli anelli luminosi per cambiare mondo! ')+'⬇️ per atterrare.');setAct('⬇️','#3fa34d',land)}
-  function mount(){if(L.mode!=='walk')return;const f=L.f;f.x=br.position.x;f.z=br.position.z;f.y=br.position.y;f.yaw=br.rotation.y;f.pitch=-.5;f.yr=0;L.takeoff=1;sfx('whoosh');sfx('roar');flyMode()}
+  function mount(){if(L.mode!=='walk'||L.busy)return;const f=L.f;f.x=br.position.x;f.z=br.position.z;f.y=br.position.y;f.yaw=br.rotation.y;f.pitch=-.5;f.yr=0;L.takeoff=1;sfx('whoosh');sfx('roar');flyMode()}
   function land(){if(L.mode!=='fly')return;if(!isLand(L.f.x,L.f.z)){say('Atterra sulla terra!',1.6);sfx('bad');return}L.mode='landing';setAct(null)}
-  L.key=k=>{if(k==='Space'||k==='Enter'){if(L.mode==='fly')land();else if(L.mode==='walk'&&near())mount()}};
+  L.key=k=>{if(k==='Space'||k==='Enter'){if(L.busy){L.busy();return}if(L.mode==='fly')land();else if(L.mode==='walk'&&near())mount()}};
   function collect(it){it.m.visible=false;it.bm.visible=false;found.push(it.i);store();sfx('crystal');sfx('good');burst(L,it.m.position,16,W.col,4,.7);
-    if(EPD){const n=found.length;say(W.ti+' '+Math.min(n,EPD.need)+' / '+EPD.need,1.4);return}const n=found.length;say(n>=W.items.length?`Hai trovato tutti i ${W.thing}! 🏆`:`${W.ti} ${n} / ${W.items.length}`,n>=W.items.length?3:1.4);if(n>=W.items.length)sfx('win')}
+    if(EPD){const n=found.length;return}const n=found.length;say(n>=W.items.length?`Hai trovato tutti i ${W.thing}! 🏆`:`${W.ti} ${n} / ${W.items.length}`,n>=W.items.length?3:1.4);if(n>=W.items.length)sfx('win')}
   L.enter=()=>{musicStart('fly');steedLabel();
     if(o.arrive){const f=L.f;f.x=0;f.z=48;f.y=14;f.yaw=Math.PI;f.pitch=0;f.yr=0;L.portalCD=2.5;flyMode();br.position.set(f.x,f.y,f.z);cam.position.set(0,18,60);say(W.icon+' '+W.name+'!',2.6)}
-    else{walkMode();say(EPD?EPD.goal:wk==='casa'?'Gioco libero! Vola negli anelli luminosi per scoprire nuovi mondi! Tutti i draghi sono tuoi: scegli col pulsante 🔄':W.icon+' '+W.name,EPD?4.5:3.5)}};
+    else{walkMode();if(MI)MI.start();else say(wk==='casa'?'Gioco libero! Vola negli anelli luminosi per scoprire nuovi mondi! Tutti i draghi sono tuoi: scegli col pulsante 🔄':W.icon+' '+W.name,3.5)}};
   L.update=dt=>{common(L,dt);if(env.anim)env.anim(L.t,dt);const st=steer(),f=L.f;if(L.portalCD>0)L.portalCD-=dt;
     pals.forEach((d,i)=>{const a=L.t*.25+i*2.1,r=24+i*6;d.position.set(Math.cos(a)*r,9+i*3+Math.sin(L.t+i)*1.5,-6+Math.sin(a)*r);d.rotation.y=-a;updSmall(d,L.t)});
     items.forEach(it=>{it.m.rotation.y+=dt*2;it.m.position.y=it.y+Math.sin(L.t*2+it.i)*.15});portals.forEach((P,i)=>{P.disc.rotation.z+=dt*(1.5+i*.2)});
     if(L.mode==='walk'){let mx=kx(),mz=-ky();if(st){const dx=st.nx,dy=st.ny;if(Math.hypot(dx,dy)>.12){mx=dx;mz=-dy}}
-      const m=Math.min(1,Math.hypot(mx,mz)),walking=m>.1;
+      const m=Math.min(1,Math.hypot(mx,mz)),walking=m>.1&&!L.busy;
       if(walking){const sp=9*dt*m,a=Math.atan2(mx,mz);brann.rotation.y=a;let nx=brann.position.x+Math.sin(a)*sp,nz=brann.position.z+Math.cos(a)*sp;
         for(const h of W.cols){const dx=nx-h[0],dz=nz-h[1],d=Math.hypot(dx,dz);if(d<h[2]){nx=h[0]+dx/d*h[2];nz=h[1]+dz/d*h[2]}}
         const dx=nx-br.position.x,dz=nz-br.position.z,d=Math.hypot(dx,dz);if(d<2.2){nx=br.position.x+dx/d*2.2;nz=br.position.z+dz/d*2.2}
@@ -1099,7 +1098,7 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
       animPerson(brann,walking,L.t);BU.fly=false;updBrace(br,L.t);
       const a=Math.atan2(brann.position.x-br.position.x,brann.position.z-br.position.z);br.rotation.y+=clamp(((a-br.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI,-dt*4,dt*4);
       {const ddx=brann.position.x-br.position.x,ddz=brann.position.z-br.position.z,d=Math.hypot(ddx,ddz);if(d>3.6){const sp=Math.min(d-3.4,dt*(d>8?14:8.5)),nx=br.position.x+ddx/d*sp,nz=br.position.z+ddz/d*sp;if(isLand(nx,nz)){br.position.x=nx;br.position.z=nz;br.position.y=groundY(nx,nz)}}}
-      const ok=near();if(ok&&!L.okShown){setAct('🐉','#7a2cff',mount);L.okShown=true;say('Sali su Brace!',1.4)}else if(!ok&&L.okShown){setAct(null);L.okShown=false}
+      const ok=!L.busy&&near();if(L.busy)L.okShown=false;else if(ok&&!L.okShown){setAct('🐉','#7a2cff',mount);L.okShown=true;say('Sali su Brace!',1.4)}else if(!ok&&L.okShown){setAct(null);L.okShown=false}
       items.forEach(it=>{if(it.m.visible&&Math.abs(it.y-brann.position.y)<2.5&&Math.hypot(it.m.position.x-brann.position.x,it.m.position.z-brann.position.z)<1.5)collect(it)});
       const B=brann.position;cp.set(B.x,B.y+6,B.z+10);lk.set(B.x,B.y+1.2,B.z-2.5);cam.position.lerp(cp,Math.min(1,dt*5));cam.lookAt(lk)}
     else{
@@ -1121,28 +1120,130 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
     for(const k in SM)SM[k].visible=false;
     if(steed!=='brace'){const M=steedModel(steed);M.visible=!(L.inv>0&&Math.sin(L.t*30)>0);M.position.copy(br.position);M.quaternion.copy(br.quaternion);updWild(M,L.t);M.userData.rider.visible=L.mode!=='walk';br.visible=false}
     {const showSt=L.mode==='walk'&&steedList().length>1&&!L.over;stEl.classList.toggle('hidden',!showSt);if(showSt&&!stEl.textContent)steedLabel();plEl.textContent=steed==='brace'?'PLASMA':'SOFFIO'}
-    if(EPD){const need=EPD.need,got=found.length,dn=EPD.dr.length;
+    if(EPD){MI.step(dt);
       if(EPD.storm){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*14;if(y<0)y=40;a.setY(i,y)}a.needsUpdate=true;
         const tg=WS.list[0];friends.forEach(F=>{const an=L.t*.45+F.i*.785,c=tg?tg.pos:V3(0,16,0);F.g.position.set(c.x+Math.cos(an)*17,c.y+2+Math.sin(L.t+F.i)*3,c.z+Math.sin(an)*17);F.g.rotation.y=-an;updWild(F.g,L.t);F.t-=dt;
-          if(F.t<=0&&tg&&tg.gone<=0&&!L.over){F.t=2.5+Math.random()*2;spawnShots(s,WILD[F.k],F.g.position.clone(),tg.pos.clone().sub(F.g.position).multiplyScalar(1/1.2),1.2,myShots)}});
-        if(tamedHere>=1&&!L.over){L.stars=L.hp>=4?3:L.hp>=2?2:1;win(L,2.4)}L.info='🌪️ Ep. 8 · Calma il drago della tempesta!'}
-      else{if(!L.lit){if(!ready&&got>=need&&tamedHere>=dn){ready=true;bbeam.visible=true;say('Ora riaccendi la Luce! Torna al cristallo sulla pietra ✨',3.2);sfx('good')}
-          if(ready){const P=L.mode==='walk'?brann.position:br.position;if(Math.hypot(P.x-BP.x,P.z-BP.z)<3.4&&P.y<9)relight()}}
-        L.info=`${ICONS[o.ep]} Ep. ${o.ep-8} · ${W.ti} ${Math.min(got,need)}/${need} · 🐉 ${tamedHere}/${dn}${ready&&!L.lit?' · ✨ Luce!':''}`}}
+          if(F.t<=0&&tg&&tg.gone<=0&&!(tg.respawn>0)&&!L.over){F.t=2.5+Math.random()*2;spawnShots(s,WILD[F.k],F.g.position.clone(),tg.pos.clone().sub(F.g.position).multiplyScalar(1/1.2),1.2,myShots)}});
+        }}
     else L.info=`${W.icon} ${W.name} · ${W.ti} ${found.length}/${W.items.length} · 🐉 ${Object.keys(SAVE.tamed||{}).length}/8`};
   return L}
 
-/* season 2 episodes: each happens in one world; find five treasures, befriend its dragon, relight its Light */
-const EPS={9:{wk:'funghi',dr:['spina'],need:5,goal:"Raccogli 5 ghiande d'oro 🌰, fai amicizia con Spina in volo e riaccendi la Luce!"},
-  10:{wk:'ghiaccio',dr:['brina'],need:5,goal:'Raccogli 5 fiocchi di cristallo ❄️, fai amicizia con Brina e riaccendi la Luce!'},
-  11:{wk:'deserto',dr:['duna'],need:5,goal:"Raccogli 5 anelli d'oro 💍, fai amicizia con Duna e riaccendi la Luce!"},
-  12:{wk:'laguna',dr:['corallo'],need:5,goal:'Raccogli 5 perle ⚪, fai amicizia con Corallo e riaccendi la Luce!'},
-  13:{wk:'cenere',dr:['magma'],need:5,goal:'Raccogli 5 pietre di brace 🔥, fai amicizia con Magma e riaccendi la Luce!'},
-  14:{wk:'notte',dr:['ombra'],need:5,goal:'Raccogli 5 stelle cadute ⭐, fai amicizia con Ombra e riaccendi la Luce!'},
-  15:{wk:'cielo',dr:['tuono','vento'],need:5,goal:'Raccogli 5 monete-runa 🪙, fai amicizia con Tuono e Vento e riaccendi la Luce!'},
-  16:{wk:'casa',dr:['nembo'],need:0,storm:1,goal:'Vola nella tempesta e calma il drago delle nuvole! Tutti i tuoi amici draghi sono con te!'}};
+/* =====================================================================
+   SEASON 2 — "The broken bell": eight episodes, each a list of steps run by mission().
+   touch: reach the points (seq: one after the other; line: draw a line between them)
+   melt: plasma on targets · tame: befriend wild dragons · race: rings with the storm behind
+   follow: a dragon shows the way · hammer: forge with the right timing
+   ===================================================================== */
+const EPS={
+  9:{wk:'funghi',steps:[
+    {t:'touch',seq:1,item:'feather',ti:'🪶 Piume',say:'Segui le piume grigie nel buio! La freccia ti indica la strada.',pts:[[-6,1.2,12],[-14,1.2,3],[-4,1.2,-16],[16,9,-38],[44,15,-20],[46,18,24],[10,16,52]]},
+    {t:'tame',dr:['spina'],ti:'🐉 Spina',say:'Spina ha paura del buio! Calmalo col plasma, senza fargli male.'},
+    {t:'touch',item:'light',ti:'✨ La Luce',say:'Ora riaccendi la Luce della valle: vola al cristallo sulla pietra!',pts:[[0,2.6,-8]],r:4.5}]},
+  10:{wk:'ghiaccio',friend:'brina',steps:[
+    {t:'melt',look:'ice',ti:'🧊 Ghiaccio',say:'Tutto è congelato! Sali su Brace e sciogli i blocchi di ghiaccio col plasma.',pts:[[-20,3,-14],[22,3,-12],[-58,4,-40],[56,4,-52]],r:4.5,hp:2},
+    {t:'melt',look:'prison',ti:'🐉 Libera Brina',say:'Brina è rimasta chiusa nel ghiaccio grande! Liberala!',pts:[[0,6,-72]],r:7,hp:4,done:'Brina è libera, ed è tua amica! 🐉'},
+    {t:'touch',item:'piece',ti:'🔔 Pezzo di campana',say:'Nel ghiaccio brilla qualcosa di bronzo... Prendilo!',pts:[[0,6,-72]],r:6}]},
+  11:{wk:'deserto',friend:'duna',steps:[
+    {t:'race',pal:'duna',sand:1,ti:'🌪️ Corsa',say:'La tempesta di sabbia arriva! Sali su Brace e segui Duna negli anelli!',speed:9.5,pts:[[20,8,-30],[48,12,-14],[54,16,18],[34,12,46],[0,9,56],[-34,14,44],[-54,18,14],[-46,12,-20],[-16,10,-44]]},
+    {t:'touch',item:'piece',ti:'🔔 Pezzo di campana',say:'Ce l\'avete fatta! Il secondo pezzo è nella tana di Duna.',pts:[[-16,5,-66]],r:5}]},
+  12:{wk:'laguna',friend:'corallo',steps:[
+    {t:'follow',pal:'corallo',ti:'🐉 Segui Corallo',say:'Corallo conosce un relitto. Sali su Brace e seguilo!',pts:[[20,8,-30],[52,10,-34],[70,12,4],[62,9,40],[30,7,70]]},
+    {t:'melt',look:'weed',ti:'🌿 Alghe',say:'La vecchia nave è piena di alghe! Liberala col plasma.',pts:[[18,3,82],[26,5,90],[34,4,88],[40,3,80]],r:3.2,hp:1},
+    {t:'touch',item:'piece',ti:'🔔 Pezzo di campana',say:'Il terzo pezzo è sul ponte della nave!',pts:[[29,6,84]],r:5}]},
+  13:{wk:'notte',friend:'ombra',steps:[
+    {t:'touch',item:'star',ti:'⭐ Stelle',say:'Ombra ti mostra delle stelle spente. Toccale sul prato!',pts:[[-10,1.2,10],[12,1.2,12],[2,1.2,-16]]},
+    {t:'touch',seq:1,line:1,all:1,item:'star',ti:'✨ Disegno nel cielo',say:'Vola da una stella all\'altra: che disegno nasconde il cielo?',pts:[[0,46,-60],[-13,38,-60],[-16,24,-60],[-24,14,-60],[0,14,-60],[24,14,-60],[16,24,-60],[13,38,-60],[0,46,-60]],r:5.5,done:'È una campana! La campana di Nonna Morwen! 🔔'}]},
+  14:{wk:'cenere',steps:[
+    {t:'tame',dr:['magma'],ti:'🐉 Magma',say:'Serve il fuoco più caldo del mondo: quello di Magma! Prima calmalo col plasma.'},
+    {t:'touch',item:'coal',ti:'🔥 Pietre di brace',say:'Atterra e raccogli le pietre di brace per la forgia.',pts:[[14,1.2,6],[-13,1.2,7],[10,1.2,-13]]},
+    {t:'hammer',n:8,ti:'🔨 Martellate',say:'Vai a piedi all\'incudine: è ora di rifare la campana!',pts:[[0,1,-5]]}]},
+  15:{wk:'cielo',steps:[
+    {t:'tame',dr:['tuono','vento'],ti:'🐉 Tuono e Vento',say:'Tuono e Vento sono spaventati dalla tempesta. Calmali tutti e due!'},
+    {t:'touch',item:'bell',ti:'🔔 Suona la campana',say:'Porta la campana sulla pietra in mezzo all\'isola e suonala!',pts:[[0,3,-6]],r:4.5,done:'...Niente. La campana è muta! 😮'},
+    {t:'race',storm:1,ti:'🌪️ Scappa',say:'La tempesta è troppo forte! Vola negli anelli verso casa!',speed:10,pts:[[0,10,-34],[30,14,-52],[62,18,-40],[80,12,-6],[72,20,30],[46,26,58],[10,18,74],[-28,14,66],[-60,20,40],[-78,26,4]]}]},
+  16:{wk:'casa',storm:1,steps:[
+    {t:'tame',dr:['nembo'],ti:'🌪️ La Tempesta Grigia',say:'Tutti i tuoi amici draghi sono con te! Calma il drago della tempesta!'},
+    {t:'melt',look:'bell',ti:'🔔 Suona la campana',say:'La cresta di Brace brilla! Colpisci la campana col plasma per farla suonare!',pts:[[0,13,-44]],r:5,hp:3,done:'DOOONG! 🔔 La campana suona!'},
+    {t:'family',ti:'💙 La famiglia di Nembo'}]}
+};
+let BELLG=null;
+function bellGeo(part){const pr=[[.12,1.5],[.5,1.42],[.72,1.1],[.8,.5],[.95,0],[1.25,-.35],[1.15,-.4],[.8,-.05]].map(a=>new THREE.Vector2(a[0],a[1]));return new THREE.LatheGeometry(pr,part?12:36,0,part?Math.PI*2/3:Math.PI*2)}
+function makeBell(p,part){const g=grp(p),M=mat('#c98a3a',{emissive:'#4a2a08',side:THREE.DoubleSide});mesh(bellGeo(part),M,g);if(!part){mesh(G.tor(.25,.08),M,g,0,1.7,0);mesh(G.sph(.22,12,10),mat('#6a4a2a'),g,0,-.4,0);const b=mesh(G.tor(.98,.05),mat('#8fe9ff',{emissive:'#2fa6c0'}),g,0,0,0);b.rotation.x=Math.PI/2}return g}
+function missionItem(s,k,W){const g=grp(s);
+  if(k==='feather'){const v=mesh(G.sph(.3,14,10),mat('#c4cad6',{emissive:'#5a6478'}),g);v.scale.set(.8,3,.18);const q=mesh(G.cyl(.04,.05,2.3,8),mat('#f4f6fa',{emissive:'#6a7078'}),g,0,-.25,0);g.children.forEach(c=>c.rotation.z=.35)}
+  else if(k==='star'){for(let i=0;i<5;i++){const c=mesh(G.cone(.3,1,8),mat('#ffd84a',{emissive:'#8a6a00'}),g);c.rotation.z=i*Math.PI*2/5;c.translateY(.5)}mesh(G.sph(.36,12,10),mat('#ffd84a',{emissive:'#8a6a00'}),g)}
+  else if(k==='coal')mesh(rockGeo(.55,3),mat('#ff7a2a',{emissive:'#c04000'}),g);
+  else if(k==='light'){const c=mesh(G.oct(1),mat('#9aa0a8',{emissive:'#222222'}),g);c.scale.set(.7,1.3,.7)}
+  else if(k==='piece'){const b=makeBell(g,1);b.scale.setScalar(1.3)}
+  else if(k==='bell')makeBell(g);
+  return g}
+function stormCloud(s,sand){const g=grp(s),c=sand?['#d2a058','#c08a48','#e0b878']:['#5a6272','#4a5060','#717a8a'];for(let i=0;i<9;i++){const a=i*2.4,r=i%3*2.6;const m=mesh(G.sph(3.6-i%3*.5,14,10),new THREE.MeshLambertMaterial({color:c[i%3],transparent:true,opacity:.85}),g,Math.cos(a)*r,(i%4)*2.4-3,Math.sin(a)*r);m.castShadow=false}return g}
+function wreck(s,x,z){const g=grp(s,x,0,z),M=mat('#6a4a30'),D=mat('#4a3220');g.rotation.set(.06,.35,.12);const h=mesh(G.sph(1,28,16),M,g,0,1.2,0);h.scale.set(11,3.6,4);mesh(G.cyl(.3,.4,13,12),D,g,-1,8,0);const y=mesh(G.cyl(.16,.16,8,10),D,g,-1,11,0);y.rotation.x=Math.PI/2;
+  const sail=mesh(new THREE.PlaneGeometry(6.5,5,8,6),mat('#d8cba8',{side:THREE.DoubleSide}),g,-1.2,8.3,0);sail.rotation.y=Math.PI/2;const P=sail.geometry.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,Math.cos(P.getX(i)*.45)*1.2);sail.geometry.computeVertexNormals();return g}
+/* runs the steps of an episode; L.info shows the current goal, a floating arrow points to it */
+function mission(L,c){const {s,W,br,brann,WS,D}=c,S=D.steps;let i=-1,st=null,ob=[],idx=0,got=0,storm=null,sd=0,wait=0,pal=null,pi=0,line=null,want=0,ring=null,ph=0,bell=null,small=null,fam=null,ft=0,retry=0,pause=0;
+  const T=V3(),tmp=V3();let tgt=null;const arrow=grp(s);{const shp=k=>{const h=new THREE.Shape();[[0,.75],[.6,0],[.24,0],[.24,-.6],[-.24,-.6],[-.24,0],[-.6,0]].forEach((q,n)=>h[n?'lineTo':'moveTo'](q[0]*k,q[1]*k));return new THREE.ShapeGeometry(h)};
+    [['#2a1a4a',1.3,20],['#ffe04a',1,21]].forEach(q=>{const a=mesh(shp(q[1]),new THREE.MeshBasicMaterial({color:q[0],depthTest:false,depthWrite:false,transparent:true,fog:false}),arrow);a.renderOrder=q[2];a.castShadow=false})}arrow.visible=false;
+  const V=a=>V3(a[0],a[1],a[2]),me=()=>L.mode==='walk'?brann.position:br.position;
+  // fixed scenery
+  if(c.ep===9){mesh(pillarGeo(1.3,1.6,1.6,7),mat('#8a8578'),s,0,.8,-8);W.cols.push([0,-8,1.9])}
+  if(c.ep===12)wreck(s,29,84);
+  if(c.ep===14){W.cols.push([0,-5,1.6]);mesh(pillarGeo(.7,.9,.9,4),mat('#5a4030'),s,0,.45,-5);const a=mesh(G.box(1.7,.45,.9),mat('#4a4e58'),s,0,1.1,-5);bell=makeBell(s);bell.position.set(0,1.75,-5);bell.scale.setScalar(.8);bell.visible=false}
+  if(c.ep===15){mesh(pillarGeo(1.3,1.6,1.6,7),mat('#8a8578'),s,0,.8,-6);W.cols.push([0,-6,1.9])}
+  if(c.ep===16){mesh(pillarGeo(3,5,9,3),mat('#7a7468'),s,0,3.5,-44);const wd=mat('#5a3d26');for(const x of[-2.6,2.6])mesh(G.cyl(.25,.32,9,10),wd,s,x,12,-44);const b=mesh(G.cyl(.25,.25,6.4,10),wd,s,0,16.4,-44);b.rotation.z=Math.PI/2;bell=makeBell(s);bell.scale.setScalar(1.7);bell.position.set(0,13,-44)}
+  function clearObs(){ob.forEach(q=>{if(!q.keep)s.remove(q.g);if(q.b)s.remove(q.b)});ob=[]}
+  function next(){if(st&&st.done)say(st.done,2.8);pause=st?(st.done?2.6:1):0;clearObs();if(line&&st&&!st.line){s.remove(line);line=null}if(storm){s.remove(storm);storm=null}st=null;tgt=null;L.busy=null;i++;if(i>=S.length)finish()}
+  function finish(){if(D.friend){SAVE.tamed[D.friend]=true;store()}L.stars=clamp((L.hp>=4?3:L.hp>=2?2:1)-Math.min(1,retry),1,3);win(L,2.4)}
+  function dark(){s.background=new THREE.Color('#5d6676');s.fog=new THREE.Fog('#5d6676',30,220)}
+  function begin(){st=S[i];idx=0;got=0;want=0;if(st.say)say(st.say,4.2);
+    if(st.t==='touch')st.pts.forEach((a,k)=>{const p=V(a),g=missionItem(s,st.item,W);g.position.copy(p);if(st.item==='piece')mesh(G.sph(1.7,16,12),new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.22,depthWrite:false}),g);const b=beam(s,p.x,p.z,'#ffe04a',8);b.position.y=p.y+5;g.visible=b.visible=!st.seq||!!st.all||k===0;if(st.seq&&k)b.visible=false;ob.push({g,b,p})});
+    if(st.t==='melt')st.pts.forEach(a=>{const p=V(a),r=st.r;let g;if(st.look==='bell'){g=bell}else{g=grp(s);g.position.copy(p);
+        if(st.look==='weed')for(let k=0;k<7;k++){const m=mesh(G.sph(.9,12,8),mat(k%2?'#3f8a4a':'#2a6a3e'),g,Math.cos(k*2.2)*1.3,k*.35-1,Math.sin(k*2.2)*1.3);m.scale.y=1.5}
+        else{const m=mesh(rockGeo(r*.8,r),new THREE.MeshLambertMaterial({color:'#bfe6ff',emissive:'#1f5a7a',transparent:true,opacity:.72}),g);m.scale.y=1.15;if(st.look==='prison'){pal=makeWild('brina');pal.position.set(p.x,p.y-1.5,p.z);s.add(pal)}else mesh(G.sph(.7,12,10),mat('#ff9a3a',{emissive:'#a04000'}),g)}}
+      ob.push({g,p,r,hp:st.hp,keep:st.look==='bell'})});
+    if(st.t==='tame'){want=st.dr.length;st.dr.forEach((k,n)=>WS.spawn(k,n))}
+    if(st.t==='race'){if(st.storm){dark();musicStart('boss')}st.pts.forEach((a,k)=>{const p=V(a),g=grp(s);g.position.copy(p);const n=V(st.pts[Math.min(k+1,st.pts.length-1)]),q=V(st.pts[Math.max(0,k-1)]);g.lookAt(p.clone().add(n.sub(q)));const m=mesh(G.tor(4.2,.32),new THREE.MeshBasicMaterial({color:'#ffd84a',transparent:true,opacity:.35}),g);ob.push({g,p,m})});storm=stormCloud(s,st.sand);if(st.pal&&!pal){pal=makeWild(st.pal);s.add(pal)}raceReset()}
+    if(st.t==='follow'){pal=makeWild(st.pal);s.add(pal);pi=0;pal.position.copy(V(st.pts[0]))}
+    if(st.t==='hammer'){bell.visible=true;ring=grp(s,0,3.2,-5);const a=mesh(G.tor(1,.07),matB('#ffffff'),ring);ring.userData.r=mesh(G.tor(1,.09),matB('#ff9a2a'),ring);ring.visible=false;ph=0}
+    if(st.t==='family'){ft=0;fam=[];for(const sx of[-1,1]){const g=makeWild('nembo');g.position.set(sx*70,40,-120);g.scale.multiplyScalar(.8);s.add(g);fam.push({g,sx})}say('La campana ha chiamato la famiglia di Nembo! 💙',4)}}
+  const segLen=k=>V(st.pts[k]).distanceTo(V(st.pts[k-1]));
+  function raceReset(){idx=0;sd=-45;wait=4;const f=V(st.pts[0]),n=V(st.pts[1]);T.copy(f).sub(n).normalize();storm.userData.from=T.clone();placeStorm()}
+  function placeStorm(){let d=sd;const f=V(st.pts[0]);if(d<0){storm.position.copy(f).addScaledVector(storm.userData.from,-d);return 0}for(let k=1;k<st.pts.length;k++){const l=segLen(k);if(d<l){storm.position.copy(V(st.pts[k-1])).lerp(V(st.pts[k]),d/l);return k}d-=l}storm.position.copy(V(st.pts[st.pts.length-1]));return st.pts.length}
+  function strike(){const k=Math.abs(ring.userData.r.scale.x-1);if(k<.42){got++;sfx('clang');burst(L,V3(0,2,-5),14,'#ffb03a',5,.6);say(got>=st.n?'La campana è di nuovo intera! 🔔':['Bravo!','Così!','Forte!','Clang!'][got%4]+' '+got+'/'+st.n,1.1);L.shake=.1;bell.scale.setScalar(.8+.4*got/st.n)}else{sfx('bad');say('Aspetta: colpisci quando i due cerchi si toccano!',1.5)}ph=0;
+    if(got>=st.n){L.busy=null;s.remove(ring);setAct(null);next()}}
+  function step(dt){if(L.over&&!fam)return;const P=me();
+    if(small&&bell){const a=L.t*.8;small.position.set(Math.cos(a)*7,14+Math.sin(L.t)*1.2,-44+Math.sin(a)*7);small.rotation.y=-a;updWild(small,L.t)}
+    if(pal&&(!st||(st.t!=='race'&&st.t!=='follow'&&st.look!=='prison'))){const a=L.t*.5;tmp.set(P.x+Math.cos(a)*12,Math.max(6,P.y+5),P.z+Math.sin(a)*12);movePal(tmp,13,dt)}
+    if(!st){if(L.over)return;pause-=dt;if(pause<=0&&i>=0&&i<S.length)begin();arrow.visible=false;return}
+    const fly=L.mode==='fly';let n=0,tot=0;tgt=null;
+    if(st.t==='touch'){tot=ob.length;n=got;ob.forEach((q,k)=>{if(q.off)return;const on=!st.seq||k===idx;q.g.rotation.y+=dt*1.6;q.g.position.y=q.p.y+Math.sin(L.t*2+k)*.15;if(st.all)q.g.scale.setScalar(on?1.7+Math.sin(L.t*6)*.2:1);if(!on)return;if(!tgt||P.distanceToSquared(q.p)<P.distanceToSquared(tgt))tgt=q.p;
+        const hd=Math.hypot(P.x-q.p.x,P.z-q.p.z),dy=Math.abs(P.y+(fly?1:0)-q.p.y),ok=fly?hd<(st.r||5)&&dy<(st.r||5):hd<3.2&&dy<3.2;
+        if(ok){q.off=1;got++;idx++;q.b.visible=false;if(!st.all)q.g.visible=false;else q.g.scale.setScalar(1);sfx('crystal');burst(L,q.p,16,'#ffe04a',4,.7);if(st.line&&k){const a=ob[k-1].p,l=mesh(G.cyl(.18,.18,a.distanceTo(q.p),8),matB('#fff0a0',{fog:false}),s);l.position.copy(a).lerp(q.p,.5);l.quaternion.setFromUnitVectors(UPV,q.p.clone().sub(a).normalize())}
+          if(st.item==='light'){q.g.visible=true;q.keep=1;q.g.children[0].material=mat('#ffffff',{emissive:W.col});burst(L,q.p,40,W.col,7,1.2)}if(st.item==='bell'){sfx('bad')}
+          const nx=ob[idx];if(st.seq&&nx){nx.g.visible=nx.b.visible=true}}});
+      if(got>=ob.length){if(st.all)ob.forEach(q=>q.keep=1);sfx('good');next();return}}
+    else if(st.t==='melt'){tot=ob.length;ob.forEach(q=>{if(q.off){n++;return}if(!tgt||P.distanceToSquared(q.p)<P.distanceToSquared(tgt))tgt=q.p;if(q.sh>0){q.sh-=dt;q.g.rotation.z=Math.sin(L.t*30)*q.sh*.4}else q.g.rotation.z=0});if(n>=tot){if(st.look==='prison'){sfx('roar')}sfx('good');next();return}}
+    else if(st.t==='tame'){tot=want;n=got;let bd=1e9;WS.list.forEach(e=>{if(e.gone>0||e.respawn>0)return;const d=e.pos.distanceTo(P);if(d<bd){bd=d;tgt=e.pos}});if(got>=want){next();return}}
+    else if(st.t==='race'){tot=ob.length;n=idx;tgt=ob[idx].p;ob.forEach((q,k)=>{q.g.visible=k>=idx;q.m.material.opacity=k===idx?1:.3;const z=k===idx?1+Math.sin(L.t*6)*.05:.8;q.g.scale.setScalar(z)});
+      if(fly){if(wait>0)wait-=dt;else sd+=dt*st.speed*Math.pow(.8,Math.min(4,retry))}storm.rotation.y+=dt*3;const k=placeStorm();
+      if(pal){const q=ob[Math.min(idx,ob.length-1)].p;if(fly&&pal.position.distanceTo(P)<26)movePal(q,17,dt);else{tmp.copy(P);tmp.y+=5;tmp.x+=6;movePal(tmp,15,dt)}}
+      if(fly&&tmp.copy(P).setY(P.y+1).distanceTo(tgt)<5){idx++;sfx('ding');sfx('whoosh');burst(L,tgt,16,'#ffd84a',5,.6);if(idx>=ob.length){sfx('good');next();return}}
+      if(sd>0&&k>idx){retry++;sfx('bad');say('La tempesta ti ha superato! Riproviamo dal primo anello.',2.6);raceReset()}}
+    else if(st.t==='follow'){tot=st.pts.length;n=pi;tgt=pal.position;const q=V(st.pts[pi]);const dp=pal.position.distanceTo(P);if(dp<24||pal.position.distanceTo(q)>1.5)movePal(q,dp<24?13:dp<34?6:0,dt);else updWild(pal,L.t);if(pal.position.distanceTo(q)<1.6&&dp<20){pi++;sfx('ding');if(pi>=st.pts.length){next();return}}}
+    else if(st.t==='hammer'){tot=st.n;n=got;tgt=V(st.pts[0]);const d=Math.hypot(P.x,P.z+5);if(!L.busy&&L.mode==='walk'&&d<4.2){L.busy=strike;setAct('🔨','#ff7a1a',strike);say('Colpisci 🔨 quando il cerchio arancione tocca quello bianco!',3)}
+      ring.visible=!!L.busy;if(L.busy){tgt=null;ph+=dt;const z=2.8-(ph%1.7)/1.7*2.3;ring.userData.r.scale.setScalar(z);ring.quaternion.copy(L.cam.quaternion)}}
+    else if(st.t==='family'){ft+=dt;const k=Math.min(1,ft/5);if(!s.userData.c0)s.userData.c0=s.background.clone();s.background.copy(s.userData.c0).lerp(new THREE.Color('#8fd0f2'),k);s.fog.color.copy(s.background);fam.forEach(F=>{const a=L.t*.5+(F.sx>0?Math.PI:0);tmp.set(Math.cos(a)*16,20,-44+Math.sin(a)*16);const o=F.g.position.clone();F.g.position.lerp(tmp,Math.min(1,dt*.9));tmp.copy(F.g.position).multiplyScalar(2).sub(o);if(tmp.distanceToSquared(F.g.position)>1e-5)F.g.lookAt(tmp);updWild(F.g,L.t)});
+      if(ft>6&&!L.over)finish();}
+    arrow.visible=!!tgt&&!L.over&&st&&st.t!=='family';if(arrow.visible){/* compass: up = straight ahead, sideways = turn, down = behind you */const C=L.cam;C.updateMatrixWorld();tmp.copy(tgt).applyMatrix4(C.matrixWorldInverse.copy(C.matrixWorld).invert());const an=-Math.atan2(tmp.x,-tmp.z);tmp.set(0,-2.7,-10).applyMatrix4(C.matrixWorld);arrow.position.copy(tmp);arrow.quaternion.copy(C.quaternion);arrow.rotateZ(an);arrow.scale.setScalar(.8+Math.sin(L.t*5)*.06)}
+    if(st)L.info=`Ep. ${c.ep-8} · ${st.ti}${tot>1?' '+n+'/'+tot:''}`;}
+  function movePal(to,sp,dt){const d=to.clone().sub(pal.position),l=d.length();if(l>.3){d.multiplyScalar(Math.min(1,sp*dt/l));pal.position.add(d);if(sp>0)pal.lookAt(to)}updWild(pal,L.t)}
+  const h=V3();
+  return{start(){i=0;begin()},step,tired(){retry++},at:()=>({i,t:st&&st.t,tgt,got,idx}),
+    tamed(k){got++;if(k==='nembo'){small=makeWild('nembo');small.scale.multiplyScalar(.3);s.add(small)}},
+    hit(o,dir){if(!st||st.t!=='melt')return;let best=null,bt=1e9;ob.forEach(q=>{if(q.off)return;h.copy(q.p).sub(o);const a=h.dot(dir);if(a<-q.r||a>75)return;const dd=h.addScaledVector(dir,-a).length();if(dd<q.r+Math.max(0,a)*.16&&a<bt){best=q;bt=a}});
+      if(!best)return;best.hp--;best.sh=.5;burst(L,best.p,16,st.look==='weed'?'#5ab05a':st.look==='bell'?'#ffd84a':'#dff6ff',6,.7);sfx(st.look==='bell'?'bell':'ding');if(!best.keep)best.g.scale.multiplyScalar(.85);if(best.hp<=0){best.off=1;if(!best.keep)best.g.visible=false;burst(L,best.p,30,'#ffffff',8,1)}}}}
 const LEVELS=[null,level1,level2,level3,level4,level5,level6,level7,level8,...[9,10,11,12,13,14,15,16].map(n=>()=>freePlay(EPS[n].wk,{ep:n})),()=>freePlay('casa')];
-function startLevel(n){if(n>=9&&n<=16&&!(SAVE.seen||{})[n]){go(storyScene('e'+n,()=>{SAVE.seen=SAVE.seen||{};SAVE.seen[n]=1;store();go(LEVELS[n]())}));return}go(LEVELS[n]())}
+function startLevel(n){if(n>=9&&n<=16&&!(SAVE.seen2||{})[n]){go(storyScene('e'+n,()=>{SAVE.seen2=SAVE.seen2||{};SAVE.seen2[n]=1;store();go(LEVELS[n]())}));return}go(LEVELS[n]())}
 
 /* =====================================================================
    STORY — 3D tableaux with a slowly moving camera
@@ -1229,7 +1330,7 @@ const STORY={
     [TB.fine,N,'Da quel giorno Brann è il Custode della Forgia, e ogni mattina Brace accende il fuoco con un soffio.'],
     [TB.crest,N,"Ma una mattina la cresta di Brace diventa grigia. Dal mare arriva una nuvola enorme che non porta pioggia: è la Tempesta Grigia."],
     [TB.calm,'Il Guardiano di Pietra',"Il Guardiano apre un occhio: «Oltre gli Archi di Pietra ci sono sette terre dei draghi, e in ognuna brilla una Luce. La tempesta le sta spegnendo: al buio i draghi hanno paura e diventano selvatici.»"],
-    [TB.plan,'Brann',"«Andiamo noi, Brace! Riaccendiamo le Sette Luci e facciamo amicizia con quei draghi.» FINE DELLA PRIMA STAGIONE... la storia continua! 🐉"]]
+    [TB.plan,'Brann',"«Andiamo noi, Brace! Scopriamo da dove viene la tempesta e aiutiamo quei draghi.» FINE DELLA PRIMA STAGIONE... la storia continua! 🐉"]]
 };
 /* season 2 tableaux: a world with Brace, Brann and that world's dragons */
 function worldTab(wk,drs,o){o=o||{};return tab((s,cam)=>{const W=Object.assign({},WORLDS[wk]);W.cols=[];const sky=o.storm?'#5d6676':W.sky;s.background=new THREE.Color(sky);s.fog=new THREE.Fog(sky,W.fog[0],W.fog[1]);
@@ -1238,49 +1339,53 @@ function worldTab(wk,drs,o){o=o||{};return tab((s,cam)=>{const W=Object.assign({
   const ds=(drs||[]).map(k=>{const g=makeWild(k);if(k==='nembo')g.scale.multiplyScalar(o.small?.35:1);s.add(g);return g});
   return{cp:V3(0,4,13),lk:V3(0,3,0),upd:t=>{if(env.anim)env.anim(t,.016);updBrace(b,t);ds.forEach((g,i)=>{const a=t*.4+i*Math.PI;g.position.set(Math.cos(a)*8,6+i*2+Math.sin(t)*.8,-6+Math.sin(a)*4);g.rotation.y=-a;updWild(g,t)});orbit(cam,t,13,4.5,V3(0,3,0),.08)}}})}
 Object.assign(STORY,{
-  e9:[[worldTab('funghi',['spina']),N,"Brann e Brace attraversano l'Arco di Pietra in cima alla scogliera. Dall'altra parte c'è una valle di funghi giganti che brillano al buio."],
-    [worldTab('funghi',['spina']),'Brann',"«Guarda, Brace: la Luce della valle è spenta. E quel drago verde pieno di spine trema di paura!»"],
-    [worldTab('funghi',['spina']),N,"Raccogli 5 ghiande d'oro: tengono la luce della valle. Poi vola vicino a Spina e calmalo col plasma, senza fargli male. Alla fine torna al cristallo sulla pietra."]],
-  s9:[[worldTab('funghi',['spina']),N,"La Luce della valle si riaccende! Spina smette di tremare e fa le fusa, come un gatto grande come un carro."],
-    [worldTab('funghi',['spina']),'Brann',"«Sulla pietra della Luce c'è una piuma grigia... Chi l'ha lasciata qui?» Brace annusa: sa di pioggia."]],
-  e10:[[worldTab('ghiaccio',['brina']),N,"Il secondo Arco porta ai Ghiacci del Nord. Fa così freddo che Brann si mette due mantelli di lana."],
-    [worldTab('ghiaccio',['brina']),'Brann',"«Brace, scaldami le mani!» Brace soffia piano. Ma laggiù Brina, il drago di ghiaccio, lancia schegge contro tutti."],
-    [worldTab('ghiaccio',['brina']),N,"Raccogli 5 fiocchi di cristallo, fai amicizia con Brina e riaccendi la Luce dei Ghiacci."]],
-  s10:[[worldTab('ghiaccio',['brina']),N,"La Luce dei Ghiacci brilla di nuovo e l'aurora torna a ballare nel cielo."],
-    [worldTab('ghiaccio',['brina']),N,"Brina regala a Brann un fiocco di neve che non si scioglie mai. Ma lassù, dentro la Tempesta Grigia, qualcosa piange..."]],
-  e11:[[worldTab('deserto',['duna']),N,"Nel Deserto Rosso il sole scotta e la sabbia vola. La Tempesta Grigia ha coperto la strada di casa di Duna."],
-    [worldTab('deserto',['duna']),'Brann',"«Duna è arrabbiato perché non trova più la sua tana. Aiutiamolo!»"],
-    [worldTab('deserto',['duna']),N,"Raccogli 5 anelli d'oro, fai amicizia con Duna e riaccendi la Luce del deserto."]],
-  s11:[[worldTab('deserto',['duna']),N,"La Luce del deserto si riaccende e Duna ritrova la sua tana tra le rocce rosse."],
-    [worldTab('deserto',[]),N,"Ogni volta che una Luce si accende la Tempesta Grigia diventa un po' più piccola, e la cresta di Brace torna a brillare."]],
-  e12:[[worldTab('laguna',['corallo']),N,"Nella Laguna di Corallo l'acqua è turchese e piena di bollicine. Ma le perle che tengono la luce sono sparse ovunque."],
-    [worldTab('laguna',['corallo']),'Brann',"«Corallo sputa bolle a chiunque si avvicini. Piano piano, Brace: vogliamo essere suoi amici.»"],
-    [worldTab('laguna',['corallo']),N,"Raccogli 5 perle, fai amicizia con Corallo e riaccendi la Luce della laguna."]],
-  s12:[[worldTab('laguna',['corallo']),N,"Corallo fa un giro di festa sull'acqua e schizza Brann da capo a piedi. Tutti ridono!"],
-    [worldTab('laguna',[]),N,"Sulla sabbia c'è un'altra piuma grigia, più grande. Qualcuno della tempesta passa proprio di qui..."]],
-  e13:[[worldTab('cenere',['magma']),N,"Si torna all'Isola di Cenere, dall'altra parte del vulcano. Lì vive Magma, il drago di lava, e le sue pietre di brace sono tutte sparse."],
-    [worldTab('cenere',['magma']),'Brann',"«Il Guardiano di Pietra dorme qui vicino. Facciamo piano... ma dobbiamo calmare Magma!»"],
-    [worldTab('cenere',['magma']),N,"Raccogli 5 pietre di brace, fai amicizia con Magma e riaccendi la Luce del vulcano."]],
-  s13:[[worldTab('cenere',['magma']),N,"La Luce del vulcano si riaccende, rossa e calda. Magma si sdraia sulla lava come su un materasso."],
-    [TB.calm,'Il Guardiano di Pietra',"Il Guardiano apre un occhio: «La tempesta non è cattiva, piccoli. È triste. Cercate da dove viene.» E si riaddormenta."]],
-  e14:[[worldTab('notte',['ombra']),N,"Nella Valle delle Stelle è sempre notte. Le stelle sono cadute a terra e la Luce non brilla più."],
-    [worldTab('notte',['ombra']),'Brann',"«Ombra si nasconde nel buio. Ma ha gli occhi che brillano: lo troveremo!»"],
-    [worldTab('notte',['ombra']),N,"Raccogli 5 stelle cadute, fai amicizia con Ombra e riaccendi la Luce delle stelle."]],
-  s14:[[worldTab('notte',['ombra']),N,"Brann rimette le stelle in cielo e la Valle torna a scintillare. Ombra si accoccola vicino a Brace."],
-    [worldTab('notte',[]),N,"Dall'alto Brann vede che la Tempesta Grigia gira intorno a un punto solo: sopra le Isole del Cielo."]],
-  e15:[[worldTab('cielo',['tuono','vento']),N,"Le Isole del Cielo galleggiano sopra le nuvole. Qui la tempesta è fortissima: tuoni, lampi e vento."],
-    [worldTab('cielo',['tuono','vento']),'Brann',"«Due draghi insieme: Tuono e Vento! Brace, voliamo più veloci del vento!»"],
-    [worldTab('cielo',['tuono','vento']),N,"Raccogli 5 monete-runa, fai amicizia con Tuono e con Vento e riaccendi la settima Luce."]],
-  s15:[[worldTab('cielo',['tuono','vento']),N,"La settima Luce si riaccende! Le Isole del Cielo brillano come lanterne."],
-    [worldTab('cielo',['nembo'],{storm:1}),N,"Ma la Tempesta Grigia non sparisce: scappa verso Rocciamarina! In mezzo alle nuvole Brann vede due grandi occhi azzurri."],
-    [worldTab('cielo',[]),'Brann',"«Amici draghi, tutti con noi! Torniamo a casa!»"]],
+  e9:[[worldTab('funghi',['spina']),N,"Brann e Brace attraversano l'Arco di Pietra. Dall'altra parte c'è una valle di funghi giganti... ma la sua Luce è spenta."],
+    [worldTab('funghi',[]),"Brann","«Guarda, Brace: una piuma grigia! E laggiù ce n'è un'altra. Qualcuno è passato di qui.»"],
+    [worldTab('funghi',['spina']),N,"Segui le piume, calma Spina che trema di paura e riaccendi la Luce della valle."]],
+  s9:[[worldTab('funghi',['spina']),N,"La valle torna a brillare. Spina smette di tremare e si struscia contro Brace."],
+    [worldTab('funghi',['spina']),"Brann","«Questa piuma è umida e sa di pioggia. Chi spegne le Luci vola dentro la Tempesta Grigia!»"],
+    [worldTab('funghi',[]),N,"Le ultime piume vanno verso nord, dove fa così freddo che si gelano anche i pensieri."]],
+  e10:[[worldTab('ghiaccio',[]),N,"Ai Ghiacci del Nord la tempesta è appena passata, e ha congelato tutto. Anche un'antica forgia abbandonata."],
+    [worldTab('ghiaccio',[]),"Brann","«Una forgia quassù? E là, dentro il ghiaccio... c'è un drago! Presto, Brace, scaldalo!»"],
+    [worldTab('ghiaccio',[]),N,"Sciogli i blocchi di ghiaccio col plasma e libera Brina."]],
+  s10:[[worldTab('ghiaccio',['brina']),N,"Brina è libera! Per ringraziare soffia via la neve da un pezzo di bronzo: è un pezzo di campana."],
+    [worldTab('ghiaccio',['brina']),"Brann","«C'è inciso un martello con una foglia. Io questo marchio lo conosco... è quello di Nonna Morwen!»"],
+    [worldTab('ghiaccio',['brina']),N,"Sul bronzo c'è anche una mappa: gli altri due pezzi sono nel deserto e in fondo a una laguna."]],
+  e11:[[worldTab('deserto',['duna']),N,"Nel Deserto Rosso il secondo pezzo è nella tana di Duna. Ma all'orizzonte si alza un muro di sabbia."],
+    [worldTab('deserto',['duna']),"Brann","«La tempesta ci ha seguiti! Se arriva prima lei, coprirà la tana per sempre.»"],
+    [worldTab('deserto',['duna']),N,"Vola negli anelli insieme a Duna e arriva prima della tempesta di sabbia!"]],
+  s11:[[worldTab('deserto',['duna']),N,"Primi! Duna scava con le zampe e tira fuori il secondo pezzo della campana."],
+    [worldTab('deserto',['duna']),"Brann","«Hai sentito, Brace? Dentro la tempesta qualcuno piangeva. Non è cattiva: è triste.»"]],
+  e12:[[worldTab('laguna',['corallo']),N,"Nella Laguna di Corallo una vecchia nave dorme mezza sott'acqua. Portava la campana, tanti anni fa."],
+    [worldTab('laguna',['corallo']),"Brann","«Corallo, tu che conosci ogni onda: ci porti alla nave?»"],
+    [worldTab('laguna',['corallo']),N,"Segui Corallo fino al relitto, togli le alghe e trova il terzo pezzo."]],
+  s12:[[worldTab('laguna',['corallo']),N,"Ecco il terzo pezzo! Brann li mette vicini: combaciano. Ma la campana è spezzata, e nessuno sa a che cosa serviva."],
+    [worldTab('laguna',[]),"Brann","«Il marchio è di Nonna Morwen. Perché non me ne ha mai parlato?»"]],
+  e13:[[TB.morwen,"Nonna Morwen","Nonna Morwen guarda i tre pezzi e si siede. «Pensavo di non rivederla più. Vai nella Valle delle Stelle, Brann: il cielo racconta meglio di me.»"],
+    [worldTab('notte',['ombra']),N,"Nella Valle delle Stelle è sempre notte. Ombra, il drago della notte, conosce tutti i disegni del cielo."],
+    [worldTab('notte',['ombra']),N,"Accendi le stelle sul prato, poi vola dall'una all'altra e scopri il disegno."]],
+  s13:[[worldTab('notte',['ombra']),N,"Il disegno è una campana! Con quella campana la giovane Morwen guidava a casa i draghi delle nuvole, nelle notti di nebbia."],
+    [TB.morwen,"Nonna Morwen","«Una notte un fulmine la spezzò, e i pezzi volarono lontano. Da allora i draghi delle nuvole si perdono. E io non ho più avuto il coraggio di rifarla.»"],
+    [TB.brann,"Brann","«Allora la rifacciamo insieme, nonna! Tu mi dici come, e io batto il martello.»"]],
+  e14:[[worldTab('cenere',['magma']),N,"Per fondere il bronzo antico ci vuole il fuoco più caldo di tutti: quello di Magma, sull'Isola di Cenere."],
+    [worldTab('cenere',['magma']),"Nonna Morwen","«Ricorda, Brann: il fabbro non picchia più forte. Picchia al momento giusto.»"],
+    [worldTab('cenere',['magma']),N,"Calma Magma, raccogli le pietre di brace e rifai la campana sull'incudine."]],
+  s14:[[worldTab('cenere',['magma']),N,"Magma soffia, Brann martella, e i tre pezzi diventano uno solo. La campana è di nuovo intera!"],
+    [worldTab('cenere',['magma']),"Brann","«Portiamola sulle Isole del Cielo, il posto più alto che c'è. Da lassù la sentiranno tutti!»"]],
+  e15:[[worldTab('cielo',['tuono','vento']),N,"Le Isole del Cielo galleggiano sopra le nuvole. La Tempesta Grigia è vicina, e Tuono e Vento sono spaventati."],
+    [worldTab('cielo',['tuono','vento']),"Brann","«Coraggio, amici. Adesso suono la campana e tutto finisce!»"],
+    [worldTab('cielo',['tuono','vento']),N,"Calma Tuono e Vento, poi suona la campana sulla pietra."]],
+  s15:[[worldTab('cielo',[],{storm:1}),N,"Brann ha colpito la campana, ma non è uscito nessun suono. E la tempesta è corsa via, dritta verso Rocciamarina."],
+    [worldTab('cielo',['tuono','vento'],{storm:1}),"Brann","«Ho sbagliato qualcosa... Che cosa le manca?» La cresta di cristallo di Brace manda un lampo di luce."],
+    [worldTab('cielo',['tuono','vento'],{storm:1}),N,"Ma certo: la campana era fatta per i draghi! Serve la voce di un drago per svegliarla."]],
   e16:[[worldTab('casa',['nembo'],{storm:1}),N,"La Tempesta Grigia è sopra Rocciamarina. Piove, tuona, e tutti si nascondono nelle case rotonde."],
-    [worldTab('casa',['nembo'],{storm:1}),'Zio Garrick',"«Brann! Quel drago enorme fatto di nuvole ci porterà via i tetti!»"],
-    [worldTab('casa',['nembo'],{storm:1}),'Brann',"«Non è cattivo, zio: ha paura. Lo calmeremo tutti insieme, senza fargli male!»"]],
-  s16:[[worldTab('casa',['nembo'],{small:1}),N,"Il drago della tempesta si calma e diventa piccolo piccolo. Le nuvole si aprono e torna il sole."],
-    [worldTab('casa',['nembo'],{small:1}),N,"Si chiama Nembo: è un cucciolo di drago delle nuvole che si era perso. Era solo e piangeva, e il suo pianto diventava tempesta. Spegneva le Luci perché voleva che qualcuno venisse a cercarlo."],
-    [TB.party,'Zio Garrick',"«Un drago nero, otto draghi selvatici e adesso un drago delle nuvole... Rocciamarina diventerà il villaggio dei draghi!» E tutti ridono."],
-    [TB.fine,N,"Nembo ora vive sopra la scogliera e porta la pioggia solo quando serve all'orto di Nonna Morwen. FINE! 🐉"]]
+    [TB.garrick,"Zio Garrick","«Brann! La campana è appesa sullo scoglio, come volevi tu. Ma quel drago di nuvole ci porterà via i tetti!»"],
+    [worldTab('casa',['nembo'],{storm:1}),"Brann","«Non è cattivo, zio: si è perso. Amici draghi, tutti con noi!»"]],
+  s16:[[worldTab('casa',['nembo'],{small:1}),N,"DOOONG! La campana canta, le nuvole si aprono, e il drago della tempesta diventa piccolo piccolo. Si chiama Nembo: è un cucciolo."],
+    [worldTab('casa',['nembo']),N,"Aveva perso la strada, e spegneva le Luci perché qualcuno si accorgesse di lui. Adesso la sua famiglia ha sentito la campana ed è venuta a prenderlo."],
+    [TB.morwen,"Nonna Morwen","«Un pezzo da solo non suona, Brann. Ci volevano tutti e tre... e ci voleva un amico.»"],
+    [TB.party,"Zio Garrick","«Un drago nero, otto draghi selvatici e una famiglia di nuvole... Rocciamarina diventerà il villaggio dei draghi!» E tutti ridono."],
+    [TB.fine,N,"Da allora, nelle notti di nebbia, Brace fa suonare la campana. E nessun drago si perde più. FINE! 🐉"]]
 });
 function storyScene(id,after){const pages=STORY[id];let i=0,tb=null;
   const S={ui:'story',t:0,scene:null,cam:null,enter(){show();musicStart('calm')},
@@ -1300,7 +1405,7 @@ function titleScene(ui){const s=newScene('#8fd0f2',40,160),cam=new THREE.Perspec
     const a2=a-.5;f.position.set(Math.cos(a2)*16,8,-6+Math.sin(a2)*9);f.rotation.y=-a2+Math.PI;updSmall(f,t);cam.position.set(Math.sin(t*.05)*4,5,22);cam.lookAt(0,5,-4)}}}
 function mapScene(){const S=titleScene('map');S.enter=()=>{musicStart('calm');buildMap()};S.key=k=>{if(k==='Enter'||k==='Space')startLevel(Math.min(16,SAVE.un))};return S}
 function buildMap(){const box=$('#levels');box.innerHTML='';const hd=t=>{const h=document.createElement('div');h.style.cssText='grid-column:1/-1;font:800 17px "Baloo 2",sans-serif;color:#5a3a1a;margin:6px 0 -2px;text-align:left';h.textContent=t;box.appendChild(h)};
-  for(let n=1;n<=16;n++){if(n===1)hd('📖 Stagione 1 · Brann e Brace');if(n===9)hd('🌪️ Stagione 2 · La Tempesta Grigia');
+  for(let n=1;n<=16;n++){if(n===1)hd('📖 Stagione 1 · Brann e Brace');if(n===9)hd('🔔 Stagione 2 · La campana spezzata');
     const b=document.createElement('button');b.className='lv';const open=true,st=SAVE.stars[n]||0;
     if(st)b.classList.add('done');if(n===SAVE.un)b.classList.add('next');b.disabled=!open;
     b.innerHTML=`<b>${open?ICONS[n]:'🔒'}</b>${n>8?'Ep. '+(n-8):n+'.'} ${TITLES[n]}<i>${st?'⭐'.repeat(st):''}</i>`;b.onclick=()=>{sfx('tap');startLevel(n)};box.appendChild(b)}
@@ -1312,7 +1417,7 @@ $('#rewatch').addEventListener('click',()=>{sfx('tap');go(storyScene('intro',()=
 function progText(){const n=Object.keys(SAVE.stars).length;$('#prog').textContent=n?`Episodi superati: ${Math.min(16,n)} / 16 ⭐`:'';$('#play').textContent=n?'📖 Continua la storia':'📖 Storia'}
 $('#play').addEventListener('click',()=>{audioInit();sfx('tap');$('#menu').classList.add('hidden');
   if(!SAVE.intro)go(storyScene('intro',()=>{SAVE.intro=true;store();startLevel(1)}));else go(mapScene())});
-const WIN_TXT=['','Hai trovato il drago nero!','Brace ora si fida di te!',"L'ala di Brace è aggiustata!",'Il primo volo è riuscito!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!','La Luce della valle è accesa!','La Luce dei Ghiacci è accesa!','La Luce del deserto è accesa!','La Luce della laguna è accesa!','La Luce del vulcano è accesa!','La Luce delle stelle è accesa!','La settima Luce è accesa!','Nembo è tuo amico!'];
+const WIN_TXT=['','Hai trovato il drago nero!','Brace ora si fida di te!',"L'ala di Brace è aggiustata!",'Il primo volo è riuscito!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!','Hai seguito le piume e riacceso la Luce!','Hai liberato Brina e trovato il primo pezzo!','Hai battuto la tempesta di sabbia!','Hai trovato il terzo pezzo nella nave!','Hai scoperto il segreto della campana!','La campana è di nuovo intera!','Sei sfuggito alla tempesta!','La campana suona e Nembo ha ritrovato la sua famiglia!'];
 function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plEl.classList.add('hidden');$('#vs').classList.add('hidden');$('#rLink').innerHTML='';setAct(null);
   if(won){const st=clamp(L.stars||3,1,3);SAVE.stars[L.n]=Math.max(SAVE.stars[L.n]||0,st);SAVE.un=Math.max(SAVE.un,L.n+1);store();
     $('#rTit').textContent=(L.n>8?`Episodio ${L.n-8} superato!`:`Livello ${L.n} superato!`);$('#rStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#rTxt').textContent=WIN_TXT[L.n];
@@ -1321,7 +1426,7 @@ function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plE
   else{$('#rTit').textContent='Oh no!';$('#rStar').textContent='';$('#rTxt').textContent=(L.why||'')+' Riprova, ce la puoi fare!';
     $('#rA').textContent='↺ Riprova';$('#rA').onclick=()=>{sfx('tap');startLevel(L.n)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())}}}
 function showFinal(){go(titleScene('final'));const r=$('#result');r.classList.remove('hidden');$('#rTit').textContent='🏆 Hai finito la storia!';$('#rStar').textContent='🐉';
-  $('#rTxt').textContent='Brann, Brace e i loro amici draghi hanno riacceso le Sette Luci e salvato Rocciamarina. Grazie per aver giocato!';
+  $('#rTxt').textContent='Brann, Brace e i loro amici draghi hanno rifatto la campana, riportato Nembo dalla sua famiglia e salvato Rocciamarina. Grazie per aver giocato!';
   $('#rA').textContent='🌍 Gioco libero';$('#rA').onclick=()=>{sfx('tap');startLevel(17)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())};
   $('#rLink').innerHTML='<a href="libri.html">📚 Scopri i libri di Teo e Leo</a>';sfx('win')}
 
