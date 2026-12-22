@@ -98,7 +98,7 @@ h1 span{color:#e8631a}
 <div id="menu" class="overlay">
   <div class="card">
     <h1>Il Drago Nero<br><span>di Picio</span></h1>
-    <p class="sub">Qualcuno ruba le braci dalla fucina! Brann, piccolo apprendista fabbro, segue le impronte nella miniera e incontra <b>Brace, il drago nero</b>. Vola con lui e salva il villaggio! <b>Una storia in 17 episodi</b>, oppure il <b>gioco libero</b> con tutti i draghi.</p>
+    <p class="sub">Brann, piccolo apprendista fabbro, lancia la rete e salva un drago che cade dal cielo: è <b>Brace, il drago nero</b>! Vola con lui e salva il villaggio! <b>Una storia in 17 episodi</b>, oppure il <b>gioco libero</b> con tutti i draghi.</p>
     <div class="comandi">
       <div class="box"><b>📱 Telefono e tablet</b><br>Tocca, tieni premuto e trascina il dito. Ogni livello ti spiega cosa fare.</div>
       <div class="box"><b>⌨️ Computer</b><br><b>Frecce</b> per muoverti, <b>Spazio</b> per l'azione, <b>P</b> per il plasma quando voli. Va bene anche il mouse.</div>
@@ -526,8 +526,8 @@ function go(s){if(cur){if(cur.exit)cur.exit();if(cur.scene&&cur.scene!==s.scene)
   $('#story').classList.toggle('hidden',s.ui!=='story');$('#result').classList.add('hidden');$('#mapUI').classList.toggle('hidden',s.ui!=='map');
   if(s.enter)s.enter()}
 $('#mapBtn').addEventListener('click',()=>{sfx('tap');go(mapScene())});
-const TITLES=['Il ladro di braci','Il Bosco delle Nebbie','Braci per un amico','La toppa del fabbro','Di nuovo in volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','La piuma grigia','La forgia ghiacciata','La corsa nella sabbia','La nave sommersa','Il segreto di Nonna Morwen','Il fuoco del vulcano','La campana muta','La notte della tempesta','Gioco libero'];
-const ICONS=['🏮','🌫️','🔥','🔨','🌊','🏆','⛈️','💎','🗿','🪶','❄️','🏜️','🚢','🌙','🌋','🔔','🌪️','🌍'];
+const TITLES=['Una rete nel cielo','Il ladro di braci','Braci per un amico','La toppa del fabbro','Di nuovo in volo','Le Prove del Villaggio','Il segreto di Brann',"Verso l'Isola di Cenere",'Il Guardiano di Pietra','La piuma grigia','La forgia ghiacciata','La corsa nella sabbia','La nave sommersa','Il segreto di Nonna Morwen','Il fuoco del vulcano','La campana muta','La notte della tempesta','Gioco libero'];
+const ICONS=['🕸️','🏮','🔥','🔨','🌊','🏆','⛈️','💎','🗿','🪶','❄️','🏜️','🚢','🌙','🌋','🔔','🌪️','🌍'];
 let msgTimer=null;
 function say(s,d){const m=$('#msg');m.textContent=s;m.style.opacity=1;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.style.opacity=0},(d||2.4)*1000)}
 function baseLevel(n,o){return Object.assign({n,ui:'level',hp:3,maxhp:3,showHp:true,inv:0,over:false,t:0,hint:'',info:''},o)}
@@ -546,18 +546,81 @@ function blink(L,obj){obj.visible=!(L.inv>0&&Math.sin(L.t*30)>0)}
 function beam(p,x,z,col,h){const m=mesh(G.cyl(.35,.35,h||30,10,1),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,fog:false,depthWrite:false}),p,x,(h||30)/2,z);return m}
 
 /* =====================================================================
-   PROLOGUE (episode 0) — The ember thief: soot tracks at night, the dark
+   LEVEL 0 — A net in the sky: sunset gale in the harbour. With the
+   fishermen's net caster Brann first catches the baskets blown away by the
+   wind, then the exhausted dragon falling toward the sea. A rescue: the
+   net sets him down in a fishing boat.
+   ===================================================================== */
+function netGeo(){if(!GEO.net){const parts=[],N=7,f=(i,j)=>{const x=i/N*2-1,y=j/N*2-1;return V3(x,y,-.35*(x*x+y*y))},up=V3(0,1,0);
+  const seg=(p,q)=>{const d=q.clone().sub(p),g=new THREE.CylinderGeometry(.016,.016,d.length(),4,1,true);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up,d.normalize())));const m=p.clone().add(q).multiplyScalar(.5);g.translate(m.x,m.y,m.z);parts.push([g,'#ffffff'])};
+  for(let i=0;i<=N;i++)for(let j=0;j<N;j++){seg(f(i,j),f(i,j+1));seg(f(j,i),f(j+1,i))}
+  GEO.net=merge(parts);GEO.net.userData.keep=1}return GEO.net}
+function level0(){const s=newScene('#f0a878',60,230),cam=new THREE.PerspectiveCamera(52,1,.1,400);lights(s,0xffe6d4,0x54608a,1,0xffc890,.75);
+  const L=baseLevel(0,{scene:s,cam,showHp:false,phase:'wind',saved:0,miss:0,falls:0,nets:0,cool:0,shots:[],emb:[],embT:1.2,end:0,ax:0,ay:9});
+  const ZT=-22;const sea=plane(s,'#3f6f96',700,700,-.5);mesh(G.sph(15,24,18),matB('#ffe0a0',{fog:false}),s,-26,13,-210);
+  for(let i=0;i<6;i++)cloud3(s,-75+i*30,30+i%3*6,-130,3.2,'#ffd2bc');
+  for(let i=0;i<9;i++){const r=mesh(rockGeo(rand(1,2.2),i+3),mat('#7a7280'),s,-20+i*5,.1,-31-(i%3)*3);r.scale.y=1.6}
+  const waves=[];for(let i=0;i<40;i++)waves.push(mesh(G.box(rand(.8,2.2),.05,.14),mat('#ffe9d8',{transparent:true,opacity:.55}),s,rand(-32,32),-.42,rand(-60,0)));
+  /* wooden pier with the launcher */
+  for(let i=0;i<9;i++)mesh(G.box(7,.16,.85),mat(i%2?'#8a6644':'#7d5a3a'),s,0,-.1,3.2+i*.9);for(const x of[-3.2,3.2])for(const z of[3.4,8])mesh(G.cyl(.16,.18,2,10),mat('#5b4028'),s,x,-.2,z);
+  /* fishing boats; the middle one has a bed of nets and sailcloth */
+  function boat(x,z,sc,col){const g=grp(s,x,-.3,z);g.scale.setScalar(sc);const h=mesh(G.sph(1,24,12),mat('#7a5236'),g,0,.1,0);h.scale.set(3.6,.75,1.7);const d=mesh(G.sph(1,24,12),mat('#a87c50'),g,0,.42,0);d.scale.set(3.2,.42,1.45);
+    if(col){mesh(G.cyl(.08,.11,5.4,10),mat('#5b4028'),g,0,3,0);const sl=mesh(G.sph(1,20,14),mat(col),g,.25,3.4,.1);sl.scale.set(1.5,1.7,.18)}return g}
+  const side=[boat(-13,-20,1.1,'#c0483a'),boat(13.5,-23,1.2,'#e6c05a'),boat(-19,-33,1,'#4a8a9a')],bed=boat(0,-14,1.5,null);for(let i=0;i<5;i++){const c=mesh(G.sph(.8,16,10),mat(i%2?'#efe0c0':'#d8c094'),bed,-1.5+i*.75,.68,(i%2)*.4-.2);c.scale.y=.35}
+  /* the launcher: wooden stand, bow arms, rope */
+  const bal=grp(s,0,0,5.2);for(const x of[-.45,.45]){const l=mesh(G.cyl(.07,.09,1.2,10),mat('#6b4a2a'),bal,x,.55,.1);l.rotation.z=x>0?.3:-.3}
+  const gun=grp(bal,0,1.2,0);mesh(G.box(.26,.2,2),mat('#8a6238'),gun,0,0,-.2);for(const sg of[-1,1]){const a=mesh(G.cyl(.05,.08,1.15,10),mat('#6b4a2a'),gun,sg*.55,.05,-.85);a.rotation.z=Math.PI/2;a.rotation.y=sg*.35;const r=mesh(G.cyl(.015,.015,1.35,6),mat('#e6d8b0'),gun,sg*.5,.08,-.35);r.rotation.z=Math.PI/2;r.rotation.y=-sg*.75}
+  const roll=mesh(G.sph(.24,14,10),mat('#cdb27a'),gun,0,.2,-.5);
+  const brann=makePerson(PEOPLE.brann,{pose:'hold'});brann.position.set(-.95,0,6);brann.rotation.y=Math.PI;s.add(brann);
+  const NM=matB('#6b3f1c',{fog:false});const mark=grp(s);{const c=mesh(G.tor(1.5,.09),matB('#ffd84a',{fog:false}),mark);c.castShadow=false;mesh(G.sph(.16,10,8),matB('#ffffff',{fog:false}),mark)}
+  const dr=makeBrace({fly:true,hd:.3});dr.visible=false;dr.position.set(-40,26,ZT);dr.rotation.y=Math.PI/2;s.add(dr);const wraps=[];
+  /* his crystals are dim: private grey materials */
+  {const a=mat('#8fe9ff',{emissive:'#1f7a92'}),b=mat('#ff3a2a',{emissive:'#9a1408'}),g=new THREE.MeshLambertMaterial({color:'#5c5a62'});dr.traverse(o=>{if(o.material===a||o.material===b)o.material=g})}
+  const ray=new THREE.Raycaster(),pl=new THREE.Plane(V3(0,0,1),-ZT),hit=V3(0,0,0);
+  function aim(p){ray.setFromCamera({x:p.nx,y:p.ny},cam);if(ray.ray.intersectPlane(pl,hit)){L.ax=clamp(hit.x,-17,17);L.ay=clamp(hit.y,1,21)}}
+  function fire(){if(L.cool>0||L.over||L.phase==='land')return;L.cool=.65;const m=new THREE.Mesh(netGeo(),NM);s.add(m);L.shots.push({m,k:0,x:L.ax,y:L.ay});sfx('whoosh');sfx('stitch');roll.visible=false}
+  L.fire=fire;L.down=p=>{aim(p);fire()};L.move=p=>aim(p);L.key=k=>{if(k==='Space'||k==='Enter')fire()};
+  L.tgt=()=>L.phase==='fall'?dr.position:L.emb[0]&&L.emb[0].position;
+  function wrap(){const w=new THREE.Group(),i=L.nets-1;for(const q of[0,Math.PI]){const n=new THREE.Mesh(netGeo(),NM);n.scale.set(1.5,1.5,2.4);n.rotation.y=q;w.add(n)}
+    w.position.set(0,1.2,1-i*1.1);w.rotation.x=.5*i;dr.userData.body.add(w);wraps.push(w)}
+  function land(){L.phase='land';mark.visible=false;setAct(null);L.end=0;sfx('good');say("Preso! La rete l'ha salvato dal mare!",3);setHint(L,'')}
+  L.enter=()=>{musicStart('calm');say('Il vento porta via le ceste dei pescatori! Prendile con la rete!',3.6);setAct('🕸️','#ff7a1a',fire);setHint(L,'📱 Tocca dove vuoi lanciare la rete · ⌨️ Frecce per mirare, Spazio per lanciare')};
+  L.update=dt=>{common(L,dt);L.cool=Math.max(0,L.cool-dt);roll.visible=L.cool<=.15&&L.phase!=='land';L.ax=clamp(L.ax+kx()*15*dt,-17,17);L.ay=clamp(L.ay+ky()*15*dt,1,21);
+    mark.position.set(L.ax,L.ay,ZT);mark.scale.setScalar(1+.08*Math.sin(L.t*6));gun.lookAt(L.ax,L.ay,ZT);gun.rotateY(Math.PI);animPerson(brann,false,L.t);
+    sea.position.y=-.5+Math.sin(L.t)*.06;for(const w of waves){w.position.x+=2.2*dt;if(w.position.x>32)w.position.x=-32}side.concat(bed).forEach((g,i)=>{g.position.y=-.3+Math.sin(L.t*1.3+i)*.1;g.rotation.z=Math.sin(L.t+i)*.035});
+    if(L.phase==='wind'){L.embT-=dt;
+      if(L.embT<=0&&L.emb.length<2){L.embT=2.4;const d=L.saved+L.miss&1?-1:1,e=grp(s,-15*d,rand(6,9),ZT);mesh(G.cyl(.85,.62,.95,16),mat('#c08a4a'),e);const rm=mesh(G.tor(.85,.11),mat('#8a5a2a'),e,0,.48,0);rm.rotation.x=Math.PI/2;for(let i=0;i<4;i++)mesh(G.sph(.3,12,9),mat('#d8443a'),e,Math.cos(i*1.6)*.38,.5,Math.sin(i*1.6)*.38);e.userData={d,y:e.position.y,t:0};L.emb.push(e)}
+      L.emb=L.emb.filter(e=>{const u=e.userData;u.t+=dt;e.position.x+=u.d*3.3*dt;e.position.y=u.y+u.t*.45+Math.sin(u.t*1.4)*1.3;e.rotation.z-=u.d*1.2*dt;if(Math.abs(e.position.x)>17){L.miss++;s.remove(e);sfx('bad');say("Volata via! Ne arriva un'altra",1.6);return false}return true});L.info=`Ceste prese: ${L.saved} / 5`}
+    else if(L.phase==='fall'){L.fallV=lerp(L.fallV,1.9-.3*L.nets,dt);dr.position.y=Math.min(13.5,dr.position.y-L.fallV*dt);dr.position.x=Math.sin(L.t*.75)*7;dr.position.z=ZT;dr.rotation.set(0,Math.PI/2+Math.sin(L.t*.75)*.5,Math.sin(L.t*2)*.18);
+      if(dr.position.y<4){L.falls++;dr.position.y=5;L.fallV=-7;sfx('whoosh');say('Una folata di vento lo solleva! Riprova!',2)}L.info=`Reti sul drago: ${L.nets} / 3`}
+    else{L.end+=dt;const e=L.end,k=clamp(e/2.6,0,1),q=k*k*(3-2*k);if(!L.from)L.from=dr.position.clone();
+      if(e<5.4){dr.position.lerpVectors(L.from,V3(0,.55,-14),q);dr.rotation.set(0,lerp(Math.PI/2,.35,q),0);if(k>=1&&dr.userData.fly){dr.userData.fly=false;dr.userData.fold=1;dr.userData.hd=.9;sfx('purr');burst(L,V3(0,1,-13),18,'#ffd87a',3)}
+        if(k>=1)dr.userData.hd=lerp(dr.userData.hd,.25,dt*.9);if(e>3.2&&!L.t1){L.t1=1;say('È stanchissimo... e la sua cresta è spenta!',2.6)}}
+      else{if(!L.t2){L.t2=1;wraps.forEach(w=>w.visible=false);dr.userData.fly=true;dr.userData.fold=0;sfx('growl');burst(L,V3(0,2,-14),24,'#f0dca0',4);say('Si scrolla la rete e plana verso la vecchia miniera!',3)}
+        dr.rotation.y=lerp(dr.rotation.y,Math.PI/2,dt*4);dr.position.x+=7.5*dt;dr.position.y+=1.6*dt;if(e>7.6&&!L.over){L.stars=clamp(3-L.falls-(L.miss>2?1:0),1,3);win(L,1)}}
+      L.info='Preso!'}
+    updBrace(dr,L.t);
+    L.shots=L.shots.filter(h=>{h.k+=dt/.45;const k=Math.min(1,h.k);h.m.position.set(lerp(0,h.x,k),lerp(1.4,h.y,k)+Math.sin(k*Math.PI)*1.2,lerp(4.5,ZT,k));h.m.scale.setScalar(lerp(.2,2.3,k));h.m.rotation.z=k*2;if(h.k<1)return true;s.remove(h.m);
+      if(L.phase==='wind'){const i=L.emb.findIndex(e=>Math.hypot(e.position.x-h.x,e.position.y-h.y)<2.9);if(i>=0){const e=L.emb[i];s.remove(e);L.emb.splice(i,1);L.saved++;sfx('pick');burst(L,e.position,16,'#ffb24a',4);
+          if(L.saved>=5){L.phase='fall';L.fallV=.5;dr.visible=true;L.emb.forEach(e=>s.remove(e));L.emb=[];dr.position.set(Math.sin(L.t*.75)*7,13.5,ZT);sfx('growl');say('Un drago cade dal cielo! Non ha più forze: salvalo prima che finisca in mare!',4);setHint(L,'Lancia 3 reti sul drago che cade!')}else say(['Bel lancio!','Presa!','Che mira!','Ancora una!'][L.saved-1],1.2)}}
+      else if(L.phase==='fall'&&Math.hypot(dr.position.x-h.x,dr.position.y+1-h.y)<4){L.nets++;wrap();L.fallV=-1.6;sfx('good');burst(L,dr.position,16,'#f0dca0',4);if(L.nets>=3)land();else say(['Una rete! Cade più piano...','Due! Ancora una!'][L.nets-1],1.4)}
+      return false});
+    const z=L.phase==='land'?clamp((L.end-.5)/2,0,1):0;cam.position.set(0,lerp(4.6,3.6,z),lerp(14.5,-3,z));cam.lookAt(0,lerp(6.6,1.7,z),lerp(ZT,-14,z));shakeCam(L)};
+  return L}
+
+/* =====================================================================
+   LEVEL 1 — The ember thief: the dark
    mine, the cave-in, wedging the beams, the bellows, the flight out.
    One level made of stages; L.scene is swapped behind a short fade.
    ===================================================================== */
-function level0(){const cam=new THREE.PerspectiveCamera(52,1,.1,300);
-  const L=baseLevel(0,{scene:newScene('#0d1230',12,60),cam,showHp:false,stage:'',miss:0,tired:0,fade:0,fadeDir:0,after:null,step:()=>{},hint:''});
+function level1(){const cam=new THREE.PerspectiveCamera(52,1,.1,300);
+  const L=baseLevel(1,{scene:newScene('#07060a',5,24),cam,showHp:false,stage:'',miss:0,tired:0,fade:0,fadeDir:0,after:null,step:()=>{},hint:''});
   const gz=$('#gZone'),gm=$('#gMark'),gauge=v=>$('#gauge').classList.toggle('hidden',!v);
   const ray=new THREE.Raycaster(),gp=new THREE.Plane(V3(0,1,0),0),hit=V3(0,0,0);
   const pressing=()=>act.held||keys.Space||keys.Enter||!!steer();
   function swap(fn){if(L.fadeDir)return;L.fadeDir=1;L.after=fn}
   function stage(name,s){const old=L.scene;L.parts=null;L.scene=s;L.stage=name;if(old!==s)disposeScene(old);gauge(false);setAct(null);fitCam(cam)}
-  /* walking shared by the night, the mine and the cave-in */
+  /* walking shared by the mine and the cave-in */
   function walk(p,br,sp,dt){let vx=kx(),vz=-ky();const st=steer();
     if(st){ray.setFromCamera({x:st.nx,y:st.ny},cam);if(ray.ray.intersectPlane(gp,hit)){const dx=hit.x-p.x,dz=hit.z-p.z,d=Math.hypot(dx,dz);if(d>.4){vx=dx/d;vz=dz/d}}}
     if(L.fadeDir>0||L.hold>0)vx=vz=0;const m=Math.hypot(vx,vz);
@@ -568,25 +631,6 @@ function level0(){const cam=new THREE.PerspectiveCamera(52,1,.1,300);
   function floor(s,c,w,d,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d,w,d),mat(c));m.rotation.x=-Math.PI/2;m.position.z=z;m.receiveShadow=true;s.add(m)}
   function lantern(s,k){const l=new THREE.PointLight(0xffb060,k||1.7,17);s.add(l);return l}
 
-  /* 1 — soot prints from the forge to the old mine */
-  function night(){const s=newScene('#0d1230',12,52);lights(s,0x5a6aa8,0x101428,.62,0x9ab0ff,.4);stage('night',s);terrain(s,160,160,'#33503f','#22382f',.12,60);
-    [[-7,3,2.2],[8,1,1.9],[-12,-7,1.8]].forEach(h=>roundhouse(s,h[0],h[1],h[2],true,0));
-    const W=[[0,-3],[4,-10],[-3,-17],[3,-25],[0,-33]],R=rng(11);
-    for(let i=0,n=0;i<900&&n<60;i++){const x=-28+R()*56,z=8-R()*52;if(Math.abs(x)<8&&z>-40||Math.hypot(x+7,z-3)<4||Math.hypot(x-8,z-1)<4||Math.hypot(x+12,z+7)<4)continue;pine(s,x,z,.9+R()*.7);n++}
-    const prints=W.map((w,i)=>{const g=grp(s,w[0],.04,w[1]);for(const d of[-.3,0,.3])blob(g,mat('#0c0a0a'),.17,1,.2,1.8,d,0,-.4);blob(g,mat('#0c0a0a'),.36,1,.15,1,0,0,.15);
-      const e=mesh(G.sph(.11,10,8),matB('#ff7a1a'),g,.35,.1,.2),b=beam(s,w[0],w[1],'#ffb24a',14);g.visible=b.visible=i===0;return{g,b,e}});
-    /* the mine mouth in the hillside */
-    const hill=mesh(rockGeo(9,5),mat('#4a4650'),s,0,1,-45);hill.scale.set(1.7,1,.8);for(const x of[-2.3,2.3])mesh(G.cyl(.28,.34,4.2,12),mat('#5b4028'),s,x,2.1,-37.2);
-    const lt=mesh(G.cyl(.3,.3,5.8,12),mat('#5b4028'),s,0,4.2,-37.2);lt.rotation.z=Math.PI/2;mesh(G.box(4.4,4.2,.4),matB('#050407'),s,0,2.1,-37.5);
-    const b=makePerson(PEOPLE.brann,{item:'lantern'});s.add(b);const p={x:0,z:4},ll=lantern(s),arr=pointer(s);let i=0;
-    const TX=['Impronte di fuliggine... e sono enormi!','Una brace caduta. È ancora calda!','Vanno verso la collina...','Qui il ladro si è fermato a riposare.','La vecchia miniera! Entra piano piano...'];
-    say('Qualcuno ruba le braci! Segui le impronte di fuliggine',3.4);setHint(L,'📱 Tieni premuto il dito dove vuoi andare · ⌨️ Frecce per camminare');
-    L.step=dt=>{walk(p,b,6,dt);p.x=clamp(p.x,-9,9);p.z=clamp(p.z,-37,7);ll.position.set(p.x+.4,1.6,p.z+.5);ll.intensity=1.6+.15*Math.sin(L.t*11);
-      const mouth=i>=W.length,tx=mouth?0:W[i][0],tz=mouth?-36.6:W[i][1];arr(p,tx,tz);
-      if(!mouth&&Math.hypot(p.x-tx,p.z-tz)<1.5){sfx('pick');burst(L,V3(tx,.6,tz),12,'#ffb24a',3);prints[i].b.visible=false;say(TX[i],2.8);i++;if(prints[i])prints[i].g.visible=prints[i].b.visible=true}
-      if(mouth&&Math.hypot(p.x,p.z+36.6)<1.8)swap(mine);
-      cam.position.set(p.x*.8,7.2,p.z+9);cam.lookAt(p.x*.8,.9,p.z-2.5);L.info=`Impronte: ${i} / ${W.length}`}}
-
   /* 2 — the dark gallery: fallen embers feed the lantern, two amber eyes watch */
   const cx=z=>Math.sin(z*.09)*3.4;
   function gallery(s,z0,z1){const w=mat('#5a5260'),w2=mat('#48424f'),tops=[];for(let z=z0;z>z1;z-=2.4)for(const sg of[-1,1]){const r=mesh(rockGeo(1.9,Math.round(Math.abs(z*3))+sg+4),Math.round(z)%2?w:w2,s,cx(z)+sg*(4.6+Math.sin(z*2+sg)*.5),1.2,z);r.scale.set(1,1.5,1)}
@@ -595,11 +639,11 @@ function level0(){const cam=new THREE.PerspectiveCamera(52,1,.1,300);
   function mine(){const s=newScene('#07060a',5,24);lights(s,0x6a6a98,0x2a2028,.7,0x8890c0,.15);stage('mine',s);floor(s,'#7a6a62',26,90,-28);const tops=gallery(s,8,-66);
     const E=[-9,-21,-34,-46].map((z,i)=>{const g=grp(s,cx(z)+(i%2?1.4:-1.4),0,z);const e=mesh(G.sph(.2,12,9),matB('#ff7a1a'),g,0,.25,0);const l=new THREE.PointLight(0xff7a1a,1,5);l.position.y=.6;g.add(l);return{g,e,l,z,got:false}});
     const ey=eyes(s);let ei=0;const EZ=[-17,-31,-44,-60];const b=makePerson(PEOPLE.brann,{item:'lantern'});s.add(b);const p={x:cx(3),z:3},ll=lantern(s),arr=pointer(s);let got=0,ea=1;
-    say('Che buio! Raccogli le braci per tenere viva la lanterna',3.2);setHint(L,'Cammina nella galleria e raccogli le braci cadute');
+    say('Dove sarà andato il drago? Raccogli le braci per tenere viva la lanterna',3.2);setHint(L,'Cammina nella galleria e raccogli le braci cadute');
     L.step=dt=>{walk(p,b,4.8,dt);p.z=clamp(p.z,-57,5);p.x=clamp(p.x,cx(p.z)-2.7,cx(p.z)+2.7);
       ll.position.set(p.x+.4,1.7,p.z+.4);ll.distance=13+got*2;ll.intensity=1.7+got*.15+.2*Math.sin(L.t*13)*Math.sin(L.t*5);
       for(const q of tops)q.visible=q.position.z<p.z-1; /* beams between camera and Brann would hide him */
-      for(const q of E){q.e.scale.setScalar(1+.2*Math.sin(L.t*6));if(!q.got&&Math.hypot(p.x-q.g.position.x,p.z-q.z)<1.5){q.got=true;q.g.visible=false;got++;sfx('pick');burst(L,V3(q.g.position.x,.6,q.z),14,'#ff9a3a',3);say(['Un passo pesante, là in fondo...','Due occhi d\'ambra! Chi sei?','È sparito di nuovo...','Un respiro caldo. È qui vicino!'][got-1],2.4)}}
+      for(const q of E){q.e.scale.setScalar(1+.2*Math.sin(L.t*6));if(!q.got&&Math.hypot(p.x-q.g.position.x,p.z-q.z)<1.5){q.got=true;q.g.visible=false;got++;sfx('pick');burst(L,V3(q.g.position.x,.6,q.z),14,'#ff9a3a',3);say(['Un passo pesante, là in fondo...','Due occhi d\'ambra! È lui!','È sparito di nuovo...','Un respiro caldo. È qui vicino!'][got-1],2.4)}}
       const z=EZ[ei];if(z!==undefined){ey.position.set(cx(z),2.2,z);const near=p.z-z<8.5;ea=clamp(ea+(near?-3:1.5)*dt,0,1);ey.userData.E.opacity=ea;ey.visible=ea>.02;ey.scale.y=Math.sin(L.t*1.7)>.97?.1:1;if(near&&ea<=0&&ei<3){ei++;sfx('growl')}}
       const n=E.find(q=>!q.got),tz=n?n.z:-57;arr(p,n?n.g.position.x:cx(-57),tz);
       if(p.z<-55.5&&got===4)swap(cave);else if(p.z<-52&&got<4){p.z=-52;if(Math.sin(L.t*2)>.98)say('La lanterna è troppo debole: torna a prendere le braci!',2)}
@@ -635,7 +679,7 @@ function level0(){const cam=new THREE.PerspectiveCamera(52,1,.1,300);
       setHint(L,'Tieni premuto (o Spazio) per soffiare col mantice, lascia per riposare: resta nella zona dorata!')}
     L.step=dt=>{updBrace(dr,L.t);swing=Math.max(0,swing-dt*3);sag=Math.max(0,sag-dt*.6);
       if(L.stage==='fall'){time+=dt;falling.forEach(m=>{if(m.position.y>.2){m.position.y-=13*dt;m.rotation.x+=dt*4}});
-        if(time<4.6){animPerson(b,false,L.t);b.position.set(p.x,0,p.z);b.rotation.y=-2.2;if(time>1.9&&!said){said=true;sfx('growl');say('Un drago nero! Regge la montagna sulla schiena... per salvarti!',3.4)}wide();shakeCam(L);L.info='Il crollo';return}
+        if(time<4.6){animPerson(b,false,L.t);b.position.set(p.x,0,p.z);b.rotation.y=-2.2;if(time>1.9&&!said){said=true;sfx('growl');say('È il drago nero! Regge la montagna sulla schiena... per salvarti!',3.4)}wide();shakeCam(L);L.info='Il crollo';return}
         if(L.hold!==0){L.hold=0;p.x=8.2;p.z=3.4;say("L'uscita è lì... ma lui è rimasto solo. Torna indietro!",3.8);setHint(L,'Torna dal drago: segui la freccia!')}
         walk(p,b,4.6,dt);p.x=clamp(p.x,1.5,11);p.z=clamp(p.z,2.6,6);arr(p,1.8,3.6);if(p.x>=10.8&&Math.sin(L.t*2)>.97)say('Non posso lasciarlo qui!',1.8);
         load.position.y=2.12+Math.sin(L.t*17)*.02;if(Math.hypot(p.x-1.8,p.z-3.6)<1){L.stage='wedge';arr(null);time=0;gauge(true);setAct('🔨','#ff7a1a',strike);say('Punta le travi col martello!',2.6);setHint(L,'Tocca (o Spazio) quando la freccia è nella zona dorata!');p.x=2;p.z=4;b.position.set(2,0,4);b.rotation.y=-2.5}
@@ -675,47 +719,10 @@ function level0(){const cam=new THREE.PerspectiveCamera(52,1,.1,300);
       if(q>3&&!L.over){L.stars=clamp(3-L.tired-(L.miss>3?1:0),1,3);win(L,1.4)}}}
 
   L.down=()=>{if(L.strike)L.strike()};L.key=k=>{if((k==='Space'||k==='Enter')&&L.strike)L.strike()};
-  L.enter=()=>{musicStart('calm');night()};L.exit=()=>{cv.style.opacity=1};
+  L.enter=()=>{musicStart('calm');mine()};L.exit=()=>{cv.style.opacity=1};
   L.update=dt=>{common(L,dt);
     if(L.fadeDir){L.fade=clamp(L.fade+L.fadeDir*dt*2.6,0,1);if(L.fadeDir>0&&L.fade>=1){L.fadeDir=-1;const f=L.after;L.after=null;f()}else if(L.fadeDir<0&&L.fade<=0)L.fadeDir=0;cv.style.opacity=1-L.fade}
     L.step(dt)};
-  return L}
-
-/* =====================================================================
-   LEVEL 1 — Misty forest: walk, find 3 clues, then the wounded dragon
-   ===================================================================== */
-function level1(){const s=newScene('#cfdcd8',5,26),cam=new THREE.PerspectiveCamera(52,1,.1,200);lights(s,0xdfefff,0x3f5a3a,.95,0xffffff,.5);
-  const L=baseLevel(1,{scene:s,cam,showHp:false,found:0,hint:'📱 Tieni premuto il dito dove vuoi andare · ⌨️ Frecce per camminare'});
-  terrain(s,200,200,'#4a7a42','#33592f',.15,6);const R=rng(21);
-  const clues=[{x:-9,z:-16},{x:12,z:-30},{x:-7,z:-45}].map((c,i)=>{const g=grp(s,c.x,0,c.z);
-    if(i===0){const m=mesh(G.oct(.35),mat('#16131b'),g,0,.4,0);m.scale.set(1,.4,1.4)}else if(i===1){const m=mesh(G.cyl(.08,.1,1.4,6),mat('#2a1a10'),g,0,.15,0);m.rotation.z=Math.PI/2;mesh(G.sph(.12,6,5),matB('#ff7a1a'),g,.6,.2,0)}
-    else{for(const d of[-.3,0,.3])mesh(G.sph(.16,6,5),mat('#2b2418'),g,d,.03,-.4).scale.set(1,.2,1.8);mesh(G.sph(.35,8,6),mat('#2b2418'),g,0,.03,.15).scale.set(1,.15,1)}
-    const sp=mesh(G.ico(.3,1),matB('#ffb24a'),g,0,1.2,0);return{x:c.x,z:c.z,g,b:beam(s,c.x,c.z,'#ffb24a'),sp,got:false}});
-  const CT=['Una squama nera che brilla di arancione!','Un ramo bruciato... qui è passato qualcosa di caldo.',"Un'impronta enorme con tre artigli!"];
-  const dragon=makeBrace({fold:true,torn:true,hd:.85});dragon.position.set(8,0,-58);dragon.rotation.y=-.8;dragon.visible=false;s.add(dragon);let dBeam=null;
-  const trees=[];let tries=0;while(trees.length<110&&tries<5000){tries++;const x=-30+R()*60,z=8-R()*72;
-    if(Math.hypot(x,z)<4||clues.some(c=>Math.hypot(x-c.x,z-c.z)<4)||Math.hypot(x-8,z+58)<7||trees.some(t=>Math.hypot(x-t.x,z-t.z)<2.6))continue;
-    (R()<.6?pine:oak)(s,x,z,.9+R()*.6);trees.push({x,z})}
-  for(let i=0;i<60;i++){const x=-30+R()*60,z=8-R()*72;if(R()<.5){mesh(G.cyl(.05,.07,.25,5),mat('#efe6d0'),s,x,.12,z);mesh(G.cap(.18,.5),mat('#c94a3a'),s,x,.22,z)}else mesh(G.dod(.3+R()*.3),mat('#7a7870'),s,x,.1,z)}
-  const brann=makePerson(PEOPLE.brann);s.add(brann);const p={x:0,z:0};
-  const arrow=mesh(G.cone(.25,.6,4),matB('#ff8a1a',{transparent:true,opacity:.85}),s);arrow.rotation.order='YXZ';
-  const ray=new THREE.Raycaster(),gp=new THREE.Plane(V3(0,1,0),0),hit=V3(0,0,0);
-  L.enter=()=>{say('Cerca le tracce di Brace nella nebbia!',3.2);musicStart('calm')};
-  L.update=dt=>{common(L,dt);let vx=kx(),vz=-ky();const st=steer();
-    if(st&&!L.over){ray.setFromCamera({x:st.nx,y:st.ny},cam);if(ray.ray.intersectPlane(gp,hit)){const dx=hit.x-p.x,dz=hit.z-p.z,d=Math.hypot(dx,dz);if(d>.4){vx=dx/d;vz=dz/d}}}
-    if(L.over)vx=vz=0;const m=Math.hypot(vx,vz);
-    if(m>0){vx/=m;vz/=m;p.x+=vx*5*dt;p.z+=vz*5*dt;brann.rotation.y=Math.atan2(vx,vz);if(Math.sin(L.t*10)>.97)sfx('tap')}
-    p.x=clamp(p.x,-29,29);p.z=clamp(p.z,-66,7);
-    for(const t of trees){const dx=p.x-t.x,dz=p.z-t.z,d=Math.hypot(dx,dz);if(d<.7&&d>0){p.x=t.x+dx/d*.7;p.z=t.z+dz/d*.7}}
-    brann.position.set(p.x,0,p.z);animPerson(brann,m>0,L.t);
-    for(const c of clues){c.sp.rotation.y+=dt*2;c.sp.position.y=1.2+Math.sin(L.t*3)*.2;if(!c.got&&Math.hypot(p.x-c.x,p.z-c.z)<1.4){c.got=true;L.found++;sfx('pick');burst(L,V3(c.x,1,c.z),14,'#ffb24a',4);s.remove(c.b);c.sp.visible=false;
-      say(CT[L.found-1]+(L.found===3?' Segui la luce arancione!':''),3);if(L.found===3){dragon.visible=true;dBeam=beam(s,8,-58,'#ff7a1a')}}}
-    updBrace(dragon,L.t);
-    if(dragon.visible&&!L.over&&Math.hypot(p.x-8,p.z+58)<4.5){say('Eccolo! È Brace... ed è ferito!',3);sfx('growl');dragon.userData.hd=.5;win(L,2.4)}
-    const tg=clues.find(c=>!c.got)||(dragon.visible?{x:8,z:-58}:null);
-    if(tg){const a=Math.atan2(tg.x-p.x,tg.z-p.z);arrow.visible=true;arrow.position.set(p.x+Math.sin(a)*1.4,.15,p.z+Math.cos(a)*1.4);arrow.rotation.set(Math.PI/2,a,0,'YXZ');arrow.material.opacity=.6+.3*Math.sin(L.t*6)}else arrow.visible=false;
-    cam.position.set(p.x,8,p.z+9);cam.lookAt(p.x,.8,p.z-1.5);
-    L.info=`Tracce trovate: ${L.found} / 3`};
   return L}
 
 /* =====================================================================
@@ -1398,8 +1405,10 @@ function seaSet(s,bg,sea){s.background=new THREE.Color(bg);s.fog=new THREE.Fog(b
 function arena(s,calm){s.background=new THREE.Color(calm?'#7aa0d8':'#5a2430');s.fog=new THREE.Fog(s.background,30,120);lights(s,calm?0xcfe8ff:0xffb090,0x301018,.9,0xffa070,.7);plane(s,calm?'#4a5a3a':'#3a2a2e',200,200,0);const v=volcano3(s,-30,-120,1.4);return v}
 function orbit(cam,t,r,y,lk,sp){cam.position.set(lk.x+Math.sin(t*(sp||.12))*r,y,lk.z+Math.cos(t*(sp||.12))*r);cam.lookAt(lk)}
 const TB={
-  thief:tab((s,cam)=>{forgeSet(s);for(let i=0;i<5;i++){const g=grp(s,-1.6+i*1.1,.03,-1.2+i*.75);g.rotation.y=.95;for(const d of[-.16,0,.16])blob(g,mat('#0a0808'),.1,1,.15,1.9,d,0,.25);blob(g,mat('#0a0808'),.21,1,.12,1,0,0,-.05);if(i%2)mesh(G.sph(.07,10,8),matB('#ff7a1a'),g,.3,.05,0)}
-    mesh(G.box(1.9,1.5,.12),matB('#0b0a18'),s,3.6,2.5,-3.72);const E=[3.32,3.88].map(x=>{const e=mesh(G.sph(.11,12,9),matB('#ffb300'),s,x,2.55,-3.62);e.scale.set(1.3,.8,.4);return e});
+  mouth:tab((s,cam)=>{seaSet(s,'#c98a78','#3a4f7a');terrain(s,70,40,'#5a7a48','#42603a',.15,30).position.z=0;const hl=mesh(rockGeo(9,5),mat('#6a6270'),s,0,1,-9);hl.scale.set(1.7,1,.8);for(const x of[-2.3,2.3])mesh(G.cyl(.28,.34,4.2,12),mat('#6b4a2a'),s,x,2.1,-1.2);const lt=mesh(G.cyl(.3,.3,5.8,12),mat('#6b4a2a'),s,0,4.2,-1.2);lt.rotation.z=Math.PI/2;mesh(G.box(4.4,4.2,.4),matB('#08060c'),s,0,2.1,-1.5);
+    const E=[-.4,.4].map(x=>{const e=mesh(G.sph(.15,12,9),matB('#ffb300'),s,x,2.3,-1.25);e.scale.set(1.3,.8,.4);return e});mesh(G.sph(.13,10,8),matB('#ff7a1a'),s,0,1.75,-1.2);person(s,'brann',2.2,3.4,Math.PI*1.12,{item:'lantern'});
+    return{upd:t=>{const o=t%4>3.8?.1:.8;E.forEach(e=>e.scale.y=o);cam.position.set(-2.4+Math.sin(t*.2)*.4,2.7,9);cam.lookAt(.3,1.9,-1)}}}),
+  thief:tab((s,cam)=>{forgeSet(s);mesh(G.box(1.9,1.5,.12),matB('#0b0a18'),s,3.6,2.5,-3.72);const E=[3.32,3.88].map(x=>{const e=mesh(G.sph(.11,12,9),matB('#ffb300'),s,x,2.55,-3.62);e.scale.set(1.3,.8,.4);return e});
     return{upd:t=>{const o=t%4>3.8?.1:.8;E.forEach(e=>e.scale.y=o);cam.position.set(1.6+Math.sin(t*.2)*.4,3.2,5.4);cam.lookAt(.8,1.3,-1)}}}),
   dawn:tab((s,cam)=>{seaSet(s,'#f3b183','#4a6aa0');mesh(G.sph(14,20,14),matB('#ffe0a0',{fog:false}),s,0,8,-200);const b=makeBrace({rider:true,fly:true});s.add(b);
     return{upd:t=>{b.position.set(0,6+Math.sin(t*1.2)*.5,0);b.rotation.y=Math.PI/2;updBrace(b,t);cam.position.set(Math.sin(t*.2)*3+2,7,9);cam.lookAt(0,6.5,0)}}}),
@@ -1447,12 +1456,13 @@ const STORY={
   intro:[[TB.village,N,"Sulla scogliera di Rocciamarina, tra case rotonde e antiche pietre, vive Brann: è l'apprendista fabbro della saggia Nonna Morwen."],
     [TB.dragons,N,"A Rocciamarina i draghi sono amici: Maeve vola con Felce, Tobi con Bolla e Nessa con Miele. Ma Brann un drago tutto suo non ce l'ha ancora..."],
     [TB.garrick,'Zio Garrick, capo del villaggio','«Draghi sì, ma neri MAI! La leggenda dice che fu un drago nero a svegliare il Guardiano di Pietra!»'],
-    [TB.thief,N,"Da qualche notte, però, qualcuno ruba le braci dalla fucina. Al mattino restano solo impronte di fuliggine..."],
-    [TB.brann,'Brann',"«Stanotte prendo la lanterna e scopro chi è il ladro!»"]],
-  s0:[[TB.dawn,'Brann',"«Rubavi le braci perché la tua cresta si stava spegnendo... Hai retto una montagna per me! Ti chiamerò Brace.»"],
+    [TB.thief,N,"Da qualche notte, però, qualcuno ruba le braci dalla fucina. Al mattino il fuoco è spento e nessuno sa chi è stato."],
+    [TB.brann,'Brann',"«Oggi aiuto i pescatori con la lancia-reti. Ma quel ladro, prima o poi, lo trovo!»"]],
+  s0:[[TB.mouth,N,"Il drago guarda Brann per un momento, poi vola via e si infila nella vecchia miniera. Fra i denti stringe una brace accesa!"],
+    [TB.mouth,'Brann',"«È lui il ladro di braci! Ma la sua cresta era spenta... Devo capire perché.»"]],
+  s1:[[TB.dawn,'Brann',"«Rubavi le braci perché la tua cresta si stava spegnendo... Hai retto una montagna per me! Ti chiamerò Brace.»"],
     [TB.storm,N,"La notte dopo, dall'Isola di Cenere piovono sassi infuocati. Brace vola a fare da scudo al villaggio... ma un sasso lo colpisce all'ala e lui cade nel Bosco delle Nebbie."],
-    [TB.brann,'Brann',"«Brace! Resisti: domattina vengo a cercarti!»"]],
-  s1:[[TB.clearing,N,"Ecco Brace, nascosto nella nebbia: nero come la notte, snello ed elegante, con la cresta di cristallo e gli occhi color ambra."],
+    [TB.brann,'Brann',"«Brace! Resisti: arrivo!»"],
     [TB.wing,N,"La sua ala è strappata: non può volare. Ha freddo e ha paura, e non lascia avvicinare nessuno."],
     [TB.clearing,'Brann','«Sono io, Brace. Tu hai retto la montagna per me: adesso ti aiuto io.»']],
   s2:[[TB.nose,N,"Brace soffia piano piano sulla lanterna spenta di Brann... e la riaccende. È il suo modo di dire: mi fido di te."],
@@ -1565,7 +1575,7 @@ $('#rewatch').addEventListener('click',()=>{sfx('tap');go(storyScene('intro',()=
 function progText(){const n=Object.keys(SAVE.stars).length;$('#prog').textContent=n?`Episodi superati: ${Math.min(17,n)} / 17 ⭐`:'';$('#play').textContent=n?'📖 Continua la storia':'📖 Storia'}
 $('#play').addEventListener('click',()=>{audioInit();sfx('tap');$('#menu').classList.add('hidden');
   if(!SAVE.intro)go(storyScene('intro',()=>{SAVE.intro=true;store();startLevel(0)}));else go(mapScene())});
-const WIN_TXT=['Hai salvato il ladro di braci... e lui ha salvato te!','Hai ritrovato Brace!','Brace ti ha riacceso la lanterna: si fida di te!',"L'ala di Brace è aggiustata!",'Brace vola di nuovo!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!','Hai seguito le piume e riacceso la Luce!','Hai liberato Brina e trovato il primo pezzo!','Hai battuto la tempesta di sabbia!','Hai trovato il terzo pezzo nella nave!','Hai scoperto il segreto della campana!','La campana è di nuovo intera!','Sei sfuggito alla tempesta!','La campana suona e Nembo ha ritrovato la sua famiglia!'];
+const WIN_TXT=['Hai salvato il drago con la tua rete!','Tu hai salvato Brace... e lui ha salvato te!','Brace ti ha riacceso la lanterna: si fida di te!',"L'ala di Brace è aggiustata!",'Brace vola di nuovo!','Hai vinto la Prova del Fabbro!','Felce è salva!',"Siete arrivati all'Isola di Cenere!",'Il Guardiano è tornato a dormire!','Hai seguito le piume e riacceso la Luce!','Hai liberato Brina e trovato il primo pezzo!','Hai battuto la tempesta di sabbia!','Hai trovato il terzo pezzo nella nave!','Hai scoperto il segreto della campana!','La campana è di nuovo intera!','Sei sfuggito alla tempesta!','La campana suona e Nembo ha ritrovato la sua famiglia!'];
 function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plEl.classList.add('hidden');$('#vs').classList.add('hidden');$('#rLink').innerHTML='';setAct(null);
   if(won){const st=clamp(L.stars||3,1,3);SAVE.stars[L.n]=Math.max(SAVE.stars[L.n]||0,st);SAVE.un=Math.max(SAVE.un,L.n+1);store();
     $('#rTit').textContent=(L.n>8?`Episodio ${L.n-8} superato!`:L.n?`Livello ${L.n} superato!`:'Prologo superato!');$('#rStar').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#rTxt').textContent=WIN_TXT[L.n];
