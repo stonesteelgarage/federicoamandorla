@@ -574,6 +574,9 @@ function level0(){const s=newScene('#f0a878',60,230),cam=new THREE.PerspectiveCa
   const gun=grp(bal,0,1.2,0);mesh(G.box(.26,.2,2),mat('#8a6238'),gun,0,0,-.2);for(const sg of[-1,1]){const a=mesh(G.cyl(.05,.08,1.15,10),mat('#6b4a2a'),gun,sg*.55,.05,-.85);a.rotation.z=Math.PI/2;a.rotation.y=sg*.35;const r=mesh(G.cyl(.015,.015,1.35,6),mat('#e6d8b0'),gun,sg*.5,.08,-.35);r.rotation.z=Math.PI/2;r.rotation.y=-sg*.75}
   const roll=mesh(G.sph(.24,14,10),mat('#cdb27a'),gun,0,.2,-.5);
   const brann=makePerson(PEOPLE.brann,{pose:'hold'});brann.position.set(-.95,0,6);brann.rotation.y=Math.PI;s.add(brann);
+  /* after the catch: strike or spare. Either way a burning stone falls and the dragon shields him */
+  const judge=makePerson(PEOPLE.brann,{item:'hammer'});judge.position.set(3.5,.55,-12.4);judge.rotation.y=-2.1;judge.visible=false;s.add(judge);
+  const fireRock=grp(s);mesh(rockGeo(.6,5),mat('#4a3030',{emissive:'#7a2408'}),fireRock);mesh(G.sph(.85,14,10),new THREE.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:.45,fog:false}),fireRock);fireRock.visible=false;
   const NM=matB('#6b3f1c',{fog:false});const mark=grp(s);{const c=mesh(G.tor(1.5,.09),matB('#ffd84a',{fog:false}),mark);c.castShadow=false;mesh(G.sph(.16,10,8),matB('#ffffff',{fog:false}),mark)}
   const dr=makeBrace({fly:true,torn:true,hd:.3});dr.visible=false;dr.position.set(-40,26,ZT);dr.rotation.y=Math.PI/2;s.add(dr);const wraps=[];
   /* his crystals are dim: private grey materials */
@@ -581,7 +584,11 @@ function level0(){const s=newScene('#f0a878',60,230),cam=new THREE.PerspectiveCa
   const ray=new THREE.Raycaster(),pl=new THREE.Plane(V3(0,0,1),-ZT),hit=V3(0,0,0);
   function aim(p){ray.setFromCamera({x:p.nx,y:p.ny},cam);if(ray.ray.intersectPlane(pl,hit)){L.ax=clamp(hit.x,-17,17);L.ay=clamp(hit.y,1,21)}}
   function fire(){if(L.cool>0||L.over||L.phase==='land')return;L.cool=.65;const m=new THREE.Mesh(netGeo(),NM);s.add(m);L.shots.push({m,k:0,x:L.ax,y:L.ay});sfx('whoosh');sfx('stitch');roll.visible=false}
-  L.fire=fire;L.down=p=>{aim(p);fire()};L.move=p=>aim(p);L.key=k=>{if(k==='Space'||k==='Enter')fire()};
+  L.fire=fire;L.down=p=>{aim(p);fire()};L.move=p=>aim(p);L.key=k=>{const i=digit(k);if(i>=0)pickChoice(i);else if(k==='Space'||k==='Enter')fire()};
+  L.judge=w=>{if(L.jp!=='ask')return;L.jp='rock';L.jt=0;SAVE.mercy=w;store();choices(null);
+    if(w==='strike'){pose(judge,'up');sfx('whoosh');say('Brann alza il martello... ma dal cielo cade un sasso infuocato!',2.4)}else say('Brann abbassa il martello... ma dal cielo cade un sasso infuocato!',2.4)};
+  L.exit=()=>choices(null);
+  L.untie=()=>{if(L.jp!=='free')return;L.jp='done';choices(null);L.end=5.4};
   L.tgt=()=>L.phase==='fall'?dr.position:L.emb[0]&&L.emb[0].position;
   function wrap(){const w=new THREE.Group(),i=L.nets-1;for(const q of[0,Math.PI]){const n=new THREE.Mesh(netGeo(),NM);n.scale.set(1.5,1.5,2.4);n.rotation.y=q;w.add(n)}
     w.position.set(0,1.2,1-i*1.1);w.rotation.x=.5*i;dr.userData.body.add(w);wraps.push(w)}
@@ -595,10 +602,19 @@ function level0(){const s=newScene('#f0a878',60,230),cam=new THREE.PerspectiveCa
       L.emb=L.emb.filter(e=>{const u=e.userData;u.t+=dt;e.position.x+=u.d*3.3*dt;e.position.y=u.y+u.t*.45+Math.sin(u.t*1.4)*1.3;e.rotation.z-=u.d*1.2*dt;if(Math.abs(e.position.x)>17){L.miss++;s.remove(e);sfx('bad');say("Volata via! Ne arriva un'altra",1.6);return false}return true});L.info=`Ceste prese: ${L.saved} / 5`}
     else if(L.phase==='fall'){L.fallV=lerp(L.fallV,1.9-.3*L.nets,dt);dr.position.y=Math.min(13.5,dr.position.y-L.fallV*dt);dr.position.x=Math.sin(L.t*.75)*7;dr.position.z=ZT;dr.rotation.set(0,Math.PI/2+Math.sin(L.t*.75)*.5,Math.sin(L.t*2)*.18);
       if(dr.position.y<4){L.falls++;dr.position.y=5;L.fallV=-7;sfx('whoosh');say('Una folata di vento lo solleva! Riprova!',2)}L.info=`Reti sul drago: ${L.nets} / 3`}
-    else{L.end+=dt;const e=L.end,k=clamp(e/2.6,0,1),q=k*k*(3-2*k);if(!L.from)L.from=dr.position.clone();
+    else{if(L.jp==='ask')L.end=5;else if(L.jp==='rock'||L.jp==='free'){L.end=5;L.jt+=dt;const j=L.jt,u=dr.userData;
+        if(L.jp==='rock'){const k=clamp((j-.5)/1,0,1);fireRock.visible=j>.5&&k<1;fireRock.position.set(lerp(12,2.6,k),lerp(15,3.5,k),lerp(-22,-13.4,k));fireRock.rotation.x+=dt*7;
+          {const w=clamp((j-.7)/.6,0,1);judge.position.set(lerp(3.5,2.5,w),.55,lerp(-12.4,-13.4,w))}
+          if(j>.6){u.fold=lerp(u.fold,0,dt*7);u.hd=lerp(u.hd,.8,dt*5)}
+          if(k>=1&&!L.t3){L.t3=1;sfx('bad');burst(L,V3(2.6,3.3,-13.2),40,'#ff8a2a',7,1);L.shake=.5;pose(judge,'none');say("Il drago apre l'ala e ti ripara!",2.4)}
+          if(j>4.2){L.jp='free';sfx('purr');say(SAVE.mercy==='strike'?'Volevi ucciderlo... e lui ti ha salvato la vita!':'Tu lo hai risparmiato, e lui ha salvato te!',6);choices([['🪢 Sciogli la rete',L.untie]])}}}
+      else L.end+=dt;
+      if(L.end>4.6&&!L.jp){L.jp='ask';judge.visible=true;brann.visible=false;say('Il drago nero è nelle tue mani. Lo uccidi?',60);choices([['⚔️ Sì, lo uccido',()=>L.judge('strike')],['🕊️ No, non lo uccido',()=>L.judge('spare')]]);setHint(L,'Scegli tu! (tasti 1 e 2)')}
+      if(judge.visible)animPerson(judge,false,L.t);
+      const e=L.end,k=clamp(e/2.6,0,1),q=k*k*(3-2*k);if(!L.from)L.from=dr.position.clone();
       if(e<5.4){dr.position.lerpVectors(L.from,V3(0,.55,-14),q);dr.rotation.set(0,lerp(Math.PI/2,.35,q),0);if(k>=1&&dr.userData.fly){dr.userData.fly=false;dr.userData.fold=1;dr.userData.hd=.9;sfx('purr');burst(L,V3(0,1,-13),18,'#ffd87a',3)}
-        if(k>=1)dr.userData.hd=lerp(dr.userData.hd,.25,dt*.9);if(e>3.2&&!L.t1){L.t1=1;say('È stanchissimo... e la sua cresta è spenta!',2.6)}}
-      else{if(!L.t2){L.t2=1;wraps.forEach(w=>w.visible=false);dr.userData.fly=true;dr.userData.fold=0;sfx('growl');burst(L,V3(0,2,-14),24,'#f0dca0',4);say('Si scrolla la rete e plana verso il Bosco delle Nebbie!',3)}
+        if(k>=1&&!L.jp)dr.userData.hd=lerp(dr.userData.hd,.25,dt*.9);if(e>3.2&&!L.t1){L.t1=1;say('È stanchissimo... e la sua cresta è spenta!',2.6)}}
+      else{if(!L.t2){L.t2=1;setHint(L,'');wraps.forEach(w=>w.visible=false);dr.userData.fly=true;dr.userData.fold=0;sfx('growl');burst(L,V3(0,2,-14),24,'#f0dca0',4);say('È libero! Plana verso il Bosco delle Nebbie!',3)}
         dr.rotation.y=lerp(dr.rotation.y,Math.PI/2,dt*4);dr.position.x+=7.5*dt;dr.position.y+=1.6*dt;if(e>7.6&&!L.over){L.stars=clamp(3-L.falls-(L.miss>2?1:0),1,3);win(L,1)}}
       L.info='Preso!'}
     updBrace(dr,L.t);
@@ -1511,7 +1527,7 @@ const STORY={
     [TB.garrick,'Zio Garrick, capo del villaggio','«Draghi sì, ma neri MAI! La leggenda dice che fu un drago nero a svegliare il Guardiano di Pietra!»'],
     [TB.thief,N,"Da qualche notte, però, qualcuno ruba le braci dalla fucina. Al mattino il fuoco è spento e nessuno sa chi è stato."],
     [TB.brann,'Brann',"«Oggi aiuto i pescatori con la lancia-reti. Ma quel ladro, prima o poi, lo trovo!»"]],
-  s0:[[TB.clearing,N,"Brann ritrova il drago nel Bosco delle Nebbie. Un sasso infuocato gli ha strappato l'ala e la sua cresta è quasi spenta: ecco perché rubava le braci!"],
+  s0:()=>[[TB.clearing,N,(SAVE.mercy==='strike'?'Brann non dorme: voleva uccidere quel drago, e il drago lo ha protetto. All\'alba lo cerca per dirgli grazie. ':SAVE.mercy==='spare'?'Brann lo ha risparmiato, e il drago lo ha protetto. All\'alba corre a cercarlo. ':'')+"Lo ritrova nel Bosco delle Nebbie. Un sasso infuocato gli ha strappato l'ala e la sua cresta è quasi spenta: ecco perché rubava le braci!"],
     [TB.clearing,'Brann',"«Non sei un ladro: hai solo freddo. Ti chiamerò Brace.»"],
     [TB.brann,N,"Ma tra gli alberi si vedono delle torce. È Zio Garrick... e lui i draghi neri non li vuole!"]],
   s1:()=>[SAVE.choice==='tell'?[TB.garrick,'Zio Garrick',"«Un drago nero! Va bene, ragazzo: puoi curarlo, ma nel bosco. In paese non deve entrare.» Brann ha detto la verità, e adesso si sente leggero."]:[TB.clearing,N,"Le torce si allontanano. Adesso Brann ha un segreto grande come un drago."],
