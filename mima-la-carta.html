@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<style id="nozoom-css">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">/* zoom bloccato: pizzico a due dita, gesti iOS, doppio tocco, Ctrl+rotella e Ctrl +/- */(function(){var o={passive:false},no=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,no,o)});document.addEventListener('touchmove',function(e){if((e.touches&&e.touches.length>1)||(e.scale&&e.scale!==1))e.preventDefault()},o);addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},o);addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()})})();</script>
+<title>Mima la Carta!</title>
+<meta name="description" content="Gioco del mimo gratis per bambini e famiglie: premi il pulsante, la ruota gira ed esce una carta con un animale, un oggetto o un'azione da mimare.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Baloo 2','Trebuchet MS',sans-serif;user-select:none;-webkit-user-select:none;color:#3a2350}
+body{--w:min(46vw,30vh,230px);--h:calc(var(--w)*1.42);background:radial-gradient(circle at 50% 38%,#ffd86b 0,#ff9d5c 45%,#e8588a 100%)}
+button{font-family:inherit;cursor:pointer;border:0}
+#home,#audio{position:fixed;top:max(8px,env(safe-area-inset-top));z-index:9;background:rgba(255,255,255,.92);border-radius:14px;padding:4px 12px;font-weight:800;color:#3a2350;text-decoration:none;font-size:17px}
+#home{left:8px}#audio{right:8px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))}
+h1{margin:0;font-size:clamp(24px,5.4vw,44px);line-height:1.1;font-weight:800;color:#fff;text-shadow:0 3px 0 #a3265c;text-align:center;padding:0 90px}
+#chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.chip{background:rgba(255,255,255,.55);color:#3a2350;border-radius:16px;padding:5px 14px;font-size:clamp(15px,2.6vw,19px);font-weight:800}
+.chip.on{background:#fff;box-shadow:0 4px 0 rgba(90,20,60,.35)}
+#stage{position:relative;flex:1;width:100%;min-height:0;perspective:1100px;overflow:hidden}
+#ring{position:absolute;left:50%;top:47%;width:0;height:0;transform-style:preserve-3d}
+.c{position:absolute;width:var(--w);height:var(--h);left:calc(var(--w)/-2);top:calc(var(--h)/-2);border-radius:18px;display:grid;place-items:center;border:5px solid #fff;color:#fff;font-weight:800;font-size:calc(var(--w)*.5);backface-visibility:visible;box-shadow:0 6px 14px rgba(70,10,50,.3)}
+#card{position:absolute;left:50%;top:47%;width:0;height:0;z-index:5;transform-style:preserve-3d;cursor:pointer}
+#card.off{display:none}
+#flip{position:absolute;--cw:min(74vw,43vh,340px);width:var(--cw);height:calc(var(--cw)*1.3);left:calc(var(--cw)/-2);top:calc(var(--cw)*-.65);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1);transform:rotateY(180deg)}
+#flip.su{transform:rotateY(0)}
+.f{position:absolute;inset:0;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;border:9px solid var(--k,#8a4fd0);background:#fffaf2;box-shadow:0 16px 36px rgba(70,10,50,.45);padding:10px}
+.dietro{transform:rotateY(180deg);background:#6b3fa8;border-color:#fff;color:#fff}
+.tipo{background:var(--k);color:#fff;border-radius:14px;padding:1px 16px;font-weight:800;font-size:calc(var(--cw)*.066)}
+.emo{font-size:calc(var(--cw)*.46);line-height:1.15}
+.nome{font-weight:800;font-size:calc(var(--cw)*.115);line-height:1.05;text-transform:uppercase}
+.dietro b{font-size:calc(var(--cw)*.4);line-height:1}.dietro span{font-weight:700;font-size:calc(var(--cw)*.068)}
+#nota{color:#fff;font-weight:700;font-size:clamp(15px,2.6vw,19px);text-shadow:0 2px 3px rgba(90,20,60,.6);text-align:center;min-height:1.5em;margin:0 0 6px}
+#giu{display:flex;gap:12px;align-items:center;justify-content:center}
+#gira{background:#6b3fa8;color:#fff;border-radius:26px;padding:10px 38px;font-size:clamp(28px,6vw,40px);font-weight:800;box-shadow:0 8px 0 #43246f}
+#gira:active{transform:translateY(6px);box-shadow:0 2px 0 #43246f}#gira:disabled{opacity:.6}
+#tempo{background:#fff;color:#3a2350;border-radius:22px;padding:10px 16px;font-size:clamp(19px,4vw,26px);font-weight:800;box-shadow:0 6px 0 rgba(90,20,60,.35);min-width:104px}
+#tempo.fine{background:#e23b2e;color:#fff}
+.co{position:fixed;width:12px;height:16px;border-radius:3px;z-index:8;pointer-events:none}
+@media (max-height:460px){#chips{margin-top:3px}.chip{padding:1px 12px}#gira{padding:4px 30px;font-size:26px}#tempo{padding:5px 14px;font-size:19px}#nota{margin:0 0 3px;font-size:14px}h1{font-size:23px}#flip{--cw:min(74vw,39vh)}}
+</style>
+</head>
+<body>
+<a id="home" href="index.html">🏠 Giochi</a><button id="audio" aria-label="Audio">🔊</button>
+<div id="app">
+  <div><h1>Mima la Carta!</h1><div id="chips"></div></div>
+  <div id="stage"><div id="ring"></div>
+    <div id="card" class="off"><div id="flip"><div class="f davanti" aria-live="polite"><span class="tipo"></span><span class="emo"></span><span class="nome"></span></div><div class="f dietro"><b>🤫</b><span>Tocca per guardare la carta</span></div></div></div></div>
+  <div><p id="nota"></p><div id="giu"><button id="gira">🎴 GIRA!</button><button id="tempo">⏱️ 60</button></div></div>
+</div>
+<script>
+'use strict';
+const $=q=>document.querySelector(q);
+const TIPI={animali:{nome:'Animale',chip:'🐾 Animali',k:'#2f9e57'},oggetti:{nome:'Oggetto',chip:'🎒 Oggetti',k:'#2f7fd0'},azioni:{nome:'Azione',chip:'🎭 Azioni',k:'#e0672a'}};
+const CARTE={
+animali:`🐶 Cane|🐱 Gatto|🐘 Elefante|🐒 Scimmia|🦁 Leone|🐰 Coniglio|🐸 Rana|🐔 Gallina|🐧 Pinguino|🐍 Serpente|🦒 Giraffa|🐻 Orso|🐴 Cavallo|🐮 Mucca|🐷 Maiale|🐑 Pecora|🦆 Papera|🦀 Granchio|🐢 Tartaruga|🐌 Lumaca|🦋 Farfalla|🐝 Ape|🦈 Squalo|🐙 Polpo|🐬 Delfino|🐊 Coccodrillo|🦘 Canguro|🦉 Gufo|🦅 Aquila|🦜 Pappagallo|🐭 Topo|🐿️ Scoiattolo|🐺 Lupo|🦊 Volpe|🐯 Tigre|🐫 Cammello|🦍 Gorilla|🐨 Koala|🐼 Panda|🦔 Riccio|🦇 Pipistrello|🐟 Pesce|🐋 Balena|🕷️ Ragno|🐜 Formica|🦚 Pavone|🦩 Fenicottero|🦖 Dinosauro|🐉 Drago|🐓 Gallo`,
+oggetti:`☂️ Ombrello|📱 Telefono|✂️ Forbici|🔨 Martello|🎸 Chitarra|🥁 Tamburo|🎹 Pianoforte|🎺 Tromba|🚲 Bicicletta|🚗 Automobile|✈️ Aereo|🚂 Treno|🚁 Elicottero|🚀 Razzo|⛵ Barca|🔑 Chiave|⏰ Sveglia|🪑 Sedia|🛏️ Letto|🚪 Porta|🧹 Scopa|📷 Macchina fotografica|👓 Occhiali|🎩 Cappello|🧤 Guanti|👑 Corona|⚽ Pallone|🎈 Palloncino|🪁 Aquilone|🎣 Canna da pesca|🔦 Torcia|🕯️ Candela|📖 Libro|✏️ Matita|🖌️ Pennello|💻 Computer|📺 Televisione|🧲 Calamita|🔭 Telescopio|🧦 Calzini|🎒 Zaino|🍦 Gelato|🍝 Spaghetti|🍕 Pizza|🍌 Banana|🍿 Popcorn|🔔 Campana|🎁 Regalo|🛴 Monopattino|🤖 Robot`,
+azioni:`🏊 Nuotare|💃 Ballare|😴 Dormire|🪥 Lavarsi i denti|🚿 Fare la doccia|🍳 Cucinare|🎂 Soffiare le candeline|⛷️ Sciare|🏄 Fare surf|🥊 Tirare di boxe|🏀 Giocare a basket|🎾 Giocare a tennis|🏹 Tirare con l'arco|🧗 Scalare una montagna|🏋️ Sollevare pesi|🤸 Fare la ruota|🤹 Fare il giocoliere|⛸️ Pattinare sul ghiaccio|🛹 Andare sullo skate|🏇 Andare a cavallo|🎤 Cantare|🎨 Dipingere|📸 Fare una foto|🧵 Cucire|🌱 Piantare un fiore|🍎 Raccogliere le mele|☃️ Fare un pupazzo di neve|🏰 Fare un castello di sabbia|🎮 Giocare ai videogiochi|🧩 Fare un puzzle|🤧 Starnutire|😂 Ridere a crepapelle|😱 Prendere paura|🥶 Avere freddo|🥵 Avere caldo|🤫 Fare silenzio|🙈 Giocare a nascondino|💇 Tagliare i capelli|👶 Cullare un neonato|🐕 Portare a spasso il cane|🍜 Mangiare la minestra calda|🍋 Mangiare un limone|🚌 Aspettare l'autobus|🛒 Fare la spesa|🧳 Preparare la valigia|🧑‍🚒 Spegnere un incendio|🧑‍🚀 Camminare sulla Luna|🧙 Fare una magia|🦸 Volare come un supereroe|👻 Fare il fantasma`};
+const MAZZO=[];for(const t in CARTE)CARTE[t].split('|').forEach(r=>{const i=r.indexOf(' ');MAZZO.push({id:t+':'+r.slice(i+1),t,e:r.slice(0,i),n:r.slice(i+1)})});
+/* drawn cards are remembered, so none comes back until its deck is finished */
+const KEY='mimaCarta';let ST={cat:'tutto',usate:[],muto:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.usate))ST=Object.assign(ST,s);if(ST.cat!=='tutto'&&!TIPI[ST.cat])ST.cat='tutto'}catch(e){}
+const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+let ultima=null;
+function pesca(){const base=MAZZO.filter(c=>ST.cat==='tutto'||c.t===ST.cat);let l=base.filter(c=>!ST.usate.includes(c.id));
+  if(!l.length){const ids=new Set(base.map(c=>c.id));ST.usate=ST.usate.filter(i=>!ids.has(i));l=base.filter(c=>c.id!==ultima)}
+  /* with all decks on, the kind is picked first so the three come out evenly */
+  if(ST.cat==='tutto'){const k=[...new Set(l.map(c=>c.t))],t=k[Math.random()*k.length|0];l=l.filter(c=>c.t===t)}
+  const c=l[Math.random()*l.length|0];ultima=c.id;ST.usate.push(c.id);salva();return c}
+/* sounds */
+let AC=null;function audioInit(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function nota(f,d,q,v,w){if(ST.muto||!AC)return;const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=q;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+const tic=()=>nota(900,.04,'square',.05),tada=()=>[523,659,784,1047].forEach((f,i)=>nota(f,.28,'triangle',.18,i*.09)),gong=()=>[440,330,220].forEach((f,i)=>nota(f,.45,'sawtooth',.1,i*.22));
+/* the wheel: a ring of face-down cards */
+const N=12,ring=$('#ring'),COL=['#2f9e57','#2f7fd0','#e0672a','#8a4fd0'],retro=[];
+for(let i=0;i<N;i++){const d=document.createElement('div');d.className='c';d.textContent='?';d.style.background=COL[i%4];ring.appendChild(d);retro.push(d)}
+let ang=0,R=300;
+function misura(){const w=retro[0].offsetWidth;R=w*1.08/(2*Math.tan(Math.PI/N));retro.forEach((d,i)=>d.style.transform=`rotateY(${i*360/N}deg) translateZ(${R}px)`);disegna()}
+function disegna(){ring.style.transform=`translateZ(${-R}px) rotateX(-7deg) rotateY(${ang}deg)`}
+addEventListener('resize',misura);
+let gira=false,carta=null,su=false;const card=$('#card'),flip=$('#flip'),nt=$('#nota');
+function mostra(v){su=v;flip.classList.toggle('su',v);nt.textContent=v?'Guarda la carta, poi toccala per nasconderla!':'Carta nascosta: adesso mima!'}
+function vai(){if(gira)return;gira=true;audioInit();fermaTempo();carta=pesca();card.classList.add('off');su=false;flip.classList.remove('su');$('#gira').disabled=true;nt.textContent='Gira, gira, gira...';
+  const da=ang,passo=360/N,a=Math.round((ang-360*3-Math.random()*360)/passo)*passo,dur=2600,t0=performance.now();let u=Math.round(da/passo);
+  (function f(t){const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);ang=da+(a-da)*e;disegna();const n=Math.round(ang/passo);if(n!==u){u=n;tic()}if(k<1)return requestAnimationFrame(f);ang=a%360;disegna();esce()})(t0)}
+function esce(){const T=TIPI[carta.t];card.style.setProperty('--k',T.k);$('.tipo').textContent=T.nome;$('.emo').textContent=carta.e;$('.nome').textContent=carta.n;
+  card.classList.remove('off');if(card.animate)card.animate([{transform:'scale(.45)'},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});
+  setTimeout(()=>{mostra(true);tada();coriandoli();gira=false;$('#gira').disabled=false},260)}
+function coriandoli(){for(let i=0;i<34;i++){const d=document.createElement('div');d.className='co';d.style.background=['#ffd84a','#5ad08a','#5aa8f0','#ff7ab0','#fff'][i%5];d.style.left='50%';d.style.top='45%';document.body.appendChild(d);const a=Math.random()*6.28,r=140+Math.random()*260;if(!d.animate){d.remove();continue}d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+120}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1100,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
+card.onclick=()=>{if(!gira)mostra(!su)};$('#gira').onclick=vai;
+/* one-minute timer */
+let tm=null,fineT=0,rest=60;const tb=$('#tempo');
+function fermaTempo(){clearInterval(tm);tm=null;tb.classList.remove('fine');tb.textContent='⏱️ 60'}
+tb.onclick=()=>{audioInit();if(tm||tb.classList.contains('fine'))return fermaTempo();if(gira)return;fineT=Date.now()+60000;rest=60;tm=setInterval(()=>{const r=Math.max(0,Math.ceil((fineT-Date.now())/1000));if(r===rest)return;rest=r;tb.textContent='⏱️ '+r;if(r<=5&&r)tic();if(!r){clearInterval(tm);tm=null;tb.classList.add('fine');tb.textContent='Tempo!';gong()}},100)};
+/* decks */
+[['tutto',{chip:'🌈 Tutto'}],...Object.entries(TIPI)].forEach(([k,v])=>{const b=document.createElement('button');b.className='chip';b.textContent=v.chip;b.dataset.k=k;b.onclick=()=>{ST.cat=k;salva();segna()};$('#chips').appendChild(b)});
+function segna(){document.querySelectorAll('.chip').forEach(b=>{b.classList.toggle('on',b.dataset.k===ST.cat);b.setAttribute('aria-pressed',b.dataset.k===ST.cat)})}
+const au=$('#audio');const icona=()=>au.textContent=ST.muto?'🔇':'🔊';au.onclick=()=>{ST.muto=!ST.muto;salva();icona()};
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&!(e.target.closest&&e.target.closest('a,button'))){e.preventDefault();vai()}});
+nt.textContent='Premi GIRA e scopri che cosa devi mimare!';segna();icona();misura();
+</script>
+</body>
+</html>
