@@ -250,7 +250,7 @@ function makePerson(P,o){o=o||{};const g=new THREE.Group(),root=grp(g),w=P.w||1,
   if(P.beard){blob(head,mat(P.beard),.16,1,1.25,.7,0,-.18,.09);for(const s of[-1,1]){const m=blob(head,mat(P.beard),.06,1.3,.5,.6,.05*s,-.055,.195);m.rotation.z=.25*s}}
   if(P.hammer&&!o.item&&!o.sit){const hg=grp(torso,.22*w,.62,.1);mesh(G.cyl(.022,.026,.24,8),mat('#6b4a2a'),hg);mesh(G.box(.14,.075,.075),mat('#8d939a'),hg,0,-.11,0)}
   addItem(arms[1],o.item);addItem(arms[0],o.itemB);
-  g.userData={legs,knees,arms,head,root,torso,lock:false,sit:!!o.sit,ph:Math.random()*6};
+  g.userData={brann:P===PEOPLE.brann&&!o.sit,legs,knees,arms,head,root,torso,lock:false,sit:!!o.sit,ph:Math.random()*6};
   if(o.sit){legs.forEach((l,i)=>{l.rotation.x=-1.35;l.rotation.z=(i?-1:1)*.42});knees.forEach(k=>k.rotation.x=1.25);arms.forEach(a=>{a.rotation.x=-.8;a.userData.fore.rotation.x=-.5});g.userData.lock=true}
   if(o.pose)pose(g,o.pose);
   return g}
@@ -303,8 +303,10 @@ function makeBrace(o){o=o||{};const g=new THREE.Group(),body=grp(g),P=o.col===un
   const sk=mesh(G.sph(.42,12,10),BL,head);sk.scale.set(.95,.8,1.05);
   const sn=mesh(G.sph(.32,10,8),BL,head,0,-.08,.45);sn.scale.set(.75,.6,1.2);
   blob(head,BL2,.2,.9,.22,1.3,0,-.23,.36);
-  for(const s of[-1,1]){mesh(G.sph(.09,8,6),EYE,head,.26*s,.08,.22);blob(head,mat('#1a0d00'),.06,.25,1.05,.4,.335*s,.08,.25);
-    const br=blob(head,BL2,.1,1,.35,1.05,.23*s,.19,.2);br.rotation.z=-.3*s;
+  const eyes=[];
+  for(const s of[-1,1]){const ey=grp(head,.245*s,.09,.2);ey.rotation.y=.9*s;eyes.push(ey);blob(ey,mat('#120b16'),.15,1,1,.6,0,0,.03);mesh(G.sph(.135,18,14),EYE,ey,0,0,.05).scale.z=.8;
+    blob(ey,mat('#1a0d00'),.066,.62,1.25,.4,0,0,.145);mesh(G.sph(.026,10,8),matB('#ffffff'),ey,.045,.055,.155);mesh(G.sph(.013,8,6),matB('#ffffff'),ey,-.035,-.045,.16);
+    const br=blob(head,BL2,.1,1.1,.35,1.15,.24*s,.235,.17);br.rotation.z=-.3*s;
     mesh(G.sph(.03,5,4),EMB,head,.09*s,-.02,.82);
     const hg=grp(head,.2*s,.24,-.12);hg.scale.setScalar(P.hs);const h1=mesh(G.cone(.1,.5,6),HORN,hg,0,.16,-.15);h1.rotation.x=-1.05;const h2=mesh(G.cone(.06,.4,6),s<0?mat('#d42a2a'):HORN,hg,0,.3,-.5);h2.rotation.x=-1.9}
   const crest=[];const addC=(p,x,y,z,sz)=>{const c=mesh(G.oct(sz),CRY,p,x,y,z);c.scale.set(.6,1.4,.6);crest.push(c);return c};
@@ -318,7 +320,7 @@ function makeBrace(o){o=o||{};const g=new THREE.Group(),body=grp(g),P=o.col===un
   const wings=[makeWing(body,1,false,false,MEM,EMB),makeWing(body,-1,!!o.torn,!!o.patch,MEM,EMB)];
   wings[0].position.set(.4,1.55,.35);wings[1].position.set(-.4,1.55,.35);
   let rider=null;if(o.rider){rider=makePerson(PEOPLE.brann,{sit:1});rider.scale.setScalar(.75);rider.position.set(0,1.18,.6);body.add(rider)}
-  g.userData={body,torso,head,neck,nemb,tail,temb,tip,fin,wings,legs,EMB,EYE,backC,rider,hd:o.hd||0,fold:o.fold?1:0,fly:!!o.fly,vivo:!!o.vivo,angry:0,ph:Math.random()*6};
+  g.userData={body,torso,head,neck,nemb,tail,temb,tip,fin,wings,legs,EMB,EYE,eyes,love:0,backC,rider,hd:o.hd||0,fold:o.fold?1:0,fly:!!o.fly,vivo:!!o.vivo,angry:0,ph:Math.random()*6};
   updBrace(g,0);return g}
 /* ---- living dragon motion shared by Brace and the wild dragons: reads the dragon's own world
    movement (speed, climb, turn) and drives an uneven wingbeat, body bob and pitch, banking, a
@@ -336,31 +338,40 @@ function dragonMotion(g,t){const u=g.userData,m=u.mo||(u.mo={lt:t,fp:Math.random
 function wingBeat(w,sg,m,rest){w.rotation.set(-Math.cos(m.fp)*.28*m.amp,sg*(-Math.cos(m.fp)*.18*m.amp),sg*(m.stroke*m.amp+(rest||.08)))}
 function updBrace(g,t){const u=g.userData,hd=u.hd,m=dragonMotion(g,t),FL=u.fly,mv=!FL&&m.spd>.6,breath=Math.sin(t*1.6+u.ph);
   const hx=0,hy=lerp(2.5,1.25,hd),hz=lerp(2.1,2.65,hd);u.head.position.set(hx+(FL?-m.turn*.12:Math.sin(t*.45+u.ph)*.12),hy+(FL?m.stroke*.08*m.amp:breath*.03),hz);u.head.rotation.x=lerp(0,.35,hd)-u.angry*.25+(FL?-m.climb*.2:Math.sin(t*.7)*.05);u.head.rotation.y=FL?m.turn*.25:Math.sin(t*.45+u.ph)*.35;
+  /* every change of pose is blended: nothing snaps when he stops, lands or takes off */
+  const KK=m.dt?Math.min(1,m.dt*7):1,ap=(k,v)=>u[k]=u[k]===undefined||!m.dt?v:lerp(u[k],v,KK);const fw=ap('fw',FL?1:0),mw=ap('mw',mv?1:0),iw=ap('iw',FL||mv?0:1),fs=ap('fs',u.fold);
+  {const h=u.head;h.position.x=ap('hx',h.position.x);h.position.y=ap('hy',h.position.y);h.position.z=ap('hz',h.position.z);h.rotation.x=ap('hrx',h.rotation.x);h.rotation.z=0;
+    let ly=0,lk=0;if(u.vivo&&!FL){const b=friendOf(g);if(b){const dx=b.position.x-g.position.x,dz=b.position.z-g.position.z,a=Math.atan2(dx,dz)-g.rotation.y,y=Math.atan2(Math.sin(a),Math.cos(a));u.fd=Math.hypot(dx,dz);if(u.fd<12&&Math.abs(y)<1.7){ly=clamp(y,-.85,.85);lk=.8}}}
+    h.rotation.y=ap('hry',lerp(h.rotation.y,ly,lk));h.position.x+=Math.sin(h.rotation.y)*.55*(1-fw)}
   for(let i=0;i<u.neck.length;i++){const k=i/(u.neck.length-1);u.neck[i].position.set(u.head.position.x*k*k+(FL?Math.sin(m.fp-k*2)*.03*k:0),lerp(1.45,u.head.position.y-.15,k)+Math.sin(k*Math.PI)*.15*(1-hd)+(FL?Math.sin(m.fp-k*1.6)*.05*k:0),lerp(1.0,hz-.25,k))}
   
   const sw=t+u.ph,TN=u.tail.length,TK=11/(TN-1);for(let i=0;i<TN;i++){const j=i*TK,q=u.tail[i];if(q.userData.by===undefined)q.userData.by=q.position.y;q.position.x=Math.sin(sw*(mv?3.2:2.2)-j*.45)*j*(FL?.022:mv?.05:.035)-(FL?m.turn*j*j*.012:0);q.position.y=q.userData.by+(FL?Math.sin(m.fp-j*.5)*j*.018-m.climb*j*.03:0)}
   for(let i=0;i<u.temb.length;i++){const s=u.tail[1+i*2];u.temb[i].position.set(s.position.x,s.position.y+s.geometry.parameters.radius*.95,s.position.z)}
   u.tip.position.x=u.tail[u.tail.length-1].position.x;u.tip.position.y=u.tail[u.tail.length-1].position.y;if(u.fin){u.fin.position.x=u.tip.position.x;u.fin.position.y=u.tail[u.tail.length-1].position.y}
   const pulse=.75+.25*Math.sin(t*3);u.EMB.color.setRGB(1,(.36+.12*pulse)*(1-u.angry*.5),.1*pulse);u.EYE.color.set(u.angry>.5?'#ff3a1a':'#ffb300');
-  for(let s=0;s<2;s++){const w=u.wings[s],sg=s?-1:1;
-    if(FL)wingBeat(w,sg,m,.1);
-    else{const f=u.fold;w.rotation.set(0,sg*lerp(0,1.0,f),sg*(lerp(.25,.75,f)+breath*.03+(mv?Math.sin(m.wp*2)*.04:0)))}}
-  u.legs.forEach((l,i)=>{const fr=i<2,ph=[0,Math.PI,Math.PI,0][i];
-    l.scale.setScalar(lerp(l.scale.x,FL?.55:1,Math.min(1,(m.dt||.016)*6)));if(FL){l.rotation.set(1.5+Math.sin(m.fp-.9-i*.3)*.04*m.amp,0,(i%2?1:-1)*.05)}
-    else if(mv){l.rotation.set(Math.sin(m.wp+ph)*.55,0,0)}else{l.rotation.set(0,0,0)}});
-  if(FL){u.body.position.y=-m.stroke*.14*m.amp;u.body.rotation.set(-m.climb*.22+Math.cos(m.fp)*.05*m.amp,0,-m.turn*.28)}
-  else{u.body.position.y=mv?Math.abs(Math.sin(m.wp))*.07:breath*.015;u.body.rotation.set(mv?Math.sin(m.wp*2)*.03:0,0,mv?Math.sin(m.wp)*.04:0)}
-  u.torso.scale.set(.56*(1+breath*.025),.54*(1+breath*.035),1.38);if(u.vivo&&!FL&&!mv)idle(g,t)}
+  for(let s=0;s<2;s++){const w=u.wings[s],sg=s?-1:1,gy=sg*lerp(0,1.0,fs),gz=sg*(lerp(.25,.75,fs)+breath*.03+Math.sin(m.wp*2)*.04*mw);
+    if(fw>.001){wingBeat(w,sg,m,.1);w.rotation.set(w.rotation.x*fw,lerp(gy,w.rotation.y,fw),lerp(gz,w.rotation.z,fw))}else w.rotation.set(0,gy,gz)}
+  u.legs.forEach((l,i)=>{const ph=[0,Math.PI,Math.PI,0][i];l.scale.setScalar(lerp(1,.55,fw));
+    l.rotation.set(lerp(Math.sin(m.wp+ph)*.55*mw,1.5+Math.sin(m.fp-.9-i*.3)*.04*m.amp,fw),0,(i%2?1:-1)*.05*fw)});
+  u.body.position.y=lerp(lerp(breath*.015,Math.abs(Math.sin(m.wp))*.07,mw),-m.stroke*.14*m.amp,fw);
+  u.body.rotation.set(lerp(Math.sin(m.wp*2)*.03*mw,-m.climb*.22+Math.cos(m.fp)*.05*m.amp,fw),0,lerp(Math.sin(m.wp)*.04*mw,-m.turn*.28,fw));
+  const bt=(t+u.ph)%4.3;u.shut=bt<.18?Math.sin(bt/.18*Math.PI):0;
+  u.torso.scale.set(.56*(1+breath*.025),.54*(1+breath*.035),1.38);if(u.vivo&&iw>.02)idle(g,t,iw);const ey=1-.88*Math.min(1,u.shut);u.eyes.forEach(e=>e.scale.y=ey)}
 /* a dragon at rest is a curious animal: in turn he tilts his head, sniffs the grass, shakes himself
    like a wet dog, bows to play with his tail up, and stretches his wings */
-function idle(g,t){const u=g.userData,T=6.5,c=t+u.ph*2,k=(c%T)/T,w=Math.floor(c/T)%5,e=Math.sin(clamp((k-.25)/.6,0,1)*Math.PI),f=Math.min(1,e*1.6),h=u.head;if(f<=0)return;
+/* Brann in the same scene: Brace keeps an eye on his friend */
+function friendOf(g){const u=g.userData;if(u.friend===undefined&&g.parent)u.friend=g.parent.children.find(o=>o.userData&&o.userData.brann)||null;return u.friend&&u.friend.visible?u.friend:null}
+function idle(g,t,iw){const u=g.userData,T=6.5,c=t+u.ph*2,k=(c%T)/T,e=Math.sin(clamp((k-.25)/.6,0,1)*Math.PI),h=u.head;let w=Math.floor(c/T)%6,f=Math.min(1,e*1.6)*iw*(1-u.love);
+  if(w===5&&!(friendOf(g)&&u.fd<6.5))w=0;const A=Math.max(u.love,w===5?f:0);if(f<=0&&A<=0)return;
+  if(k>.27&&u.lw!==c-k*T&&f>.05){u.lw=c-k*T;if(w===0)sfx('curioso');else if(w===1)sfx('annusa');else if(w===5)sfx('fusa')}
   if(w===0)h.rotation.z=.45*f;
-  else if(w===1){h.position.y-=1.35*f;h.position.z+=.25*f;h.rotation.x+=.55*f+Math.sin(t*14)*.05*f;h.rotation.z=0}
+  else if(w===1){h.position.y-=1.35*f;h.position.z+=.25*f;h.rotation.x+=.55*f+Math.sin(t*14)*.05*f}
   else if(w===2){const q=Math.sin(t*26)*f;u.body.rotation.z+=q*.09;h.rotation.z=-q*.3;u.wings.forEach((x,i)=>x.rotation.z+=q*.1*(i?-1:1))}
   else if(w===3){u.body.rotation.x+=.2*f;u.body.position.y-=.12*f;u.tail.forEach((q,i)=>{const j=i*11/(u.tail.length-1);q.position.y+=j*.1*f;q.position.x+=Math.sin(t*11)*j*.035*f});u.tip.position.x=u.fin.position.x=u.tail[u.tail.length-1].position.x;u.fin.position.y=u.tip.position.y=u.tail[u.tail.length-1].position.y;h.rotation.x-=.2*f}
-  else u.wings.forEach((x,i)=>{const sg=i?-1:1;x.rotation.y=lerp(x.rotation.y,sg*.1,f);x.rotation.z=lerp(x.rotation.z,sg*.45,f)});
-  if(w!==0&&w!==2)h.rotation.z=0;
-  for(let i=0;i<u.neck.length;i++){const q=i/(u.neck.length-1);u.neck[i].position.y=lerp(u.neck[i].position.y,lerp(1.45,h.position.y-.15,q),f);u.neck[i].position.z=lerp(1.0,h.position.z-.25,q)}}
+  else if(w===4)u.wings.forEach((x,i)=>{const sg=i?-1:1;x.rotation.y=lerp(x.rotation.y,sg*.1,f);x.rotation.z=lerp(x.rotation.z,sg*.45,f)});
+  /* affection: he lowers his head, closes his eyes and rubs softly, tail swaying */
+  if(A>0){h.position.y-=Math.max(0,h.position.y-1.45)*A;h.position.z+=.12*A;h.rotation.x=lerp(h.rotation.x,.12,A);h.rotation.z=lerp(h.rotation.z,.28+Math.sin(t*3.2)*.16,A);h.position.x+=Math.sin(t*3.2)*.07*A;u.shut=Math.max(u.shut,Math.min(1,A*1.1));u.tail.forEach((q,i)=>{const j=i*11/(u.tail.length-1);q.position.x+=Math.sin(t*3-j*.3)*j*.03*A});u.tip.position.x=u.fin.position.x=u.tail[u.tail.length-1].position.x}
+  const F=Math.max(f,A);for(let i=0;i<u.neck.length;i++){const q=i/(u.neck.length-1);u.neck[i].position.y=lerp(u.neck[i].position.y,lerp(1.45,h.position.y-.15,q),F);u.neck[i].position.z=lerp(1.0,h.position.z-.25,q)}}
 function braceMouth(g){return g.userData.head.localToWorld(V3(0,-.12,.95))}
 
 /* ---- village dragons: chubby, big cute eyes, three-lobed wings ---- */
@@ -458,8 +469,37 @@ function cloud3(p,x,y,z,s,col){const g=grp(p,x,y,z);g.scale.setScalar(s||1);[[0,
 function volcano3(p,x,z,s,glowCol){const g=grp(p,x,0,z);g.scale.setScalar(s);{const v=mesh(lumpy(new THREE.ConeGeometry(30,26,40,12),.06,3),mat('#2e2228',{fog:false}),g,0,13,0);v.castShadow=false}
   const r=mesh(G.cyl(5.5,6.2,1.2,14),matB(glowCol||'#ff6a1a',{fog:false}),g,0,25.2,0);const smk=[];for(let i=0;i<6;i++)smk.push(mesh(G.ico(3+i*1.3,1),mat('#4a3a40',{fog:false,transparent:true,opacity:.75}),g,i*1.2,29+i*4,0));g.userData={smk};return g}
 function animVolcano(v,t){v.userData.smk.forEach((s,i)=>{s.position.y=29+((i*4+t*2)%24);s.material.opacity=.75})}
+/* a living sea: rolling waves; in a storm also foam crests, rain and a soft far lightning */
+function waveSea(p,y,amp,col,o){o=o||{};const N=o.n||56,S=o.size||260,geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);const P=geo.attributes.position,c=new Float32Array(P.count*3),A=new THREE.Color(col),B=new THREE.Color(o.foam||'#8fa6c8'),C=new THREE.Color();geo.setAttribute('color',new THREE.BufferAttribute(c,3));
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));m.position.set(0,y,o.z||0);m.receiveShadow=false;m.frustumCulled=false;p.add(m);
+  const X=new Float32Array(P.count),Z=new Float32Array(P.count);for(let i=0;i<P.count;i++){X[i]=P.getX(i);Z[i]=P.getZ(i)}let last=-1;
+  const step=t=>{for(let i=0;i<P.count;i++){const x=X[i],z=Z[i]-(o.flow||0)*t,h=Math.sin(x*.13+t*1.3)*.5+Math.sin(z*.17+t*1.1+x*.05)*.6+Math.sin((x+z)*.31+t*2)*.22;P.setY(i,h*amp);C.copy(A).lerp(B,clamp((h-.55)*.9,0,.75));c[i*3]=C.r;c[i*3+1]=C.g;c[i*3+2]=C.b}P.needsUpdate=true;geo.attributes.color.needsUpdate=true;geo.computeVertexNormals()};step(0);
+  m.onBeforeRender=()=>{const t=performance.now()/1000;if(t-last>.03){last=t;step(t%1000)}};return m}
+function stormSky(p){const rain=particles(p,700,0xc2cfe8,.16,[45,32,45]),bolt=new THREE.DirectionalLight(0xcfdcff,0);bolt.position.set(-30,40,-20);p.add(bolt);let last=0;
+  for(let i=0;i<7;i++)cloud3(p,-84+i*28,24+i%3*5,-78-i%2*16,4.2,'#2c3044');
+  rain.frustumCulled=false;rain.onBeforeRender=()=>{const t=performance.now()/1000,dt=Math.min(.05,t-last);last=t;const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*24;if(y<-1)y+=33;a.setY(i,y)}a.needsUpdate=true;const k=t%8.5;bolt.intensity=k<.7?.7*(1-k/.7):0}}
+function torchPost(p,x,y,z,night){const g=grp(p,x,y,z);mesh(G.cyl(.06,.08,1.9,10),mat('#5a3d28'),g,0,.95,0);mesh(G.cyl(.15,.09,.22,12),mat('#3a3a40'),g,0,1.95,0);const f=mesh(G.sph(.16,12,10),matB('#ff9a2a',{fog:false}),g,0,2.18,0);f.castShadow=false;const q=mesh(G.sph(.09,10,8),matB('#fff2a8',{fog:false}),g,0,2.16,.03);q.castShadow=false;
+  if(night){const h=mesh(G.sph(.55,16,12),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.18,depthWrite:false}),g,0,2.2,0);h.castShadow=h.receiveShadow=false}
+  const ph=x*3+z;f.onBeforeRender=()=>{const t=performance.now()/1000;f.scale.set(.9+.12*Math.sin(t*11+ph),1.45+.3*Math.sin(t*9+ph*2),.9+.1*Math.sin(t*13+ph))};return g}
+function fishBoat(p,x,y,z,sc,col,ry,night,rough){const g=grp(p,x,y,z);g.scale.setScalar(sc);g.rotation.y=ry;const h=mesh(G.sph(1,20,12),mat('#7a5236'),g,0,.1,0);h.scale.set(2.6,.7,1.1);const d=mesh(G.sph(1,20,12),mat('#a87c50'),g,0,.4,0);d.scale.set(2.3,.38,.9);
+  mesh(G.cyl(.06,.08,3.4,10),mat('#5a3d28'),g,0,2,0);const v=mesh(G.sph(1,18,12),mat(col),g,0,2.3,.1);v.scale.set(1.15,1.05,.2);if(night){const l=mesh(G.sph(.17,10,8),matB('#ffc860',{fog:false}),g,2.1,1,0);l.castShadow=false}
+  const k=rough?3:1;h.onBeforeRender=()=>{const t=performance.now()/1000+x;g.position.y=y+Math.sin(t*1.2)*.14*k;g.rotation.z=Math.sin(t*1.1)*.05*k;g.rotation.x=Math.sin(t*.9+1)*.04*k};return g}
+/* houses on the sea cliffs around the village, joined by rope bridges */
+const CLIFFS=[[-44,-9,5,5.5,2.1],[-41,-29,8.5,5.2,1.9],[-23,-41,11,5.6,2.2],[0,-44,8,5.2,1.9],[21,-42,11.5,5.8,2.3],[41,-29,8.5,5.3,2],[47,-9,5,5.2,2]];
+function bridgeGeo(){if(GEO.brg)return GEO.brg;const parts=[],o=new THREE.Object3D(),put=(geo,x,y,z,tx,ty,tz,c)=>{o.position.set(x,y,z);o.lookAt(tx,ty,tz);o.updateMatrix();geo.applyMatrix4(o.matrix);parts.push([geo,c])};
+  const edge=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/d,uz=(b[1]-a[1])/d;return[new THREE.Vector3(a[0]+ux*a[3]*.72,a[2]+.1,a[1]+uz*a[3]*.72),new THREE.Vector3(b[0]-ux*b[3]*.72,b[2]+.1,b[1]-uz*b[3]*.72)]};
+  const L0=[-33,-9,0,.5],L1=[33.5,-9,0,.5],pairs=[[L0,CLIFFS[0]],[L1,CLIFFS[6]]];for(let i=0;i<6;i++)pairs.push([CLIFFS[i],CLIFFS[i+1]]);
+  for(const[a,b]of pairs){const[A,B]=edge(a,b),len=A.distanceTo(B),n=Math.round(len/.75),at=u=>{const q=A.clone().lerp(B,u);q.y-=Math.sin(u*Math.PI)*len*.06;return q};const sx=-(B.z-A.z)/Math.hypot(B.x-A.x,B.z-A.z),sz=(B.x-A.x)/Math.hypot(B.x-A.x,B.z-A.z);
+    for(let i=0;i<n;i++){const q=at((i+.5)/n),w=at((i+1)/n);put(new THREE.BoxGeometry(1.7,.1,.55),q.x,q.y,q.z,w.x,w.y,w.z,i%2?'#8a6238':'#7a5530')}
+    const m=Math.max(4,Math.round(len/2));for(const sd of[-1,1])for(let i=0;i<m;i++){const q=at(i/m),w=at((i+1)/m),x=sx*.85*sd,z=sz*.85*sd,l=q.distanceTo(w);put(new THREE.BoxGeometry(.07,.07,l),(q.x+w.x)/2+x,(q.y+w.y)/2+1,(q.z+w.z)/2+z,w.x+x,w.y+1,w.z+z,'#c9b48a');put(new THREE.BoxGeometry(.07,1,.07),q.x+x,q.y+.5,q.z+z,q.x+x,q.y+.5,q.z+z+1,'#5a3d28')}}
+  return GEO.brg=merge(parts)}
+function cliffVillage(g,night,rough){CLIFFS.forEach(([x,z,h,r,hr],i)=>{const q=grp(g,x,0,z),H=h+5;mesh(pillarGeo(r*.95,r*1.3,H,i*7+3),mat(night?'#4a4550':'#857a6e'),q,0,h-H/2,0);const t=mesh(G.sph(r*.98,24,12),mat(night?'#2f5236':'#5a9a45'),q,0,h-.25,0);t.scale.y=.07;t.castShadow=false;
+    const top=grp(q,0,h,0);roundhouse(top,0,0,hr,night,Math.atan2(-x,-z+8));const a=Math.atan2(-x,-z+8);torchPost(top,Math.sin(a+.9)*hr*1.45,0,Math.cos(a+.9)*hr*1.45,night)});
+  const b=new THREE.Mesh(bridgeGeo(),matV(night?'#8a88a0':null));b.castShadow=false;b.receiveShadow=true;g.add(b);
+  [[-5,1.5],[4.5,-3],[-12,2],[10,-7],[17,1]].forEach(([x,z])=>torchPost(g,x,0,z,night));
+  [[-40,19,1,'#c0483a',.5],[-52,4,1.1,'#e6c05a',1.2],[42,16,1.1,'#4a8a9a',-.6],[56,-2,1,'#c0483a',2.2],[11,-62,1.3,'#e6c05a',.3],[-14,-66,1.2,'#4a8a9a',-.3]].forEach(a=>fishBoat(g,a[0],-1.4,a[1],a[2],a[3],a[4],night,rough))}
 function village(s,o){o=o||{};const night=!!o.night,g=grp(s);
-  plane(g,night?'#1a2a48':'#2f7fb8',600,600,-1.5);
+  if(o.storm){waveSea(g,-2.6,1.5,night?'#16243f':'#35506a');stormSky(s)}plane(g,night?'#1a2a48':o.storm?'#35506a':'#2f7fb8',600,600,o.storm?-4.4:-1.5);if(!o.plain)cliffVillage(g,night,o.storm);
   const land=mesh(G.box(70,3,40),mat(night?'#2c4c34':'#5aa24a'),g,0,-1.52,-6);land.castShadow=false;
   {const t=terrain(g,68,38,night?'#2f5236':'#5a9a45',night?'#1f3a27':'#3e7a35',.5,10,0);t.position.z=-6}
   mesh(G.box(70,6,1),mat(night?'#4a4550':'#857a6e'),g,0,-3,14);
@@ -493,6 +533,7 @@ actEl.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();act.held
 const plEl=$('#plasma');
 /* free play: button to choose which friend dragon to ride */
 const stEl=document.createElement('button');stEl.id='steed';stEl.className='hidden';stEl.style.cssText='position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;min-width:92px;height:56px;border-radius:28px;border:4px solid #fff;background:#ff7a1a;color:#fff;font:800 15px "Baloo 2",sans-serif;box-shadow:0 5px 0 #a8440a;padding:0 12px;cursor:pointer';document.body.appendChild(stEl);
+const petEl=stEl.cloneNode(false);petEl.id='pet';petEl.textContent='🤚 Coccole';petEl.style.bottom='calc(max(20px,env(safe-area-inset-bottom)) + 70px)';petEl.style.background='#d6457a';petEl.style.boxShadow='0 5px 0 #8a2048';document.body.appendChild(petEl);
 plEl.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();plEl.classList.add('on');if(cur&&cur.plasma&&!cur.over)cur.plasma()});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>plEl.addEventListener(n,()=>plEl.classList.remove('on')));
 function setAct(icon,col,tap){actEl.classList.toggle('hidden',!icon);if(icon){actEl.textContent=icon;actEl.style.background=col||'#ff7a1a'}act.tap=tap||null;act.held=false}
@@ -512,6 +553,8 @@ const SFX={pick(){tone(880,.12,'triangle',.15);tone(1320,.18,'triangle',.12,0,.0
   hit(){noise(.3,.3,500);tone(140,.3,'sawtooth',.1,.5)},clang(){tone(1200,.25,'square',.05,.98);tone(1810,.3,'triangle',.08);noise(.08,.2,4000,0,'highpass')},ding(){tone(1568,.5,'triangle',.12);tone(2350,.4,'sine',.06)},
   chomp(){noise(.08,.25,900);noise(.08,.25,900,.12)},growl(){tone(90,.6,'sawtooth',.12,.8);noise(.6,.12,300)},purr(){for(let i=0;i<5;i++)tone(70,.12,'sawtooth',.06,1,i*.11)},whoosh(){noise(.35,.18,1400,0,'bandpass')},
   stitch(){tone(1000,.06,'square',.05);tone(1400,.06,'square',.04,0,.05)},thunder(){noise(1.4,.35,260)},roar(){tone(110,.9,'sawtooth',.14,.6);tone(165,.9,'square',.05,.6);noise(.9,.2,500)},
+  curioso(){tone(300,.2,'triangle',.07,1.5);tone(450,.3,'sine',.07,1.25,.17);tone(900,.25,'sine',.02,1.2,.2)},annusa(){for(let i=0;i<3;i++)noise(.13,.07,900+i*150,i*.2,'bandpass')},
+  fusa(){for(let i=0;i<14;i++)tone(58+(i%2)*5,.11,'triangle',.11,1,i*.085);tone(330,.7,'sine',.035,.8,.25)},gioia(){tone(260,.24,'triangle',.11,1.9);tone(420,.4,'triangle',.11,1.45,.2);tone(1318,.35,'sine',.03,1.1,.28)},
   plasma(){tone(1500,.35,'sawtooth',.06,.25);tone(760,.4,'square',.04,.4);noise(.3,.14,3200,0,'bandpass')},fire(){noise(.16,.1,2200,0,'bandpass');tone(300,.12,'triangle',.04,2)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,0,i*.12))},lose(){[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.18))},
   bell(){[262,524,660,786,1048].forEach((f,i)=>tone(f,2.6-i*.35,'sine',.16-i*.025));noise(.05,.15,3000,0,'highpass')},
   crystal(){[1318,1760,2093].forEach((f,i)=>tone(f,.3,'sine',.08,0,i*.05))},tap(){tone(660,.06,'triangle',.08)}};
@@ -543,7 +586,7 @@ let cur=null;
 function go(s){if(cur){if(cur.exit)cur.exit();if(cur.scene&&cur.scene!==s.scene)disposeScene(cur.scene)}
   ptrs.clear();for(const k in keys)keys[k]=false;cur=s;fitCam(s.cam);
   ['#hud','#msg','#hint'].forEach(q=>$(q).classList.toggle('hidden',s.ui!=='level'));$('#msg').textContent='';$('#hint').textContent=s.hint||'';
-  $('#gauge').classList.add('hidden');setAct(null);plEl.classList.toggle('hidden',!s.plasma);stEl.classList.add('hidden');$('#vs').classList.toggle('hidden',!s.vs);document.body.classList.toggle('vsOn',!!s.vs);$('#mapBtn').classList.toggle('hidden',!(s.ui==='level'||s.ui==='story'));
+  $('#gauge').classList.add('hidden');setAct(null);plEl.classList.toggle('hidden',!s.plasma);stEl.classList.add('hidden');petEl.classList.add('hidden');$('#vs').classList.toggle('hidden',!s.vs);document.body.classList.toggle('vsOn',!!s.vs);$('#mapBtn').classList.toggle('hidden',!(s.ui==='level'||s.ui==='story'));
   $('#story').classList.toggle('hidden',s.ui!=='story');$('#result').classList.add('hidden');$('#mapUI').classList.toggle('hidden',s.ui!=='map');
   if(s.enter)s.enter()}
 $('#mapBtn').addEventListener('click',()=>{sfx('tap');go(mapScene())});
@@ -804,7 +847,7 @@ function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace
   const feel=dt=>{if(!L.speed)return;const v=L.speed;for(const m of wind){m.position.z+=v*2.4*dt;if(m.position.z>12){m.position.set(d.x+rand(-16,16),rand(2,15),rand(-110,-60))}}
     for(const c of wisp){c.position.z+=v*1.15*dt;if(c.position.z>12)c.position.set(rand(-13,13),rand(8,13),-170)}
     spT-=dt;const low=clamp((3.4-d.y)/1.6,0,1);if(low>0&&spT<=0&&!o.dry){spT=.05;for(const q of[-1,1])burst(L,V3(d.x+q*rand(1,2.4),.2,rand(-.5,1.5)),1,'#f4fbff',3.5,.5)}dip=lerp(dip,low,Math.min(1,dt*3));
-    lean=lerp(lean,Math.abs(d.vx)>10?1:0,Math.min(1,dt*4.5));rollCD-=dt;if(lean>.72&&rollCD<=0&&!roll&&!L.over){roll=.0001;rollCD=7;rollS=d.vx>0?-1:1;sfx('whoosh')}
+    lean=lerp(lean,Math.abs(d.vx)>10?1:0,Math.min(1,dt*4.5));rollCD-=dt;if(lean>.72&&rollCD<=0&&!roll&&!L.over){roll=.0001;rollCD=7;rollS=d.vx>0?-1:1;sfx('whoosh');sfx('gioia')}
     if(roll){roll+=dt/.8;if(roll>=1)roll=0;else br.rotation.z+=rollS*Math.PI*2*roll*roll*(3-2*roll)}};
   L.fly=dt=>{const ox=d.x;if(!L.over){const st=steer();let tx=null,ty=null;
       if(st){tx=clamp(st.nx*XR*1.25,-XR,XR);ty=clamp(YMIN+(st.ny+1)/2*(YMAX-YMIN)*1.15-.6,YMIN,YMAX)}
@@ -869,7 +912,7 @@ function level5(){const s=newScene('#8fd0f2',30,120),cam=new THREE.PerspectiveCa
    LEVEL 6 — Night storm: rescue Felce, then fly back to the lighthouse
    ===================================================================== */
 function level6(){const s=newScene('#1a2350',12,80),cam=new THREE.PerspectiveCamera(52,1,.1,300);const hemi=lights(s,0x7a8ad0,0x1a2040,.85,0xb0c4ff,.45);
-  plane(s,'#14203f',600,600,0);for(let i=0;i<8;i++)cloud3(s,-90+i*26,24+i%2*4,-120,4,'#2a2e48');
+  plane(s,'#14203f',600,600,-1.6);waveSea(s,-.7,.75,'#14203f',{size:170,n:50,z:-60,flow:26,foam:'#7f97c8'});for(let i=0;i<8;i++)cloud3(s,-90+i*26,24+i%2*4,-120,4,'#2a2e48');
   const L=baseLevel(6,{scene:s,cam,speed:26,bolts:[],boltT:2.5,flash:0,phase:'find',fe:null,feT:7,lh:null,saved:false,hint:'Trascina il dito per volare. Attento ai fulmini (la linea gialla)! Vola basso per prendere Felce'});flight(L,{speed:26,wave:'#9fb4e8'});
   const glow=new THREE.PointLight(0x8fe9ff,1.4,22);s.add(glow);
   const rainG=new THREE.BufferGeometry(),RN=900,rp=new Float32Array(RN*3);for(let i=0;i<RN;i++){rp[i*3]=rand(-25,25);rp[i*3+1]=rand(0,25);rp[i*3+2]=rand(-40,12)}rainG.setAttribute('position',new THREE.BufferAttribute(rp,3));
@@ -995,7 +1038,7 @@ const WORLDS={
   casa:{short:'Casa',name:'Rocciamarina',icon:'🏡',col:'#ffd84a',sky:'#8fd0f2',fog:[60,260],li:[0xeef8ff,0x5aa24a,1,0xffffff,.75],minY:.9,thing:'cristalli',ti:'💎',
     land:overLand,cols:HOUSES.map(h=>[h[0],h[1],h[2]+.5]),brann:[-2,6],brace:[6.5,-1],
     items:[[-20,1,-17],[22,1,6],[1,1,-21],[-29,1,9],[29,1,-21],[30,20,-60],[-60,25,-10],[50,12,40],[-40,30,-80],[0,35,60]],
-    build(s){village(s,{});const vol=volcano3(s,90,-230,1.1);seaPillars(s,26,300,'#6e675f','#5f9c4a');for(let i=0;i<8;i++)cloud3(s,-120+i*34,30+i%3*6,-90-(i%2)*60,3);return{anim:t=>animVolcano(vol,t)}},
+    build(s,W){village(s,{storm:W&&W.storm});const vol=volcano3(s,90,-230,1.1);seaPillars(s,26,300,'#6e675f','#5f9c4a');for(let i=0;i<8;i++)cloud3(s,-120+i*34,30+i%3*6,-90-(i%2)*60,3);return{anim:t=>animVolcano(vol,t)}},
     item(p){const c=mesh(G.oct(.7),mat('#8fe9ff',{emissive:'#2fa6c0'}),p);c.scale.set(.7,1.3,.7);return c}},
   funghi:{short:'Funghi',name:'Valle dei Funghi Giganti',icon:'🍄',col:'#d47bff',sky:'#2a1f4a',fog:[25,170],li:[0xa898ff,0x203028,.95,0xffd0ff,.45],minY:3,thing:'ghiande d\'oro',ti:'🌰',
     dragons:['spina','spina'],land:(x,z)=>Math.hypot(x,z)<44,cols:[],brann:[0,8],brace:[5,2],
@@ -1135,7 +1178,7 @@ function wildSystem(L,s,W,br,ep){const list=[],shots=[];SAVE.tamed=SAVE.tamed||{
 function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk]);W.cols=W.cols.slice();
   const EPD=o.ep?EPS[o.ep]:null;if(EPD){W.dragons=[];W.items=[];if(EPD.storm){W.sky='#5d6676';W.fog=[30,220];W.li=[0x9aa4b8,0x2a3040,.85,0xd0d8ff,.55];W.items=[]}}
   const s=newScene(W.sky,W.fog[0],W.fog[1]),cam=new THREE.PerspectiveCamera(52,1,.1,800);lights(s,...W.li);
-  const env=W.build(s,W)||{};
+  W.storm=!!(EPD&&EPD.storm);const env=W.build(s,W)||{};
   const brann=makePerson(PEOPLE.brann,{});brann.position.set(W.brann[0],0,W.brann[1]);s.add(brann);
   const br=makeBrace({rider:true,patch:true,vivo:true});br.rotation.order='YXZ';br.position.set(W.brace[0],0,W.brace[1]);br.rotation.y=-.9;s.add(br);const BU=br.userData;BU.rider.visible=false;
   const pals=['felce','bolla','miele'].map(k=>{const d=makeSmall(k,{rider:true});s.add(d);return d});
@@ -1160,6 +1203,15 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
   function steedList(){return['brace',...Object.keys(WILD).filter(k=>k!=='nembo'&&(!EPD||(SAVE.tamed||{})[k]))]}
   function steedLabel(){stEl.textContent='🔄 '+(steed==='brace'?'Brace':WILD[steed].name)}
   stEl.onclick=e=>{e.preventDefault();if(cur!==L||L.mode!=='walk'||L.busy)return;const li=steedList();steed=li[(li.indexOf(steed)+1)%li.length];if(steed!=='brace')steedModel(steed);steedLabel();sfx('tap');say('Ora cavalchi '+(steed==='brace'?'Brace':WILD[steed].name)+'!',1.4)};
+  /* cuddles: Brann strokes Brace, who purrs with his eyes closed */
+  const hearts=[];L.pet=0;L.cuddle=()=>{if(cur!==L||L.mode!=='walk'||L.busy||L.over||L.pet>0||steed!=='brace'||!near())return;L.pet=3.2;L.hT=0;sfx('fusa');say('Brace fa le fusa! 💜',1.6)};
+  petEl.onclick=e=>{e.preventDefault();L.cuddle()};
+  function petStep(dt,walking){if(L.pet>0){L.pet-=dt;if(walking||L.busy)L.pet=0;L.hT-=dt;if(L.hT<=0&&L.pet>.5){L.hT=.4;const h=label('♥',Math.random()<.5?'#ff6a9a':'#b98aff',.9);br.userData.head.getWorldPosition(h.position);h.position.x+=rand(-.5,.5);h.position.y+=.5;s.add(h);hearts.push({h,l:1.3})}
+      if(L.pet<=0)sfx('gioia')}
+    BU.love=lerp(BU.love,L.pet>0?1:0,Math.min(1,dt*4));if(BU.love<.01)BU.love=0;
+    if(BU.love>0){const dx=brann.position.x-br.position.x,dz=brann.position.z-br.position.z,d=Math.hypot(dx,dz)||1;if(L.pet>0){const w=lerp(d,3.15,Math.min(1,dt*4)),nx=br.position.x+dx/d*w,nz=br.position.z+dz/d*w;if(isLand(nx,nz)&&!W.cols.some(c=>Math.hypot(nx-c[0],nz-c[1])<c[2])){brann.position.x=nx;brann.position.z=nz}brann.rotation.y=Math.atan2(-dx,-dz)}
+      const a=brann.userData.arms[1];a.rotation.x=lerp(a.rotation.x,-1.35+Math.sin(L.t*5)*.16,BU.love)}
+    for(let i=hearts.length-1;i>=0;i--){const q=hearts[i];q.l-=dt;q.h.position.y+=dt*1.1;q.h.material.opacity=clamp(q.l,0,1);if(q.l<=0){s.remove(q.h);hearts.splice(i,1)}}}
   const P0=L.plasma;L.plasma=()=>{if(steed!=='brace'){if(L.over||L.pCool>0||L.mode!=='fly')return;L.pCool=.55;br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);const o=braceMouth(br);spawnShots(s,WILD[steed],o,fwd.clone().multiplyScalar(WILD[steed].shape==='laser'?80:42),1.6,myShots);sfx('fire');WS.hit(o,fwd);if(MI)MI.hit(o,fwd);return}
     P0();if(L.pCool>.5)L.pCool=.5;if(L.pT>.4){br.getWorldQuaternion(QT);fwd.set(0,0,1).applyQuaternion(QT);const o=braceMouth(br);WS.hit(o,fwd);if(MI)MI.hit(o,fwd)}};
   L.onTired=()=>{if(L.over)return;if(EPD){L.hp=L.maxhp;L.inv=5;MI.tired();say('Brace riprende fiato... Forza, si riparte da qui! 💪',2.6);return}L.over=true;say('Brace è stanco! Torniamo a casa a riposare.',2.6);setTimeout(()=>go(freePlay('casa')),2200)};
@@ -1167,12 +1219,12 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
   const groundY=(x,z)=>{if(W.landIsles&&!W.land(x,z))for(const I of W.landIsles)if(Math.hypot(x-I[0],z-I[2])<I[3]-1)return I[1];return 0};
   const near=()=>brann.position.distanceTo(br.position)<4;
   function walkMode(){L.mode='walk';BU.rider.visible=false;brann.visible=true;BU.fly=false;BU.fold=1;br.rotation.x=0;br.rotation.z=0;
-    const f=L.f,gy=groundY(f.x,f.z);br.position.set(f.x,gy,f.z);let bx=f.x+Math.cos(f.yaw)*2.4,bz=f.z-Math.sin(f.yaw)*2.4;if(!isLand(bx,bz)){bx=f.x-Math.cos(f.yaw)*2.4;bz=f.z+Math.sin(f.yaw)*2.4}
+    const f=L.f,gy=groundY(f.x,f.z);br.position.set(f.x,gy,f.z);let bx=f.x+Math.cos(f.yaw)*3.5,bz=f.z-Math.sin(f.yaw)*3.5;if(!isLand(bx,bz)){bx=f.x-Math.cos(f.yaw)*3.5;bz=f.z+Math.sin(f.yaw)*3.5}
     brann.position.set(bx,gy,bz);plEl.classList.add('hidden');L.okShown=false;
     setHint(L,'Muoviti trascinando il dito (o con le frecce). Vai vicino a Brace e tocca 🐉 per salire!');setAct(null)}
   function flyMode(){L.mode='fly';brann.visible=false;BU.rider.visible=true;BU.fly=true;BU.fold=0;plEl.classList.remove('hidden');
     setHint(L,'Trascina il dito per girare, salire e scendere (frecce). '+(EPD?'':'Entra negli anelli luminosi per cambiare mondo! ')+'⬇️ per atterrare.');setAct('⬇️','#3fa34d',land)}
-  function mount(){if(L.mode!=='walk'||L.busy)return;const f=L.f;f.x=br.position.x;f.z=br.position.z;f.y=br.position.y;f.yaw=br.rotation.y;f.pitch=-.5;f.yr=0;L.takeoff=1;sfx('whoosh');sfx('roar');flyMode()}
+  function mount(){if(L.mode!=='walk'||L.busy)return;L.pet=0;BU.love=0;sfx('gioia');const f=L.f;f.x=br.position.x;f.z=br.position.z;f.y=br.position.y;f.yaw=br.rotation.y;f.pitch=-.5;f.yr=0;L.takeoff=1;sfx('whoosh');sfx('roar');flyMode()}
   function land(){if(L.mode!=='fly')return;if(!isLand(L.f.x,L.f.z)){say('Atterra sulla terra!',1.6);sfx('bad');return}L.mode='landing';setAct(null)}
   L.key=k=>{if(k==='Space'||k==='Enter'){if(L.busy){L.busy();return}if(L.mode==='fly')land();else if(L.mode==='walk'&&near())mount()}};
   function collect(it){it.m.visible=false;it.bm.visible=false;found.push(it.i);store();sfx('crystal');sfx('good');burst(L,it.m.position,16,W.col,4,.7);
@@ -1187,9 +1239,9 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
       const m=Math.min(1,Math.hypot(mx,mz)),walking=m>.1&&!L.busy;
       if(walking){const sp=9*dt*m,a=Math.atan2(mx,mz);brann.rotation.y=a;let nx=brann.position.x+Math.sin(a)*sp,nz=brann.position.z+Math.cos(a)*sp;
         for(const h of W.cols){const dx=nx-h[0],dz=nz-h[1],d=Math.hypot(dx,dz);if(d<h[2]){nx=h[0]+dx/d*h[2];nz=h[1]+dz/d*h[2]}}
-        const dx=nx-br.position.x,dz=nz-br.position.z,d=Math.hypot(dx,dz);if(d<2.2){nx=br.position.x+dx/d*2.2;nz=br.position.z+dz/d*2.2}
+        const dx=nx-br.position.x,dz=nz-br.position.z,d=Math.hypot(dx,dz);if(d<2.9){nx=br.position.x+dx/d*2.9;nz=br.position.z+dz/d*2.9}
         if(isLand(nx,nz)&&Math.abs(groundY(nx,nz)-brann.position.y)<.5){brann.position.x=nx;brann.position.z=nz}}
-      animPerson(brann,walking,L.t);BU.fly=false;updBrace(br,L.t);
+      animPerson(brann,walking,L.t);BU.fly=false;petStep(dt,walking);updBrace(br,L.t);
       const a=Math.atan2(brann.position.x-br.position.x,brann.position.z-br.position.z);br.rotation.y+=clamp(((a-br.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI,-dt*4,dt*4);
       {const ddx=brann.position.x-br.position.x,ddz=brann.position.z-br.position.z,d=Math.hypot(ddx,ddz);if(d>3.6){const sp=Math.min(d-3.4,dt*(d>8?14:8.5)),nx=br.position.x+ddx/d*sp,nz=br.position.z+ddz/d*sp;if(isLand(nx,nz)){br.position.x=nx;br.position.z=nz;br.position.y=groundY(nx,nz)}}}
       const ok=!L.busy&&near();if(L.busy)L.okShown=false;else if(ok&&!L.okShown){setAct('🐉','#7a2cff',mount);L.okShown=true;say('Sali su Brace!',1.4)}else if(!ok&&L.okShown){setAct(null);L.okShown=false}
@@ -1213,7 +1265,7 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
     for(let i=myShots.length-1;i>=0;i--){const q=myShots[i];q.l-=dt;q.m.position.addScaledVector(q.v,dt);shotFx(L,q,dt);if(q.l<=0){shotEnd(L,q);s.remove(q.m);myShots.splice(i,1)}}
     for(const k in SM)SM[k].visible=false;
     if(steed!=='brace'){const M=steedModel(steed);M.visible=!(L.inv>0&&Math.sin(L.t*30)>0);M.position.copy(br.position);M.quaternion.copy(br.quaternion);updWild(M,L.t);M.userData.rider.visible=L.mode!=='walk';br.visible=false}
-    {const showSt=L.mode==='walk'&&steedList().length>1&&!L.over;stEl.classList.toggle('hidden',!showSt);if(showSt&&!stEl.textContent)steedLabel();plEl.textContent=steed==='brace'?'PLASMA':'SOFFIO'}
+    {const showSt=L.mode==='walk'&&steedList().length>1&&!L.over;stEl.classList.toggle('hidden',!showSt);petEl.classList.toggle('hidden',!(showSt&&steed==='brace'&&!L.busy&&near()));if(showSt&&!stEl.textContent)steedLabel();plEl.textContent=steed==='brace'?'PLASMA':'SOFFIO'}
     if(EPD){MI.step(dt);
       if(EPD.storm){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*14;if(y<0)y=40;a.setY(i,y)}a.needsUpdate=true;
         const tg=WS.list[0];friends.forEach(F=>{const an=L.t*.45+F.i*.785,c=tg?tg.pos:V3(0,16,0);F.g.position.set(c.x+Math.cos(an)*17,c.y+2+Math.sin(L.t+F.i)*3,c.z+Math.sin(an)*17);F.g.rotation.y=-an;updWild(F.g,L.t);F.t-=dt;
@@ -1538,7 +1590,7 @@ const TB={
   dragons:tab((s,cam)=>{daySky(s);village(s,{});const p=person(s,'brann',0,3,0,{pose:'wave'});const ds=['felce','bolla','miele'].map((k,i)=>{const d=makeSmall(k,{rider:true});s.add(d);return d});
     return{upd:t=>{ds.forEach((d,i)=>{const a=t*.5+i*2.1;d.position.set(Math.cos(a)*6,5+i,-2+Math.sin(a)*5);d.rotation.y=-a;updSmall(d,t)});cam.position.set(0,2.4,11);cam.lookAt(0,3.5,0)}}}),
   garrick:tab((s,cam)=>{daySky(s);village(s,{});const g=person(s,'garrick',.8,2,-.3,{pose:'wave'});person(s,'brann',-1,2.6,.4);return{upd:t=>{g.userData.arms[1].rotation.x=-2.7+Math.sin(t*5)*.3;cam.position.set(-1.5,1.8,7.5);cam.lookAt(.3,1.6,2)}}}),
-  storm:tab((s,cam)=>{nightSky(s);village(s,{night:true});const v=volcano3(s,40,-150,.8);const br=makeBrace({torn:true,fly:true});br.scale.setScalar(.6);s.add(br);
+  storm:tab((s,cam)=>{nightSky(s);village(s,{night:true,storm:true});const v=volcano3(s,40,-150,.8);const br=makeBrace({torn:true,fly:true});br.scale.setScalar(.6);s.add(br);
     const rocks=[];for(let i=0;i<6;i++)rocks.push(mesh(G.dod(.5),matB('#ff7a1a'),s));return{upd:t=>{animVolcano(v,t);rocks.forEach((r,i)=>{const k=(t*.3+i/6)%1;r.position.set(40-k*70,30-k*k*30+Math.sin(k*3)*5,-140+k*130)});
       const k=(t*.15)%1;br.position.set(20-k*30,18-k*16,-30+k*10);br.rotation.set(.3,-1.6,.6);updBrace(br,t);cam.position.set(0,4,22);cam.lookAt(5,8,-20)}}}),
   brann:tab((s,cam)=>{nightSky(s);village(s,{night:true});person(s,'brann',0,4,0,{item:'torch'});return{upd:t=>{cam.position.set(Math.sin(t*.2)*2,1.8,7.6);cam.lookAt(0,1.3,4)}}}),
@@ -1553,7 +1605,7 @@ const TB={
   island:tab((s,cam)=>{seaSet(s,'#f0a070','#3a4f8a');const v=volcano3(s,0,-160,1);const b=makeBrace({rider:true,torn:true,patch:true,fly:true});b.rotation.y=Math.PI;s.add(b);return{upd:t=>{animVolcano(v,t);b.position.set(0,6+Math.sin(t)*.5,0);updBrace(b,t);cam.position.set(2,8,10);cam.lookAt(0,8,-30)}}}),
   square:tab((s,cam)=>{daySky(s);village(s,{});person(s,'garrick',1,1.5,-.5,{pose:'reach'});person(s,'brann',-.6,2.4,.5,{item:'goldHammer',pose:'up'});person(s,'maeve',-3,3,.3);person(s,'tobi',-4.2,2.4,.4);person(s,'nessa',-2,4,.2);person(s,'morwen',3,3,-.4);return{upd:t=>orbit(cam,t,8,2.6,V3(-.5,1.3,2),.1)}}),
   sad:tab((s,cam)=>{daySky(s);village(s,{});person(s,'garrick',1,1.5,-.5,{pose:'wave'});person(s,'brann',-.8,2.4,.5);return{upd:t=>{cam.position.set(-2,1.9,7.5);cam.lookAt(0,1.5,2)}}}),
-  stormnight:tab((s,cam)=>{nightSky(s);village(s,{night:true});person(s,'maeve',.8,3,-.5,{item:'torch',pose:'wave'});person(s,'brann',-.8,3,.5);return{upd:t=>{cam.position.set(0,1.8,8.5);cam.lookAt(0,1.5,3)}}}),
+  stormnight:tab((s,cam)=>{nightSky(s);village(s,{night:true,storm:true});person(s,'maeve',.8,3,-.5,{item:'torch',pose:'wave'});person(s,'brann',-.8,3,.5);return{upd:t=>{cam.position.set(0,1.8,8.5);cam.lookAt(0,1.5,3)}}}),
   lighthouse:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({vivo:1,torn:true,patch:true,fold:true,hd:.3});b.position.set(-3,0,2);b.rotation.y=.9;s.add(b);const f=makeSmall('felce',{fly:false});f.position.set(3,0,3);f.rotation.y=-.9;s.add(f);
     person(s,'maeve',1.6,4,-.6,{pose:'reach'});person(s,'brann',-.4,4.6,.3);return{upd:t=>{updBrace(b,t);updSmall(f,t);orbit(cam,t,9,3,V3(0,1.2,3),.08)}}}),
   friends:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({vivo:1,torn:true,patch:true,fold:true});b.position.set(-5,0,1);b.rotation.y=.8;s.add(b);
@@ -1623,7 +1675,7 @@ const STORY={
     [TB.wings,N,"Poi arriva una notizia: oltre la Gola Stretta i draghi litigano. La gola è troppo stretta per Brace, così Brann si costruisce due ali di legno e lino!"]]
 };
 /* season 2 tableaux: a world with Brace, Brann and that world's dragons */
-function worldTab(wk,drs,o){o=o||{};return tab((s,cam)=>{const W=Object.assign({},WORLDS[wk]);W.cols=[];const sky=o.storm?'#5d6676':W.sky;s.background=new THREE.Color(sky);s.fog=new THREE.Fog(sky,W.fog[0],W.fog[1]);
+function worldTab(wk,drs,o){o=o||{};return tab((s,cam)=>{const W=Object.assign({},WORLDS[wk]);W.cols=[];W.storm=!!o.storm;const sky=o.storm?'#5d6676':W.sky;s.background=new THREE.Color(sky);s.fog=new THREE.Fog(sky,W.fog[0],W.fog[1]);
   lights(s,...(o.storm?[0x9aa4b8,0x2a3040,.85,0xd0d8ff,.55]:W.li));const env=W.build(s,W)||{};
   const b=makeBrace({patch:true,torn:true,fold:true,hd:.2});b.position.set(2.2,0,1.5);b.rotation.y=-.6;s.add(b);person(s,'brann',-.8,3.4,.3);
   const ds=(drs||[]).map(k=>{const g=makeWild(k);if(k==='nembo')g.scale.multiplyScalar(o.small?.35:1);s.add(g);return g});
