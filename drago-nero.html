@@ -318,7 +318,7 @@ function makeBrace(o){o=o||{};const g=new THREE.Group(),body=grp(g),P=o.col===un
   const wings=[makeWing(body,1,false,false,MEM,EMB),makeWing(body,-1,!!o.torn,!!o.patch,MEM,EMB)];
   wings[0].position.set(.4,1.55,.35);wings[1].position.set(-.4,1.55,.35);
   let rider=null;if(o.rider){rider=makePerson(PEOPLE.brann,{sit:1});rider.scale.setScalar(.75);rider.position.set(0,1.18,.6);body.add(rider)}
-  g.userData={body,torso,head,neck,nemb,tail,temb,tip,fin,wings,legs,EMB,EYE,backC,rider,hd:o.hd||0,fold:o.fold?1:0,fly:!!o.fly,angry:0,ph:Math.random()*6};
+  g.userData={body,torso,head,neck,nemb,tail,temb,tip,fin,wings,legs,EMB,EYE,backC,rider,hd:o.hd||0,fold:o.fold?1:0,fly:!!o.fly,vivo:!!o.vivo,angry:0,ph:Math.random()*6};
   updBrace(g,0);return g}
 /* ---- living dragon motion shared by Brace and the wild dragons: reads the dragon's own world
    movement (speed, climb, turn) and drives an uneven wingbeat, body bob and pitch, banking, a
@@ -340,7 +340,7 @@ function updBrace(g,t){const u=g.userData,hd=u.hd,m=dragonMotion(g,t),FL=u.fly,m
   
   const sw=t+u.ph,TN=u.tail.length,TK=11/(TN-1);for(let i=0;i<TN;i++){const j=i*TK,q=u.tail[i];if(q.userData.by===undefined)q.userData.by=q.position.y;q.position.x=Math.sin(sw*(mv?3.2:2.2)-j*.45)*j*(FL?.022:mv?.05:.035)-(FL?m.turn*j*j*.012:0);q.position.y=q.userData.by+(FL?Math.sin(m.fp-j*.5)*j*.018-m.climb*j*.03:0)}
   for(let i=0;i<u.temb.length;i++){const s=u.tail[1+i*2];u.temb[i].position.set(s.position.x,s.position.y+s.geometry.parameters.radius*.95,s.position.z)}
-  u.tip.position.x=u.tail[u.tail.length-1].position.x;if(u.fin){u.fin.position.x=u.tip.position.x;u.fin.position.y=u.tail[u.tail.length-1].position.y}
+  u.tip.position.x=u.tail[u.tail.length-1].position.x;u.tip.position.y=u.tail[u.tail.length-1].position.y;if(u.fin){u.fin.position.x=u.tip.position.x;u.fin.position.y=u.tail[u.tail.length-1].position.y}
   const pulse=.75+.25*Math.sin(t*3);u.EMB.color.setRGB(1,(.36+.12*pulse)*(1-u.angry*.5),.1*pulse);u.EYE.color.set(u.angry>.5?'#ff3a1a':'#ffb300');
   for(let s=0;s<2;s++){const w=u.wings[s],sg=s?-1:1;
     if(FL)wingBeat(w,sg,m,.1);
@@ -350,7 +350,17 @@ function updBrace(g,t){const u=g.userData,hd=u.hd,m=dragonMotion(g,t),FL=u.fly,m
     else if(mv){l.rotation.set(Math.sin(m.wp+ph)*.55,0,0)}else{l.rotation.set(0,0,0)}});
   if(FL){u.body.position.y=-m.stroke*.14*m.amp;u.body.rotation.set(-m.climb*.22+Math.cos(m.fp)*.05*m.amp,0,-m.turn*.28)}
   else{u.body.position.y=mv?Math.abs(Math.sin(m.wp))*.07:breath*.015;u.body.rotation.set(mv?Math.sin(m.wp*2)*.03:0,0,mv?Math.sin(m.wp)*.04:0)}
-  u.torso.scale.set(.56*(1+breath*.025),.54*(1+breath*.035),1.38)}
+  u.torso.scale.set(.56*(1+breath*.025),.54*(1+breath*.035),1.38);if(u.vivo&&!FL&&!mv)idle(g,t)}
+/* a dragon at rest is a curious animal: in turn he tilts his head, sniffs the grass, shakes himself
+   like a wet dog, bows to play with his tail up, and stretches his wings */
+function idle(g,t){const u=g.userData,T=6.5,c=t+u.ph*2,k=(c%T)/T,w=Math.floor(c/T)%5,e=Math.sin(clamp((k-.25)/.6,0,1)*Math.PI),f=Math.min(1,e*1.6),h=u.head;if(f<=0)return;
+  if(w===0)h.rotation.z=.45*f;
+  else if(w===1){h.position.y-=1.35*f;h.position.z+=.25*f;h.rotation.x+=.55*f+Math.sin(t*14)*.05*f;h.rotation.z=0}
+  else if(w===2){const q=Math.sin(t*26)*f;u.body.rotation.z+=q*.09;h.rotation.z=-q*.3;u.wings.forEach((x,i)=>x.rotation.z+=q*.1*(i?-1:1))}
+  else if(w===3){u.body.rotation.x+=.2*f;u.body.position.y-=.12*f;u.tail.forEach((q,i)=>{const j=i*11/(u.tail.length-1);q.position.y+=j*.1*f;q.position.x+=Math.sin(t*11)*j*.035*f});u.tip.position.x=u.fin.position.x=u.tail[u.tail.length-1].position.x;u.fin.position.y=u.tip.position.y=u.tail[u.tail.length-1].position.y;h.rotation.x-=.2*f}
+  else u.wings.forEach((x,i)=>{const sg=i?-1:1;x.rotation.y=lerp(x.rotation.y,sg*.1,f);x.rotation.z=lerp(x.rotation.z,sg*.45,f)});
+  if(w!==0&&w!==2)h.rotation.z=0;
+  for(let i=0;i<u.neck.length;i++){const q=i/(u.neck.length-1);u.neck[i].position.y=lerp(u.neck[i].position.y,lerp(1.45,h.position.y-.15,q),f);u.neck[i].position.z=lerp(1.0,h.position.z-.25,q)}}
 function braceMouth(g){return g.userData.head.localToWorld(V3(0,-.12,.95))}
 
 /* ---- village dragons: chubby, big cute eyes, three-lobed wings ---- */
@@ -570,7 +580,7 @@ function netGeo(){if(!GEO.net){const parts=[],N=7,f=(i,j)=>{const x=i/N*2-1,y=j/
 function level0(){const s=newScene('#18244f',60,260),cam=new THREE.PerspectiveCamera(52,1,.1,400);lights(s,0x8c9ce0,0x1a2240,.78,0xb8c8ff,.5);
   const L=baseLevel(0,{scene:s,cam,showHp:false,phase:'wind',saved:0,miss:0,falls:0,nets:0,cool:0,shots:[],emb:[],embT:1.2,end:0,ax:0,ay:9});
   const ZT=-22;const sea=plane(s,'#16284a',700,700,-.5);mesh(G.sph(11,24,18),matB('#f6f1d6',{fog:false}),s,-82,62,-210);mesh(G.sph(15,24,18),new THREE.MeshBasicMaterial({color:'#9fb4ff',transparent:true,opacity:.16,fog:false,depthWrite:false}),s,-82,62,-208);
-  for(let i=0;i<130;i++){const r=rng(i*977+300);r();r();mesh(G.sph(.2+r()*.25,6,4),matB('#ffffff',{fog:false}),s,-150+r()*300,14+r()*100,-215)}
+  starry(s,-215,130);aurora(s,-212,44,210);
   for(let i=0;i<6;i++)cloud3(s,-75+i*30,30+i%3*6,-130,3.2,'#3c4a86');
   for(let i=0;i<9;i++){const r=mesh(rockGeo(rand(1,2.2),i+3),mat('#7a7280'),s,-20+i*5,.1,-31-(i%3)*3);r.scale.y=1.6}
   const waves=[];for(let i=0;i<40;i++)waves.push(mesh(G.box(rand(.8,2.2),.05,.14),matB('#8fa8e6',{transparent:true,opacity:.5}),s,rand(-32,32),-.42,rand(-60,0)));
@@ -785,14 +795,25 @@ function flight(L,o){const s=L.scene;const d={x:0,y:4.5,vx:0};const br=makeBrace
   const waves=[];for(let i=0;i<70;i++)waves.push(mesh(G.box(rand(.6,1.6),.05,.15),mat(o.wave||'#e8f4ff',{transparent:true,opacity:.6}),s,rand(-40,40),.06,rand(-150,10)));
   L.d=d;L.br=br;L.waves=waves;L.speed=o.speed||30;L.dist=0;
   const plasmaStep=plasmaRig(L,s,br);
+  /* sense of speed: wind streaks and wisps of cloud rushing by, spray when he skims the sea, a full
+     roll when he sweeps quickly from side to side */
+  const WM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35,depthWrite:false}),CM=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.2,depthWrite:false}),wind=[],wisp=[];
+  if(o.speed){for(let i=0;i<16;i++){const m=mesh(G.box(.05,.05,rand(4,9)),WM,s,rand(-16,16),rand(2,15),rand(-90,0));m.castShadow=m.receiveShadow=false;wind.push(m)}
+    for(let i=0;i<4;i++){const c=grp(s,rand(-13,13),rand(8,13),-40-i*45);for(let j=0;j<4;j++){const m=mesh(G.sph(rand(1,1.9),14,10),CM,c,j*1.5-2.2,rand(-.3,.3),0);m.scale.y=.5;m.castShadow=m.receiveShadow=false}wisp.push(c)}}
+  let spT=0,roll=0,rollCD=2,rollS=1,lean=0,dip=0;
+  const feel=dt=>{if(!L.speed)return;const v=L.speed;for(const m of wind){m.position.z+=v*2.4*dt;if(m.position.z>12){m.position.set(d.x+rand(-16,16),rand(2,15),rand(-110,-60))}}
+    for(const c of wisp){c.position.z+=v*1.15*dt;if(c.position.z>12)c.position.set(rand(-13,13),rand(8,13),-170)}
+    spT-=dt;const low=clamp((3.4-d.y)/1.6,0,1);if(low>0&&spT<=0&&!o.dry){spT=.05;for(const q of[-1,1])burst(L,V3(d.x+q*rand(1,2.4),.2,rand(-.5,1.5)),1,'#f4fbff',3.5,.5)}dip=lerp(dip,low,Math.min(1,dt*3));
+    lean=lerp(lean,Math.abs(d.vx)>10?1:0,Math.min(1,dt*4.5));rollCD-=dt;if(lean>.72&&rollCD<=0&&!roll&&!L.over){roll=.0001;rollCD=7;rollS=d.vx>0?-1:1;sfx('whoosh')}
+    if(roll){roll+=dt/.8;if(roll>=1)roll=0;else br.rotation.z+=rollS*Math.PI*2*roll*roll*(3-2*roll)}};
   L.fly=dt=>{const ox=d.x;if(!L.over){const st=steer();let tx=null,ty=null;
       if(st){tx=clamp(st.nx*XR*1.25,-XR,XR);ty=clamp(YMIN+(st.ny+1)/2*(YMAX-YMIN)*1.15-.6,YMIN,YMAX)}
       if(tx!==null){const m=16*dt;d.x+=clamp(tx-d.x,-m,m);d.y+=clamp(ty-d.y,-m,m)}
       d.x=clamp(d.x+kx()*13*dt,-XR,XR);d.y=clamp(d.y+ky()*13*dt,YMIN,YMAX);L.dist+=L.speed*dt}
     d.vx=lerp(d.vx,(d.x-ox)/Math.max(dt,.001),dt*6);
-    br.position.set(d.x,d.y-1.15*.8,0);br.rotation.z=clamp(-d.vx*.05,-.5,.5);br.rotation.x=0;updBrace(br,L.t);blink(L,br);
+    br.position.set(d.x,d.y-1.15*.8,0);br.rotation.z=clamp(-d.vx*.05,-.5,.5);br.rotation.x=0;feel(dt);updBrace(br,L.t);blink(L,br);
     for(const w of waves){w.position.z+=L.speed*dt;if(w.position.z>12){w.position.z-=160;w.position.x=rand(-40,40)}}
-    L.cam.position.set(d.x*.55,d.y+3,10.5);L.cam.lookAt(d.x*.75,d.y+.2,-14);shakeCam(L);plasmaStep(dt)};
+    L.cam.position.set(d.x*.55,d.y+3-dip*.9,10.5-dip*1.2);L.cam.lookAt(d.x*.75,d.y+.2,-14);shakeCam(L);plasmaStep(dt)};
   L.body=()=>V3(d.x,d.y,-.6)}
 
 /* LEVEL 4 — First flight among the sea stacks */
@@ -1116,7 +1137,7 @@ function freePlay(wk,o){wk=wk||'casa';o=o||{};const W=Object.assign({},WORLDS[wk
   const s=newScene(W.sky,W.fog[0],W.fog[1]),cam=new THREE.PerspectiveCamera(52,1,.1,800);lights(s,...W.li);
   const env=W.build(s,W)||{};
   const brann=makePerson(PEOPLE.brann,{});brann.position.set(W.brann[0],0,W.brann[1]);s.add(brann);
-  const br=makeBrace({rider:true,patch:true});br.rotation.order='YXZ';br.position.set(W.brace[0],0,W.brace[1]);br.rotation.y=-.9;s.add(br);const BU=br.userData;BU.rider.visible=false;
+  const br=makeBrace({rider:true,patch:true,vivo:true});br.rotation.order='YXZ';br.position.set(W.brace[0],0,W.brace[1]);br.rotation.y=-.9;s.add(br);const BU=br.userData;BU.rider.visible=false;
   const pals=['felce','bolla','miele'].map(k=>{const d=makeSmall(k,{rider:true});s.add(d);return d});
   // things to find
   SAVE.found=SAVE.found||{};const found=EPD?[]:(SAVE.found[wk]=SAVE.found[wk]||[]);
@@ -1490,7 +1511,12 @@ function levelCouncil(){const s0=newScene('#a8bcd8',35,135),cam=new THREE.Perspe
 function tab(build){return()=>{const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(52,1,.1,500);const o=build(s,cam)||{};return{s,cam,upd:o.upd||(()=>{}),cp:o.cp||V3(0,3,10),lk:o.lk||V3(0,1.5,0)}}}
 function person(s,k,x,z,ry,o){const p=makePerson(PEOPLE[k],o);p.position.set(x,0,z);p.rotation.y=ry||0;s.add(p);return p}
 function daySky(s){s.background=new THREE.Color('#8fd0f2');s.fog=new THREE.Fog('#8fd0f2',40,160);lights(s,0xeef8ff,0x5aa24a,1,0xffffff,.7)}
-function nightSky(s){s.background=new THREE.Color('#0d1230');s.fog=new THREE.Fog('#0d1230',30,140);lights(s,0x5a6aa8,0x101428,.6,0x9ab0ff,.35)}
+/* northern lights: soft vertical curtains, brighter at the lower edge */
+function aurora(s,z,y,w){const C=[['#4dffb8','#5a7aff'],['#7affd8','#a06aff']];C.forEach(([a,b],n)=>{const N=60,H=22,g=new THREE.PlaneGeometry(w,H,N,6),p=g.attributes.position,col=new Float32Array(p.count*3),A=new THREE.Color(a),B=new THREE.Color(b);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),v=p.getY(i)/H+.5,q=.55+.45*Math.sin(x*.21+n*2)*Math.sin(x*.07+n),k=v<.18?v/.18:Math.pow(Math.max(0,1-(v-.18)/.82),1.6),e=clamp((w/2-Math.abs(x))/(w*.2),0,1);p.setY(i,p.getY(i)+Math.sin(x*.05+n*1.7)*6);p.setZ(i,Math.sin(x*.09+n)*5);const c=A.clone().lerp(B,v).multiplyScalar(k*q*e*.5);col.set([c.r,c.g,c.b],i*3)}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));m.position.set(n*w*.16-w*.08,y+n*9,z+n*2);s.add(m)})}
+function starry(s,z,n){for(let i=0;i<n;i++){const r=rng(i*977+300);r();r();mesh(G.sph(.2+r()*.25,6,4),matB('#ffffff',{fog:false}),s,-150+r()*300,14+r()*100,z)}}
+function nightSky(s){starry(s,-225,90);aurora(s,-220,48,200);s.background=new THREE.Color('#0d1230');s.fog=new THREE.Fog('#0d1230',30,140);lights(s,0x5a6aa8,0x101428,.6,0x9ab0ff,.35)}
 function forestSet(s){s.background=new THREE.Color('#c3d6c8');s.fog=new THREE.Fog('#c3d6c8',10,40);lights(s,0xeef6ff,0x3f5a3a,1,0xfff2d0,.6);terrain(s,120,120,'#5a8a48','#3d6a35',.6,9);for(let i=0;i<34;i++){const a=i/34*Math.PI*2,r=13+Math.random()*8;(i%3?pine:oak)(s,Math.cos(a)*r,Math.sin(a)*r-2,1+Math.random()*.5)}}
 function forgeSet(s){s.background=new THREE.Color('#2a1c18');lights(s,0x8a7a90,0x2a1a10,.6,0xffd0a0,.3);plane(s,'#3a2a20',30,30,0);mesh(G.box(20,8,.5),mat('#4a3026'),s,0,4,-4);
   const h=grp(s,-3.6,0,-3);mesh(G.box(3,2.6,1.6),mat('#5a4a42'),h,0,1.3,0);for(let i=0;i<5;i++)mesh(G.cone(.25,.8,6),matB(i%2?'#ff8a1a':'#ffc23a'),h,-.7+i*.35,1,.75);
@@ -1500,10 +1526,10 @@ function arena(s,calm){s.background=new THREE.Color(calm?'#7aa0d8':'#5a2430');s.
 function orbit(cam,t,r,y,lk,sp){cam.position.set(lk.x+Math.sin(t*(sp||.12))*r,y,lk.z+Math.cos(t*(sp||.12))*r);cam.lookAt(lk)}
 const TB={
   stones:tab((s,cam)=>{daySky(s);terrain(s,140,140,'#6aa552','#4d8544',.4,16);for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI;stone3(s,Math.cos(a)*9,Math.sin(a)*6-2,3.4+(i%3)*.5,a)}person(s,'morwen',1.1,1.6,-.6,{pose:'wave'});const p=person(s,'brann',-1.1,2.2,.7);const d=mesh(G.sph(.5,22,12),mat('#c9913a',{emissive:'#3a2206'}),s,-.75,.95,2.75);d.scale.z=.22;return{upd:t=>orbit(cam,t,7.5,2.4,V3(0,1.2,1),.1)}}),
-  alba:tab((s,cam)=>{const env=waterfallSet(s),a=makeAlba();a.position.set(1.6,0,-3.4);a.rotation.y=-.75;s.add(a);const b=makeBrace({torn:true,patch:true,fold:true,hd:.25});b.position.set(-3.4,0,-2.2);b.rotation.y=1.25;s.add(b);const h=[0,1,2].map(i=>{const q=label('❤','#ff8fb0',.7);s.add(q);return q});return{upd:t=>{env(t);updWild(a,t);updBrace(b,t);h.forEach((q,i)=>{const k=(t*.3+i/3)%1;q.position.set(-.4+Math.sin(i*2+t)*.7,2.6+k*2.2,-1.6)});cam.position.set(Math.sin(t*.2)*.8,3.4,9);cam.lookAt(-.4,1.9,-3)}}}),
+  alba:tab((s,cam)=>{const env=waterfallSet(s),a=makeAlba();a.position.set(1.6,0,-3.4);a.rotation.y=-.75;s.add(a);const b=makeBrace({vivo:1,torn:true,patch:true,fold:true,hd:.25});b.position.set(-3.4,0,-2.2);b.rotation.y=1.25;s.add(b);const h=[0,1,2].map(i=>{const q=label('❤','#ff8fb0',.7);s.add(q);return q});return{upd:t=>{env(t);updWild(a,t);updBrace(b,t);h.forEach((q,i)=>{const k=(t*.3+i/3)%1;q.position.set(-.4+Math.sin(i*2+t)*.7,2.6+k*2.2,-1.6)});cam.position.set(Math.sin(t*.2)*.8,3.4,9);cam.lookAt(-.4,1.9,-3)}}}),
   pair:tab((s,cam)=>{seaSet(s,'#f3b183','#4a6aa0');mesh(G.sph(14,20,14),matB('#ffe0a0',{fog:false}),s,0,8,-200);const b=makeBrace({rider:true,torn:true,patch:true,fly:true}),a=makeAlba();s.add(b);s.add(a);return{upd:t=>{b.position.set(-2.2,6+Math.sin(t*1.2)*.5,0);b.rotation.y=Math.PI*.7;updBrace(b,t);a.position.set(3.2,7.2+Math.sin(t*1.1+2)*.5,-2.4);a.rotation.y=Math.PI*.7;updWild(a,t);cam.position.set(Math.sin(t*.2)*2+1,7.4,12);cam.lookAt(.3,6.6,0)}}}),
   wings:tab((s,cam)=>{forgeSet(s);const p=person(s,'brann',.9,1,-.4);linenWings(p);p.userData.lock=true;p.userData.arms[0].rotation.set(0,0,-1.3);p.userData.arms[1].rotation.set(0,0,1.3);person(s,'morwen',-1.6,1.4,.9);return{upd:t=>{cam.position.set(.4+Math.sin(t*.2)*.6,2.3,6.2);cam.lookAt(0,1.2,0)}}}),
-  council:tab((s,cam)=>{nightSky(s);terrain(s,130,110,'#416650','#2e4a40',.3,15);for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI;stone3(s,Math.cos(a)*11,Math.sin(a)*8-3,3.8,a)}const b=makeBrace({torn:true,patch:true,fold:true});b.position.set(0,0,-1.4);b.rotation.y=.3;s.add(b);const a=makeAlba();a.position.set(-4.6,0,-.6);a.rotation.y=.9;s.add(a);person(s,'brann',2.3,1.6,-.7,{pose:'up'});const ds=['felce','bolla','miele'].map((k,i)=>{const d=makeSmall(k,{fly:false});d.position.set([-7,5.2,7.6][i],0,[-4,-3.6,-.4][i]);d.rotation.y=-[-7,5.2,7.6][i]*.12;s.add(d);return d});const f=[-2.6,2.9].map(x=>{mesh(G.cyl(.4,.3,.8,14),mat('#7a7480'),s,x,.4,-3.6);return mesh(G.cone(.38,1.3,10),matB('#ffb24a'),s,x,1.4,-3.6)});const l=new THREE.PointLight(0xffa050,2,24);l.position.set(0,3.4,1);s.add(l);return{upd:t=>{updBrace(b,t);updWild(a,t);ds.forEach((d,i)=>updSmall(d,t+i));f.forEach((q,i)=>q.scale.y=1+.2*Math.sin(t*10+i));cam.position.set(Math.sin(t*.15)*1.5,3.8,11.5);cam.lookAt(0,1.8,-1)}}}),
+  council:tab((s,cam)=>{nightSky(s);terrain(s,130,110,'#416650','#2e4a40',.3,15);for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI;stone3(s,Math.cos(a)*11,Math.sin(a)*8-3,3.8,a)}const b=makeBrace({vivo:1,torn:true,patch:true,fold:true});b.position.set(0,0,-1.4);b.rotation.y=.3;s.add(b);const a=makeAlba();a.position.set(-4.6,0,-.6);a.rotation.y=.9;s.add(a);person(s,'brann',2.3,1.6,-.7,{pose:'up'});const ds=['felce','bolla','miele'].map((k,i)=>{const d=makeSmall(k,{fly:false});d.position.set([-7,5.2,7.6][i],0,[-4,-3.6,-.4][i]);d.rotation.y=-[-7,5.2,7.6][i]*.12;s.add(d);return d});const f=[-2.6,2.9].map(x=>{mesh(G.cyl(.4,.3,.8,14),mat('#7a7480'),s,x,.4,-3.6);return mesh(G.cone(.38,1.3,10),matB('#ffb24a'),s,x,1.4,-3.6)});const l=new THREE.PointLight(0xffa050,2,24);l.position.set(0,3.4,1);s.add(l);return{upd:t=>{updBrace(b,t);updWild(a,t);ds.forEach((d,i)=>updSmall(d,t+i));f.forEach((q,i)=>q.scale.y=1+.2*Math.sin(t*10+i));cam.position.set(Math.sin(t*.15)*1.5,3.8,11.5);cam.lookAt(0,1.8,-1)}}}),
   thief:tab((s,cam)=>{forgeSet(s);mesh(G.box(1.9,1.5,.12),matB('#0b0a18'),s,3.6,2.5,-3.72);const E=[3.32,3.88].map(x=>{const e=mesh(G.sph(.11,12,9),matB('#ffb300'),s,x,2.55,-3.62);e.scale.set(1.3,.8,.4);return e});
     return{upd:t=>{const o=t%4>3.8?.1:.8;E.forEach(e=>e.scale.y=o);cam.position.set(1.6+Math.sin(t*.2)*.4,3.2,5.4);cam.lookAt(.8,1.3,-1)}}}),
   dawn:tab((s,cam)=>{seaSet(s,'#f3b183','#4a6aa0');mesh(G.sph(14,20,14),matB('#ffe0a0',{fog:false}),s,0,8,-200);const b=makeBrace({rider:true,fly:true});s.add(b);
@@ -1516,9 +1542,9 @@ const TB={
     const rocks=[];for(let i=0;i<6;i++)rocks.push(mesh(G.dod(.5),matB('#ff7a1a'),s));return{upd:t=>{animVolcano(v,t);rocks.forEach((r,i)=>{const k=(t*.3+i/6)%1;r.position.set(40-k*70,30-k*k*30+Math.sin(k*3)*5,-140+k*130)});
       const k=(t*.15)%1;br.position.set(20-k*30,18-k*16,-30+k*10);br.rotation.set(.3,-1.6,.6);updBrace(br,t);cam.position.set(0,4,22);cam.lookAt(5,8,-20)}}}),
   brann:tab((s,cam)=>{nightSky(s);village(s,{night:true});person(s,'brann',0,4,0,{item:'torch'});return{upd:t=>{cam.position.set(Math.sin(t*.2)*2,1.8,7.6);cam.lookAt(0,1.3,4)}}}),
-  clearing:tab((s,cam)=>{forestSet(s);const b=makeBrace({fold:true,torn:true,hd:.8});b.position.set(1,0,-1);b.rotation.y=-.6;s.add(b);person(s,'brann',-3,3,.8);return{upd:t=>{updBrace(b,t);orbit(cam,t,9,3,V3(0,1.2,0),.08)}}}),
+  clearing:tab((s,cam)=>{forestSet(s);const b=makeBrace({vivo:1,fold:true,torn:true,hd:.8});b.position.set(1,0,-1);b.rotation.y=-.6;s.add(b);person(s,'brann',-3,3,.8);return{upd:t=>{updBrace(b,t);orbit(cam,t,9,3,V3(0,1.2,0),.08)}}}),
   wing:tab((s,cam)=>{forestSet(s);const b=makeBrace({torn:true,hd:.3});b.position.set(0,0,-1);b.rotation.y=Math.PI*.15;s.add(b);person(s,'brann',-3,3,.8);return{upd:t=>{b.userData.fly=false;b.userData.fold=.2+.1*Math.sin(t);updBrace(b,t);cam.position.set(-6,3.5,6);cam.lookAt(-.5,1.6,-1)}}}),
-  nose:tab((s,cam)=>{forestSet(s);const b=makeBrace({fold:true,torn:true,hd:.35});b.position.set(0,0,-3.2);s.add(b);const p=person(s,'brann',0,1.9,Math.PI,{pose:'reach',item:'lantern'});const ll=new THREE.PointLight(0xffb060,1.6,8);ll.position.set(.4,1.2,1.2);s.add(ll);
+  nose:tab((s,cam)=>{forestSet(s);const b=makeBrace({vivo:1,fold:true,torn:true,hd:.35});b.position.set(0,0,-3.2);s.add(b);const p=person(s,'brann',0,1.9,Math.PI,{pose:'reach',item:'lantern'});const ll=new THREE.PointLight(0xffb060,1.6,8);ll.position.set(.4,1.2,1.2);s.add(ll);
     const h=[];for(let i=0;i<5;i++)h.push(label('❤','#ff6f9a',.7)),s.add(h[i]);return{upd:t=>{updBrace(b,t);h.forEach((q,i)=>{const k=(t*.4+i/5)%1;q.position.set(Math.sin(i*2+t)*.8,1.8+k*2.5,1)});cam.position.set(6,2.6,2.5);cam.lookAt(0,1.3,.5)}}}),
   forge:tab((s,cam)=>{forgeSet(s);person(s,'brann',-1.1,.3,Math.PI/2,{item:'hammer',pose:'up'});const ps=new THREE.Shape(PATCH.map(p=>new THREE.Vector2(p[0]*.6,p[1]*.6)));const m=new THREE.Mesh(new THREE.ShapeGeometry(ps),mat('#c0302a',{side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(-.7,1.14,-.5);s.add(m);return{upd:t=>{cam.position.set(1.4,2.6,4.6);cam.lookAt(-.4,1.1,0)}}}),
   morwen:tab((s,cam)=>{forgeSet(s);const p=person(s,'brann',-1.1,.3,Math.PI/2,{item:'hammer'});person(s,'morwen',3.5,1.5,-1.9);return{upd:t=>{p.userData.lock=true;p.userData.arms[1].rotation.x=-1.8+Math.sin(t*6)*.8;cam.position.set(.5,2.4,6);cam.lookAt(1,1.3,0)}}}),
@@ -1528,11 +1554,11 @@ const TB={
   square:tab((s,cam)=>{daySky(s);village(s,{});person(s,'garrick',1,1.5,-.5,{pose:'reach'});person(s,'brann',-.6,2.4,.5,{item:'goldHammer',pose:'up'});person(s,'maeve',-3,3,.3);person(s,'tobi',-4.2,2.4,.4);person(s,'nessa',-2,4,.2);person(s,'morwen',3,3,-.4);return{upd:t=>orbit(cam,t,8,2.6,V3(-.5,1.3,2),.1)}}),
   sad:tab((s,cam)=>{daySky(s);village(s,{});person(s,'garrick',1,1.5,-.5,{pose:'wave'});person(s,'brann',-.8,2.4,.5);return{upd:t=>{cam.position.set(-2,1.9,7.5);cam.lookAt(0,1.5,2)}}}),
   stormnight:tab((s,cam)=>{nightSky(s);village(s,{night:true});person(s,'maeve',.8,3,-.5,{item:'torch',pose:'wave'});person(s,'brann',-.8,3,.5);return{upd:t=>{cam.position.set(0,1.8,8.5);cam.lookAt(0,1.5,3)}}}),
-  lighthouse:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({torn:true,patch:true,fold:true,hd:.3});b.position.set(-3,0,2);b.rotation.y=.9;s.add(b);const f=makeSmall('felce',{fly:false});f.position.set(3,0,3);f.rotation.y=-.9;s.add(f);
+  lighthouse:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({vivo:1,torn:true,patch:true,fold:true,hd:.3});b.position.set(-3,0,2);b.rotation.y=.9;s.add(b);const f=makeSmall('felce',{fly:false});f.position.set(3,0,3);f.rotation.y=-.9;s.add(f);
     person(s,'maeve',1.6,4,-.6,{pose:'reach'});person(s,'brann',-.4,4.6,.3);return{upd:t=>{updBrace(b,t);updSmall(f,t);orbit(cam,t,9,3,V3(0,1.2,3),.08)}}}),
-  friends:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({torn:true,patch:true,fold:true});b.position.set(-5,0,1);b.rotation.y=.8;s.add(b);
+  friends:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({vivo:1,torn:true,patch:true,fold:true});b.position.set(-5,0,1);b.rotation.y=.8;s.add(b);
     [['brann',-1.8],['maeve',-.6],['tobi',.6],['nessa',1.8]].forEach(a=>person(s,a[0],a[1],4,0,{pose:'up'}));return{upd:t=>{updBrace(b,t);cam.position.set(0,2.2,11);cam.lookAt(-.8,1.6,2)}}}),
-  crest:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({torn:true,patch:true,fold:true});b.position.set(0,0,2);b.rotation.y=-2.5;s.add(b);const l=new THREE.PointLight(0x8fe9ff,2,12);s.add(l);
+  crest:tab((s,cam)=>{nightSky(s);village(s,{night:true});const b=makeBrace({vivo:1,torn:true,patch:true,fold:true});b.position.set(0,0,2);b.rotation.y=-2.5;s.add(b);const l=new THREE.PointLight(0x8fe9ff,2,12);s.add(l);
     return{upd:t=>{updBrace(b,t);b.userData.backC.forEach(c=>c.scale.set(.6+.3*Math.sin(t*6),1.4+.5*Math.sin(t*6),.6));l.position.set(0,3,2);l.intensity=1.5+Math.sin(t*6);cam.position.set(4,3,9);cam.lookAt(0,1.6,1)}}}),
   plan:tab((s,cam)=>{nightSky(s);village(s,{night:true});person(s,'brann',0,4,0,{pose:'up'});['maeve','tobi','nessa'].forEach((k,i)=>person(s,k,-2+i*2,2.4,0));return{upd:t=>{cam.position.set(0,2,9.6);cam.lookAt(0,1.6,3)}}}),
   heart:tab((s,cam)=>{seaSet(s,'#c4683f','#2c2a48');const v=volcano3(s,0,-90,.9);person(s,'brann',0,3,0,{pose:'reach'});const c=mesh(G.oct(.35),mat('#8fe9ff',{emissive:'#3fb6d0'}),s,.3,1.5,3.6);c.scale.set(.8,1.1,.6);
@@ -1542,10 +1568,10 @@ const TB={
     return{upd:t=>{animVolcano(v,t);g.userData.armL.rotation.x=-Math.sin(t)*.5;b.position.set(0,5+Math.sin(t)*.3,0);updBrace(b,t);fr.forEach((f,i)=>{f.position.set([-4,4,0][i],[4,3.5,7][i]+Math.sin(t+i)*.3,[2,2.5,3.5][i]);updSmall(f,t)});cam.position.set(2,6,12);cam.lookAt(0,7,-15)}}}),
   calm:tab((s,cam)=>{const v=arena(s,true);const g=makeGuardian();g.position.set(0,-2.5,-20);s.add(g);[0,1,2].forEach(i=>setRune(g,i,2));g.userData.EYE.color.set('#7fe8ff');g.userData.heart.visible=true;g.userData.mouth.scale.x=1.6;
     const b=makeBrace({rider:true,torn:true,patch:true,fly:true});b.rotation.y=Math.PI;b.scale.setScalar(.8);s.add(b);return{upd:t=>{animVolcano(v,t);b.position.set(Math.sin(t*.6)*4,5,0);updBrace(b,t);cam.position.set(3,4,12);cam.lookAt(0,6,-15)}}}),
-  party:tab((s,cam)=>{daySky(s);village(s,{});const b=makeBrace({torn:true,patch:true,fold:true,hd:.15});b.position.set(4,0,1);b.rotation.y=-.8;s.add(b);
+  party:tab((s,cam)=>{daySky(s);village(s,{});const b=makeBrace({vivo:1,torn:true,patch:true,fold:true,hd:.15});b.position.set(4,0,1);b.rotation.y=-.8;s.add(b);
     person(s,'garrick',1.6,3,-.3,{pose:'reach'});person(s,'brann',.2,3.6,0,{pose:'up'});person(s,'maeve',-1.4,3.2,.2,{pose:'up'});person(s,'tobi',-2.6,2.6,.3,{pose:'up'});person(s,'nessa',-3.6,3.6,.3,{pose:'up'});person(s,'morwen',-.6,1.8,0);
     const ds=['felce','bolla','miele'].map(k=>{const d=makeSmall(k);s.add(d);return d});return{upd:t=>{updBrace(b,t);ds.forEach((d,i)=>{const a=t*.6+i*2.1;d.position.set(Math.cos(a)*5,5.5+i*.6,Math.sin(a)*4);d.rotation.y=-a;updSmall(d,t)});orbit(cam,t,10,3,V3(0,1.6,2),.1)}}}),
-  fine:tab((s,cam)=>{forgeSet(s);const b=makeBrace({torn:true,patch:true,fold:true,hd:.1});b.position.set(1.8,0,-1.2);b.rotation.y=-1.9;s.add(b);person(s,'brann',-.9,.8,.6,{item:'goldHammer',pose:'up'});return{upd:t=>{updBrace(b,t);cam.position.set(.5,2.6,6.5);cam.lookAt(.3,1.4,-.5)}}})
+  fine:tab((s,cam)=>{forgeSet(s);const b=makeBrace({vivo:1,torn:true,patch:true,fold:true,hd:.1});b.position.set(1.8,0,-1.2);b.rotation.y=-1.9;s.add(b);person(s,'brann',-.9,.8,.6,{item:'goldHammer',pose:'up'});return{upd:t=>{updBrace(b,t);cam.position.set(.5,2.6,6.5);cam.lookAt(.3,1.4,-.5)}}})
 };
 const N='Narratore';
 const STORY={
