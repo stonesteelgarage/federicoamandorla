@@ -105,7 +105,7 @@ h1 span{color:#e8631a}
     </div>
     <div class="row"><button class="btn" id="play">📖 Storia</button><button class="btn" id="freeBtn" style="background:#7a2cff;box-shadow:0 5px 0 #4a1a9a">🌍 Gioco libero</button></div>
     <p class="record" id="prog"></p>
-    <p class="link"><a href="index.html">🏠 Altri giochi</a> · <a href="libri.html">📚 I libri di Teo e Leo</a></p>
+    <p class="link"><a href="index.html">🏠 Altri giochi</a></p>
   </div>
 </div>
 
@@ -113,7 +113,7 @@ h1 span{color:#e8631a}
   <h1>La mappa di <span>Brann</span></h1>
   <div id="levels"></div>
   <p class="record" id="mapMsg"></p>
-  <div class="row"><button class="btn alt small" id="rewatch">📜 Rivedi l'inizio</button><button class="btn alt small" id="reset">↺ Ricomincia</button><a class="btn alt small" href="libri.html">📚 Libri</a></div>
+  <div class="row"><button class="btn alt small" id="rewatch">📜 Rivedi l'inizio</button><button class="btn alt small" id="reset">↺ Ricomincia</button></div>
 </div></div>
 
 <div id="story" class="hidden"><div id="sWho"></div><p id="sText"></p><button class="btn" id="sNext">Avanti ▶</button><div style="clear:both"></div></div>
@@ -1772,7 +1772,7 @@ function showResult(L,won){const r=$('#result');r.classList.remove('hidden');plE
 function showFinal(){go(titleScene('final'));const r=$('#result');r.classList.remove('hidden');$('#rTit').textContent='🏆 Hai finito la storia!';$('#rStar').textContent='🐉';
   $('#rTxt').textContent='Brann, Brace e i loro amici draghi hanno rifatto la campana, riportato Nembo dalla sua famiglia e salvato Rocciamarina. Grazie per aver giocato!';
   $('#rA').textContent='🌍 Gioco libero';$('#rA').onclick=()=>{sfx('tap');startLevel(17)};$('#rB').textContent='🗺️ Livelli';$('#rB').onclick=()=>{sfx('tap');go(mapScene())};
-  $('#rLink').innerHTML='<a href="libri.html">📚 Scopri i libri di Teo e Leo</a>';sfx('win')}
+  sfx('win')}
 
 /* =====================================================================
    MAIN LOOP
