@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<style id="nozoom-css">html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">/* zoom bloccato: pizzico a due dita, gesti iOS, doppio tocco, Ctrl+rotella e Ctrl +/- */(function(){var o={passive:false},no=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,no,o)});document.addEventListener('touchmove',function(e){if((e.touches&&e.touches.length>1)||(e.scale&&e.scale!==1))e.preventDefault()},o);addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},o);addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()})})();</script>
+<title>Impara Word ed Excel</title>
+<meta name="description" content="Gioco gratis per bambini dai 7 anni: 27 livelli per imparare Word ed Excel. Scrivere, correggere, copiare e incollare, celle, formule, somma e grafici.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bondi:#0a93a6;--bondi2:#06687a;--mandarino:#ff8a1f;--uva:#7443bd;--lime:#a9d52f;--guscio:#eaf4f2;--ink:#12344a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Lexend,'Trebuchet MS',sans-serif;font-weight:500;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background:linear-gradient(#cfe9ea 0 74%,#e8b36f 74% 75%,#d99a52 75%)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:4px solid var(--uva);outline-offset:2px}
+.hide{display:none!important}
+/* barra in alto */
+#top{position:fixed;inset:0 0 auto;height:52px;display:flex;align-items:center;gap:8px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));z-index:20}
+#top>*{background:#fff;border-radius:12px;padding:7px 12px;font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap}
+#tit{flex:1;background:none;text-align:center;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,2.2vw,22px);padding:0}
+/* mappa: una grande tastiera */
+#map{position:fixed;inset:52px 0 0;overflow-y:auto;padding:4px 12px 40px;touch-action:pan-y}
+#map h1{margin:6px 0 2px;text-align:center;font-weight:800;font-size:clamp(28px,5vw,50px);line-height:1.05;text-wrap:balance}
+#map>p{margin:0 auto 14px;text-align:center;font-size:clamp(16px,2.2vw,20px);max-width:36em}
+#tasti{max-width:1080px;margin:auto;background:linear-gradient(#17aabd,var(--bondi2));border-radius:30px;padding:16px;box-shadow:0 14px 0 #044b58}
+.cap h2{margin:10px 6px 8px;color:#fff;font-size:20px;font-weight:700}
+.riga{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px}
+.lv{background:var(--guscio);border-radius:14px;padding:9px 8px 8px;box-shadow:0 7px 0 var(--k);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:126px;position:relative}
+.lv:active{transform:translateY(5px);box-shadow:0 2px 0 var(--k)}
+.lv i{font-style:normal;font-size:38px;line-height:1.15}.lv b{font-size:16px;line-height:1.15;font-weight:700}
+.lv small{position:absolute;left:10px;top:7px;font-weight:800;font-size:17px}
+.lv u{text-decoration:none;margin-top:auto;font-size:17px;letter-spacing:2px;color:#9bb3b6}.lv u em{font-style:normal;color:#e58a00}
+.lv.pross{background:#fff3b8}
+.lv.pross:after{content:'Gioca qui';position:absolute;top:-11px;right:6px;background:var(--mandarino);border-radius:9px;padding:2px 9px;font-weight:800;font-size:14px}
+/* gioco */
+#play{position:fixed;inset:52px 0 0;display:flex;gap:10px;padding:0 max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));align-items:center;justify-content:center}
+#guida{width:clamp(180px,24vw,290px);display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100%}
+#clic{width:clamp(74px,11vw,140px);flex:none;overflow:visible}
+#clic .tl,#clic .tr,#clic .ro{transition:fill .2s}
+#clic.s .tl,#clic.d .tr{fill:var(--mandarino);animation:bt .8s infinite}#clic.r .ro{fill:var(--mandarino);animation:bt .8s infinite}
+@keyframes bt{50%{fill:#ffd23c}}
+#fum{background:#fff;border-radius:20px;padding:12px 14px;width:100%;text-transform:uppercase;font-weight:700;font-size:clamp(14px,1.55vw,20px);line-height:1.32;text-align:center}
+#tip{display:block;color:#b03a00;margin-top:6px;font-size:.92em}#tip:empty{display:none}
+#aiuti{display:flex;gap:8px}#aiuti button{background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}
+#pr{height:12px;width:100%;background:#fff;border-radius:8px;overflow:hidden}#pr i{display:block;height:100%;width:0;background:var(--uva);transition:width .3s}
+#pc{flex:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 3px,transparent 3px 9px),linear-gradient(#22b6c8,var(--bondi2));border-radius:30px;padding:14px 14px 0;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 12px 0 #044b58}
+#vis{position:relative;overflow:hidden;border-radius:14px;background:#000}
+#S{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#bfe3ea;font-size:26px;touch-action:none}
+#sotto{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-weight:700;font-size:15px}
+#led{width:13px;height:13px;border-radius:50%;background:#234;display:inline-block;vertical-align:-1px;margin-right:8px}.acceso #led{background:#c8ff3d;box-shadow:0 0 9px #c8ff3d}
+#pw{width:58px;height:36px;border-radius:18px;background:var(--guscio);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 3px 0 #044b58;touch-action:none}
+#pw svg{width:24px;position:relative}#pw.tieni:before{content:'';position:absolute;inset:0;background:var(--mandarino);transform-origin:0 0;animation:tieni 2.5s linear}@keyframes tieni{from{transform:scaleX(0)}}
+.glow{animation:glow .7s infinite alternate!important;position:relative;z-index:50}
+@keyframes glow{from{filter:drop-shadow(0 0 2px #ffcf1f)}to{filter:drop-shadow(0 0 7px #ff8a1f) drop-shadow(0 0 14px #ffcf1f) brightness(1.1)}}
+.abs{position:absolute!important}.cen{transform:translate(-50%,-50%)}
+@media (orientation:portrait){
+ #play{flex-direction:column;justify-content:flex-start}
+ #guida{width:100%;max-width:620px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+ #clic{width:62px;grid-row:1/3}#fum{font-size:clamp(15px,3.6vw,22px);padding:9px 12px}#aiuti{justify-content:center}#pr{grid-column:1/3;height:9px}
+ #pc{border-radius:22px;padding:9px 9px 0}#sotto{height:40px}
+}
+@media (orientation:landscape) and (max-height:480px){#top{height:42px}#top>*{padding:4px 10px;font-size:14px}#play,#map{top:42px}#clic{width:54px}#fum{font-size:13px;padding:8px}#aiuti button{font-size:13px;padding:4px 8px}#sotto{height:32px}#pw{height:26px}#pc{padding:8px 8px 0;border-radius:20px}}
+/* dentro lo schermo */
+.em{line-height:1.1;text-align:center}
+.bolla{border-radius:50%;width:108px;height:108px;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle at 32% 28%,#fff 0 9%,rgba(255,255,255,.35) 12%,rgba(70,160,230,.55) 70%,rgba(30,90,190,.8));animation:su 7s ease-in-out infinite alternate}
+.bolla.ape{background:#ffe9a0}
+@keyframes su{from{translate:-18px 22px}to{translate:18px -26px}}
+.btn{background:#fff;border-radius:16px;padding:14px 20px;font-weight:700;font-size:26px;box-shadow:0 5px 0 rgba(10,50,70,.28)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(10,50,70,.28)}
+.col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px;text-align:center}
+.rig{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.tra{cursor:grab;touch-action:none}.tra.su{cursor:grabbing;z-index:60!important;position:relative}
+.kb{display:flex;flex-direction:column;gap:7px;width:min(100%,720px);background:#2a4658;padding:11px;border-radius:18px}
+.kb div{display:flex;gap:6px;justify-content:center}
+.k{flex:1;max-width:66px;height:54px;background:var(--guscio);border-radius:9px;font-weight:700;font-size:25px;box-shadow:0 4px 0 #9db9bb;padding:0;touch-action:manipulation}
+.k.w{max-width:none;flex:2;font-size:19px}.k.sp{flex:5}.k.giu{transform:translateY(4px);box-shadow:none;background:var(--lime)}.k.on{background:var(--mandarino)}
+.win .k{height:44px}
+.frec{display:grid;grid-template-columns:repeat(3,76px);gap:8px;background:#2a4658;padding:12px;border-radius:18px}.frec .k{height:66px;max-width:none;font-size:32px}
+.let{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.let span{min-width:58px;height:74px;padding:0 6px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:800;font-size:46px;color:#8fa5ab}.let .ok{background:var(--lime);color:var(--ink)}.let .ora{box-shadow:inset 0 0 0 5px var(--mandarino);color:var(--ink)}
+.foglio{background:#fff;border-radius:12px;padding:16px 22px;font-size:40px;font-weight:700;min-height:86px;white-space:pre-wrap;text-align:left;line-height:1.3;min-width:330px}
+.cur{display:inline-block;width:4px;height:1em;background:var(--uva);vertical-align:-.12em;animation:lam 1s steps(2) infinite}@keyframes lam{50%{opacity:0}}
+.wall{position:absolute;inset:0;background:var(--sf,linear-gradient(#58b6e8,#bfe9f5 62%,#79c46a 62.4%,#4b9b4e))}
+.ico{position:absolute;width:118px;transform:translate(-50%,-50%);background:none;text-align:center;font-weight:700;font-size:20px;line-height:1.1;color:#fff;text-shadow:0 1px 4px #000,0 0 2px #000;padding:4px;border-radius:10px}
+.ico i{font-style:normal;display:block;font-size:62px;line-height:1.15;text-shadow:none}.ico:hover{background:rgba(255,255,255,.22)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#12344a;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:30}
+.bar button,.bar span{background:#2b5570;color:#fff;border-radius:10px;height:48px;padding:0 16px;font-size:22px;font-weight:700;display:flex;align-items:center}
+.bar .tk{flex:1;background:none;padding:0;gap:8px}.bar .mn{background:var(--mandarino);color:var(--ink)}
+.men{position:absolute;left:10px;bottom:76px;z-index:40;background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 24px rgba(0,20,40,.45)}
+.men button{background:#eaf2f4;border-radius:10px;padding:12px 18px;text-align:left;font-weight:700;font-size:24px}.men button:hover{background:#ffe2c2}
+.win{position:absolute;background:#fff;border-radius:14px;box-shadow:0 12px 28px rgba(0,20,40,.45);display:flex;flex-direction:column;overflow:hidden;z-index:10}
+.win header{height:58px;flex:none;background:var(--uva);color:#fff;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;font-weight:700;font-size:22px;touch-action:none}
+.win header span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.win header button{width:46px;height:42px;border-radius:9px;background:#fff;color:var(--ink);font-weight:800;font-size:22px;padding:0}.win header .x{background:#ff6b5a}
+.win main{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;font-weight:700}
+.boot{background:#062c3a;color:#fff}.boot i{width:300px;height:22px;border-radius:12px;background:#1d5a6c;overflow:hidden}.boot i:before{content:'';display:block;height:100%;background:var(--lime);animation:car 2.6s linear both}@keyframes car{from{width:0}to{width:100%}}
+.slot{background:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;font-size:21px;line-height:1.2;min-height:82px}
+.slot b{flex:none;width:136px;min-height:60px;border:4px dashed #9bb3b6;border-radius:12px;display:grid;place-items:center;font-size:20px;text-align:center}.slot.ok b{border:0;background:var(--lime)}
+.chip{background:var(--uva);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;font-size:23px;display:flex;align-items:center;gap:8px}.chip svg{width:40px;height:32px}.chip:has(svg){padding:7px 12px;font-size:20px}.slot .chip,.slot b{flex-direction:column}
+.vert .slot{min-height:66px;padding:3px 12px}.vert .slot b{min-height:54px}.vert .chip{padding:4px 12px}
+.sea{position:absolute;inset:0;overflow-y:scroll;touch-action:pan-y;-webkit-overflow-scrolling:touch}.sea>div{height:3300px;position:relative;background:linear-gradient(#aee6ff 0 5%,#3fa7e0 5.2%,#1566a8 45%,#052447)}
+.sea span,.sea button{position:absolute;transform:translate(-50%,-50%);background:none;color:#fff;font-weight:700}
+/* Word ed Excel finti */
+.nota{font-size:15px!important;margin-top:26px!important}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:#dfe7ee}
+.app>header{height:44px;flex:none;color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;padding:0 16px;background:#2461b8}.xl>header{background:#1f7a45}
+.rib{flex:none;display:flex;gap:6px;padding:6px 8px;background:#f6f9fb;border-bottom:3px solid #c3d0da}
+.rb{width:112px;height:74px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px #c3d0da;font-size:15px;font-weight:700;line-height:1.05;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.rb i{font-style:normal;font-size:30px;line-height:36px;height:36px;font-weight:700}.rb:hover{background:#ffe2c2}
+.vert .rb{width:86px;font-size:14px}
+.area{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.pag{flex:1;min-height:0;margin:14px 60px 0;background:#fff;box-shadow:0 2px 10px rgba(10,40,70,.25);padding:18px 32px;font-size:38px;line-height:1.35;position:relative;overflow:hidden}.pag p{margin:0 0 8px;padding:0 4px}
+.vert .pag{margin:12px 18px 0;padding:16px 20px;font-size:34px}.str p{margin:0;font-size:29px;line-height:1.15}
+.wd .kb{align-self:center;margin-top:8px}.wd .k{height:44px}.wd .win .k{height:42px}
+.pa{border-radius:4px;cursor:text}.sel,.pa.sel{background:#a9cdfa!important}.fan{color:#8b9dac}.cur{pointer-events:none}
+.gra{font-size:62px;line-height:1.3}.vert .gra{font-size:54px}.nb{white-space:nowrap}.le{cursor:text}
+.vuo{min-height:1.35em;border:3px dashed #9bb3b6;border-radius:8px;cursor:text}.pun:before{content:'•';color:#d5487b;margin-right:14px}
+.err{text-decoration:underline wavy #e02b1d 3px;text-underline-offset:6px;cursor:pointer}
+.fig{left:40px;top:86px;display:grid;place-items:center;line-height:1;outline:3px solid #2461b8}.man{width:32px;height:32px;background:#2461b8;border:4px solid #fff;border-radius:7px;box-shadow:0 0 0 2px #2461b8}.zon{left:236px;top:282px;width:86px;height:86px;border:6px dashed #ffb300;border-radius:12px;background:rgba(255,210,60,.3)}
+.gal header button{display:none}.fo{width:104px;height:130px;background:#fff;border:3px solid #9bb3b6;display:grid;place-items:center;font-size:52px;margin:0 auto 6px}.esce{margin:-26px auto 0;animation:esce 1.8s ease-out both}@keyframes esce{from{transform:translateY(-120px)}}
+.fb{flex:none;height:42px;margin:6px 8px;display:flex;gap:6px;font-size:22px;font-weight:700}.fb b,.fb span{background:#fff;border-radius:6px;padding:0 12px;display:flex;align-items:center}.fb b{width:72px;justify-content:center}.fb span{flex:1;overflow:hidden;white-space:nowrap}
+.xm{flex:1;min-height:0;display:flex;gap:10px;padding:0 8px 8px;align-items:flex-start}.gri{flex:1;display:grid;background:#b9c9d3;gap:2px;padding:2px;min-width:0}.gri>b{background:#dfe9e3;display:grid;place-items:center;font-size:20px;min-height:38px}
+.ce{background:#fff;height:44px;position:relative;display:flex;align-items:center;padding:0 7px;font-size:21px;font-weight:500;white-space:nowrap;cursor:cell;min-width:0}.ce.num{justify-content:flex-end}.ce.att{box-shadow:inset 0 0 0 4px #1f7a45;z-index:2}.ce .cur{height:24px;margin-left:2px}
+.qd{right:-13px;bottom:-13px;width:28px;height:28px;background:#1f7a45;border:4px solid #fff;border-radius:6px;z-index:9;box-shadow:0 0 0 2px #1f7a45}
+.pad{flex:none;width:268px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#2a4658;padding:10px;border-radius:16px}.pad .k{max-width:none;width:100%}.pad .inv{grid-column:span 4;font-size:21px}
+.vert .xm{flex-direction:column}.vert .gri{width:100%;flex:none}.vert .ce{height:38px;font-size:18px;padding:0 5px}.vert .gri>b{min-height:34px}.vert .pad{width:100%;grid-template-columns:repeat(6,1fr)}.vert .pad .k{height:45px}.vert .pad .inv{grid-column:span 2}
+.vert .pad [data-k="7"]{order:0}.vert .pad [data-k="8"]{order:1}.vert .pad [data-k="9"]{order:2}.vert .pad [data-k="+"]{order:3}.vert .pad [data-k="-"]{order:4}.vert .pad [data-k="Backspace"]{order:5}.vert .pad [data-k="4"]{order:6}.vert .pad [data-k="5"]{order:7}.vert .pad [data-k="6"]{order:8}.vert .pad [data-k="*"]{order:9}.vert .pad [data-k="/"]{order:10}.vert .pad [data-k="="]{order:11}.vert .pad [data-k="1"]{order:12}.vert .pad [data-k="2"]{order:13}.vert .pad [data-k="3"]{order:14}.vert .pad [data-k="0"]{order:15}.vert .pad [data-k="Enter"]{order:16}
+.ce{height:47px}.xm:not(:has(.pad,.mod)) .ce{font-size:24px}.vert .xm:not(:has(.pad,.mod)) .ce{height:54px;font-size:20px}
+.mod{flex:none;background:#fff;border-radius:14px;padding:12px;text-align:center;font-size:20px}.mod div{display:grid;grid-template-columns:repeat(5,34px);gap:2px;margin-top:6px}.mod i{height:34px;background:#e3ebef}.mod .p{background:#e23b4e}.vert .mod{align-self:center}.vert .mod div{grid-template-columns:repeat(5,26px)}.vert .mod i{height:24px}
+.gra4{display:flex;gap:14px;height:100%;width:100%;align-items:stretch}.gra4 button{flex:1;min-width:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:20px;font-weight:700;padding:0}.gra4 span{width:76%;border-radius:8px 8px 0 0}.vert .gra4 button{font-size:16px}.vert .gra4{gap:4px}
+.cel{display:grid}.cel span{display:grid;place-items:center}
+#end{position:fixed;inset:0;background:rgba(6,44,58,.72);z-index:30;display:grid;place-items:center;padding:12px;overflow:auto}
+#box{background:#fff;border-radius:26px;padding:20px 22px;width:min(600px,100%);text-align:center}
+#box h2{margin:0 0 6px;font-weight:800;font-size:clamp(24px,4.6vw,36px)}#box p{margin:6px 0 12px;font-size:clamp(16px,2.6vw,20px);line-height:1.35;text-transform:uppercase;font-weight:700}
+#box .st{font-size:54px;letter-spacing:6px;line-height:1.1}#box .st span{filter:grayscale(1);opacity:.3}
+.op{display:block;width:100%;background:#e3f1f2;border-radius:14px;padding:12px;margin:8px 0;font-weight:700;font-size:clamp(16px,2.7vw,20px)}.op.si{background:var(--lime)}.op.no{background:#ffc9bf}
+.gr{background:var(--mandarino);border-radius:16px;padding:12px 26px;font-weight:800;font-size:23px;box-shadow:0 5px 0 #b85500;margin:5px}.pi{background:#e3f1f2;border-radius:14px;padding:11px 18px;font-weight:700;font-size:18px;margin:5px}
+#box canvas{width:100%;border-radius:12px;border:2px solid #cfe0e2}
+@media (max-height:480px){#box{padding:10px 16px}#box .st{font-size:34px}#box p{margin:3px 0 6px;font-size:14px}.op{padding:7px;margin:5px 0;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.bolla{animation:none}}
+</style>
+</head>
+<body>
+<nav id="top"><a id="home" href="index.html">🏠 Giochi</a><button id="lista" class="hide">⌨️ Livelli</button><span id="tit"></span><button id="voce" aria-label="Voce che legge">🗣️</button><button id="audio" aria-label="Suoni">🔊</button></nav>
+<div id="map"><h1>Impara Word ed Excel</h1><p>Ogni tasto è un livello. Con Word scrivi, con Excel fai i conti. Clic, il topolino, ti spiega tutto.</p><div id="tasti"></div><p class="nota">Questo gioco imita Word ed Excel per insegnarli ai bambini. Non è un gioco ufficiale di Microsoft.</p></div>
+<div id="play" class="hide">
+  <div id="guida">
+    <svg id="clic" viewBox="0 0 140 190" aria-hidden="true"><path d="M70 26C70 4 104 20 112 2" fill="none" stroke="#12344a" stroke-width="7" stroke-linecap="round"/><path d="M14 88a56 62 0 0 1 112 0v36a56 60 0 0 1-112 0z" fill="#eaf4f2" stroke="#12344a" stroke-width="6"/><path class="tl" d="M17 86a53 59 0 0 1 50-57v57z" fill="#fff"/><path class="tr" d="M123 86a53 59 0 0 0-50-57v57z" fill="#fff"/><path d="M14 88h112M70 26v62" stroke="#12344a" stroke-width="5"/><rect class="ro" x="59" y="42" width="22" height="34" rx="11" fill="#0a93a6" stroke="#12344a" stroke-width="5"/><circle cx="48" cy="118" r="10" fill="#12344a"/><circle cx="92" cy="118" r="10" fill="#12344a"/><circle cx="51" cy="114" r="3.5" fill="#fff"/><circle cx="95" cy="114" r="3.5" fill="#fff"/><path d="M50 142q20 20 40 0" fill="none" stroke="#12344a" stroke-width="6" stroke-linecap="round"/></svg>
+    <div id="fum" aria-live="polite"><span id="msg"></span><span id="tip"></span></div>
+    <div id="aiuti"><button id="rileggi">🗣️ Rileggi</button><button id="aiuto">💡 Aiuto</button></div>
+    <div id="pr"><i></i></div>
+  </div>
+  <div id="pc" class="acceso"><div id="vis"><div id="S"></div></div><div id="sotto"><span><i id="led"></i>Camioncino Blu</span><button id="pw" aria-label="Tasto di accensione"><svg viewBox="0 0 24 24" fill="none" stroke="#12344a" stroke-width="3" stroke-linecap="round"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button></div></div>
+</div>
+<div id="end" class="hide"><div id="box"></div></div>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),S=$('#S'),TEST=location.search.includes('test');
+const rnd=a=>a[Math.random()*a.length|0],mix=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(t,c,h,p){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(t==='button')e.type='button';(p||S).append(e);return e}
+const at=(e,x,y)=>{e.style.left=x+'%';e.style.top=y+'%';return e};
+let SAVE={s:{},nome:''};try{Object.assign(SAVE,JSON.parse(localStorage.wordExcel||'{}'))}catch(e){}
+const salva=()=>{try{localStorage.wordExcel=JSON.stringify(SAVE)}catch(e){}};
+/* suoni e voce */
+let muto=TEST,voce=!TEST&&SAVE.voce!==0,AC;
+function nota(f,d=.12,t=0,ty='triangle',v=.12){if(muto)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+d)}catch(e){}}
+const bene=()=>{nota(660);nota(880,.16,.08)},festa=()=>[523,659,784,1047].forEach((f,i)=>nota(f,.25,i*.11)),male=()=>nota(190,.2,0,'sine',.2),tic=()=>nota(1100,.03,0,'square',.04);
+const zitto=()=>{try{speechSynthesis.cancel()}catch(e){}};
+function parla(t){if(!voce||!window.speechSynthesis)return;zitto();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]*>/g,' ').replace(/[\p{Extended_Pictographic}\uFE0F]/gu,''));u.lang='it-IT';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('it'));if(v)u.voice=v;speechSynthesis.speak(u)}
+/* motore dei livelli */
+let cur=-1,err=0,G=null,key=null,powFn=null,holdFn=null,tm=[],idle=0,testo='',touch=matchMedia('(pointer:coarse)').matches,W=960,H=600,sc=1,fine=false;
+const later=(f,ms)=>{const n=setTimeout(f,ms);tm.push(n);return n};
+function say(t){testo=t;$('#msg').innerHTML=t;$('#tip').textContent='';parla(t);fit()}
+function tip(t){$('#tip').textContent=t;parla(t);fit()}
+const sbaglio=t=>{err++;male();tip(t)};
+const prog=(i,n)=>$('#pr i').style.width=100*i/n+'%';
+/* goal = che cosa deve fare adesso il bambino: accende il tasto giusto di Clic e serve per l'aiuto */
+function goal(t,e,x){spegniGlow();G={t,e,x};$('#clic').setAttribute('class',({click:'s',dbl:'s',drag:'s',sel:'s',ctx:'d',wheel:'r'})[t]||'');attesa()}
+function attesa(){clearTimeout(idle);if(cur>=0&&!fine)idle=setTimeout(mostra,11000)}
+function spegniGlow(){document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));document.querySelectorAll('.k.on').forEach(e=>e.classList.remove('on'))}
+const ris=e=>typeof e==='function'?e():e;
+function mostra(){if(!G)return;spegniGlow();const a=ris(G.e);if(a)a.classList.add('glow');if((G.t==='drag'||G.t==='sel')&&ris(G.x))ris(G.x).classList.add('glow');if(G.t==='key')tasto(ris(G.x))?.classList.add('on')}
+const tasto=k=>[...S.querySelectorAll('.k')].find(b=>b.dataset.k.toLowerCase()===String(k).toLowerCase());
+const clk=(e,f)=>{e.addEventListener('click',v=>{tic();f(v)});return e};
+function dbl(e,f){let l=0,n=0;e.addEventListener('click',()=>{tic();const t=performance.now();if(t-l<700){n++;l=0;f()}else{l=t;const m=n;later(()=>{if(n===m&&l===t&&e.isConnected)tip('Un clic solo non basta: fanne due veloci, clic clic!')},900)}});return e}
+function ctx(e,f0){let n,ap=0;const f=()=>{ap=performance.now();f0()};e.addEventListener('contextmenu',v=>{v.preventDefault();f()});e.addEventListener('pointerdown',v=>{if(v.pointerType==='touch')n=later(f,520)});['pointerup','pointerleave','pointercancel'].forEach(t=>e.addEventListener(t,()=>clearTimeout(n)));e.addEventListener('click',()=>{if(ap)return;tip(touch?'Tieni premuto il dito più a lungo!':'Questo è il tasto sinistro. Usa il tasto destro!')});return e}
+function drag(e,o){e.classList.add('tra');let x0=0,y0=0,bx=0,by=0,id=null;
+ const mv=v=>{if(v.pointerId!==id)return;bx=(v.clientX-x0)/sc;by=(v.clientY-y0)/sc;e.style.translate=bx+'px '+by+'px'};
+ const up=v=>{if(v.pointerId!==id)return;id=null;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);e.classList.remove('su');
+  const t=v.type==='pointercancel'?null:ris(o.to).find(t=>{const r=t.getBoundingClientRect(),m=14*sc;return v.clientX>r.left-m&&v.clientX<r.right+m&&v.clientY>r.top-m&&v.clientY<r.bottom+m});
+  if(!(t&&o.on(t)))e.style.translate='';else if(!o.resta)e.style.translate=''};
+ (o.h||e).addEventListener('pointerdown',v=>{if(id!==null||v.button>0||v.target.closest('button')&&v.target.closest('button')!==e)return;v.preventDefault();id=v.pointerId;try{v.target.releasePointerCapture(id)}catch(_){}x0=v.clientX;y0=v.clientY;tic();e.classList.add('su');addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});return e}
+function seq(a){let i=-1;const n=()=>{if(i>=0)bene();i++;prog(i,a.length);if(i<a.length)a[i](n);else win()};n()}
+function win(){if(fine)return;fine=true;prog(1,1);festa();spegniGlow();G=null;key=null;powFn=holdFn=null;clearTimeout(idle);$('#clic').setAttribute('class','');later(domanda,1100)}
+function pulisci(){tm.forEach(clearTimeout);tm=[];clearTimeout(idle);key=null;powFn=holdFn=null;G=null;fine=false;S.innerHTML='';S.style.background='';acceso(true)}
+const acceso=b=>$('#pc').classList.toggle('acceso',b);
+function start(i){pulisci();zitto();cur=i;err=0;document.activeElement?.blur();$('#end').classList.add('hide');$('#map').classList.add('hide');$('#play').classList.remove('hide');$('#lista').classList.remove('hide');$('#home').classList.add('hide');$('#tit').textContent=(i+1)+'. '+L[i].t;prog(0,1);$('#msg').textContent='';$('#tip').textContent='';fit();L[i].run();fit()}
+function fit(){if($('#play').classList.contains('hide'))return;const P=innerHeight>innerWidth;W=P?560:960;H=P?700:600;const small=!P&&innerHeight<=480,g=$('#guida').getBoundingClientRect(),top=small?42:52,pad=P?18:small?16:28,sotto=P?40:small?32:44;
+ const aw=innerWidth-20-pad-(P?0:g.width+10),ah=innerHeight-top-24-pad/2-sotto-(P?g.height+10:0);sc=Math.max(.2,Math.min(aw/W,ah/H));$('#vis').style.width=W*sc+'px';$('#vis').style.height=H*sc+'px';S.style.width=W+'px';S.style.height=H+'px';S.style.transform=`scale(${sc})`;S.classList.toggle('vert',P)}
+addEventListener('resize',fit);
+/* fine livello: una domanda, poi le stelle */
+function domanda(){const l=L[cur],b=$('#box'),[q,...o]=l.q;$('#end').classList.remove('hide');b.innerHTML=`<h2>Bravissimo! Un'ultima domanda</h2><p>${q}</p>`;parla(q);let sb=0;
+ mix(o.map((t,i)=>[t,i])).forEach(([t,i])=>{const e=el('button','op',t,b);if(!i)e.dataset.ok=1;e.onclick=()=>{if(e.disabled)return;if(i){sb++;e.classList.add('no');e.disabled=true;male()}else{e.classList.add('si');bene();b.querySelectorAll('.op').forEach(x=>x.disabled=true);later(()=>finale(1+(err<=2)+(sb===0)),800)}}})}
+function finale(n){const l=L[cur],b=$('#box');SAVE.s[l.id]=Math.max(n,SAVE.s[l.id]||0);salva();festa();
+ b.innerHTML=`<h2>Livello finito!</h2><div class="st">${[1,2,3].map(i=>i<=n?'⭐':'<span>⭐</span>').join('')}</div><p>Hai imparato: ${l.im}</p>`;parla('Hai imparato: '+l.im);
+ if(l.id==='finale')diploma(b);
+ if(cur<L.length-1)el('button','gr','Avanti',b).onclick=()=>start(cur+1);
+ el('button','pi','Rifai',b).onclick=()=>start(cur);el('button','pi','Livelli',b).onclick=mappa}
+function diploma(b){const c=el('canvas','',null,b);c.width=1200;c.height=780;const x=c.getContext('2d');x.fillStyle='#eaf4f2';x.fillRect(0,0,1200,780);x.lineWidth=26;x.strokeStyle='#0a93a6';x.strokeRect(28,28,1144,724);x.textAlign='center';x.fillStyle='#12344a';const t=(s,y,z,w=800)=>{x.font=`${w} ${z}px Lexend,sans-serif`;x.fillText(s,600,y,1080)};t('📘 ⭐ 📗',160,84);t('Diploma di Word ed Excel',270,70);t('Questo diploma è di',350,36,500);x.fillStyle='#7443bd';t(SAVE.nome||'Campione di Word ed Excel',455,96);x.fillStyle='#12344a';t('che sa scrivere e abbellire una pagina con Word',545,36,500);t('e sa fare conti e grafici con Excel.',595,36,500);t('Il Camioncino Blu   '+new Date().toLocaleDateString('it-IT'),690,32,700);
+ el('button','gr','Salva il diploma',b).onclick=()=>{const a=document.createElement('a');a.download='diploma-word-excel.png';a.href=c.toDataURL('image/png');a.click()}}
+function mappa(){pulisci();zitto();cur=-1;$('#end').classList.add('hide');$('#play').classList.add('hide');$('#map').classList.remove('hide');$('#lista').classList.add('hide');$('#home').classList.remove('hide');
+ const tot=Object.values(SAVE.s).reduce((a,b)=>a+b,0);$('#tit').textContent=tot?`⭐ ${tot} su ${L.length*3}`:'';const p=L.findIndex(l=>!SAVE.s[l.id]),T=$('#tasti');T.innerHTML='';
+ CAP.forEach(([n,k],c)=>{const d=el('section','cap',`<h2>${n}</h2>`,T),r=el('div','riga','',d);L.forEach((l,i)=>{if(l.c!==c)return;const s=SAVE.s[l.id]||0,b=el('button','lv'+(i===p?' pross':''),`<small>${i+1}</small><i>${l.e}</i><b>${l.t}</b><u><em>${'★'.repeat(s)}</em>${'★'.repeat(3-s)}</u>`,r);b.style.setProperty('--k',k);b.onclick=()=>{tic();start(i)}})})}
+/* tasto di accensione del computer */
+const pw=$('#pw');let pt=0,tenuto=false;
+pw.addEventListener('pointerdown',()=>{tenuto=false;if(holdFn){pw.classList.add('tieni');pt=later(()=>{tenuto=true;pw.classList.remove('tieni');const f=holdFn;holdFn=null;f&&f()},2500)}});
+['pointerup','pointerleave','pointercancel'].forEach(t=>pw.addEventListener(t,()=>{if(pw.classList.contains('tieni')){clearTimeout(pt);pw.classList.remove('tieni');tip('Tienilo premuto più a lungo, conta fino a cinque!')}}));
+pw.addEventListener('click',()=>{attesa();if(tenuto){tenuto=false;return}if(holdFn)return;if(powFn){const f=powFn;powFn=null;f()}else if(cur>=0&&!fine)tip('Adesso non serve. Se spegni così, il computer può perdere i tuoi lavori!')});
+/* tastiera vera e tastiera disegnata */
+let shift=false;
+function premi(k){if(!key)return;tic();const b=tasto(k);if(b){b.classList.add('giu');setTimeout(()=>b.classList.remove('giu'),140)}attesa();key(k)}
+addEventListener('keydown',e=>{if(cur<0||!key||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(k==='Shift'){setShift(true);return}if(k.length===1||['Backspace','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();if(!e.repeat||k.startsWith('Arrow'))premi(k)}});
+addEventListener('keyup',e=>{if(e.key==='Shift')setShift(false)});
+function setShift(b){shift=b;S.querySelectorAll('.kb').forEach(t=>{if(t.min)t.querySelectorAll('.k').forEach(k=>{if(k.dataset.k.length===1&&/[a-z]/i.test(k.dataset.k))k.textContent=b?k.dataset.k.toUpperCase():k.dataset.k.toLowerCase()});tasto('Shift')?.classList.toggle('giu',b)})}
+function kb(p,min){const t=el('div','kb','',p);t.min=min;shift=false;['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((r,i)=>{const d=el('div','','',t);if(i===3)K(d,'Shift','Maiusc','w');[...r].forEach(c=>K(d,c,min?c.toLowerCase():c));if(i===3)K(d,'Backspace','⌫','w')});const d=el('div','','',t);K(d,',',',');K(d,'.','.');K(d,' ','Spazio','w sp');K(d,'Enter','Invio ↵','w');return t}
+function K(p,k,l,c=''){const b=el('button','k '+c,l,p);b.dataset.k=k;b.addEventListener('click',()=>{if(k==='Shift'){tic();setShift(!shift);return}let v=k;if(k.length===1&&/[A-Z]/.test(k)&&p.parentNode.min){v=shift?k:k.toLowerCase();if(shift)setShift(false)}premi(v)});return b}
+/* il piccolo sistema operativo finto */
+const SF={Prato:'',Mare:'linear-gradient(#7fd3ff 0 45%,#1f8ed0 45.3%,#0a5a9c)',Spazio:'radial-gradient(circle at 75% 25%,#ffd36b 0 7%,transparent 7.4%),radial-gradient(#fff 1.6px,transparent 2px) 0 0/70px 64px,#141a4a',Tramonto:'radial-gradient(circle at 50% 62%,#fff0a8 0 12%,transparent 12.4%),linear-gradient(#7443bd,#ff8a5c 60%,#c44a3a 62%)'};
+function desk(){S.innerHTML='';const d=el('div','wall');if(SAVE.sf)d.style.setProperty('--sf',SF[SAVE.sf]);d.bar=el('div','bar','',d);d.menu=el('button','mn','🚙 Menu',d.bar);d.tk=el('span','tk','',d.bar);d.ora=el('button','','🕒 '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),d.bar);return d}
+const ico=(d,e,n,x,y)=>at(el('button','ico',`<i>${e}</i>${n}`,d),x,y);
+function fin(d,t,h,o={}){const w=el('section','win',`<header><span>${t}</span></header><main>${h}</main>`,d);at(w,o.x??12,o.y??8);w.style.width=(o.w??72)+'%';w.style.height=(o.h??66)+'%';const a=w.firstChild;w.hd=a;w.mi=el('button','','–',a);w.ma=el('button','','▢',a);w.x=el('button','x','✕',a);w.m=w.lastChild;return w}
+function menu(d,voci){d.querySelector('.men')?.remove();const m=el('div','men','',d);return voci.map(([t,f])=>clk(el('button','',t,m),()=>f(m)))}
+function apriMenu(d,giusta,n,txt){say(txt);goal('click',d.menu);d.menu.onclick=()=>{if(d.querySelector('.men'))return;tic();let g;menu(d,[['🖼️ Sfondo'],['🌙 Riposo'],['🔄 Riavvia'],['⏻ Spegni']].map(([t])=>[t,m=>{if(t===giusta){m.remove();d.menu.onclick=null;n()}else sbaglio('Non questo! Cerca '+giusta.slice(2)+'.')}])).forEach(b=>{if(b.textContent===giusta)g=b});goal('click',g)}}
+function boot(f){acceso(true);S.innerHTML='';el('div','col boot','<div style="font-size:110px">🚙</div><b style="font-size:34px">Camioncino Blu</b><i></i>');goal('wait');nota(392,.3);nota(587,.5,.25);later(f,2700)}
+function buio(){S.innerHTML='';S.style.background='#04090c';acceso(false)}
+function chiudiPC(t,f){S.innerHTML='';el('div','col boot',`<b style="font-size:38px">${t}</b><i></i>`);goal('wait');later(f,2600)}
+function scrivi(p,parole,f,min){/* parole una alla volta, con caselle */let w=0;const box=el('div','let','',p),em=el('div','em','',p);em.style.fontSize='84px';p.prepend(em);p.insertBefore(box,em.nextSibling);let i=0;
+ const dis=()=>{const [e,t]=parole[w];em.textContent=e;box.innerHTML=[...t].map((c,j)=>`<span class="${j<i?'ok':j===i?'ora':''}">${c===' '?'␣':c}</span>`).join('')};
+ const g=()=>{const c=parole[w][1][i];goal('key',null,()=>min&&/[A-Z]/.test(c)&&!shift?'Shift':c)};
+ key=k=>{const c=parole[w][1][i];if(min?k===c:k.toUpperCase()===c){i++;if(i===parole[w][1].length){bene();i=0;w++;prog(w,parole.length);if(w===parole.length){key=null;box.querySelectorAll('span').forEach(s=>s.className='ok');later(f,500);return}f.dopo&&f.dopo(w)}dis();g()}else sbaglio(k===' '?'Questo è lo spazio!':min&&k.toUpperCase()===c.toUpperCase()?(/[A-Z]/.test(c)?'Qui serve la lettera grande: usa il tasto Maiusc!':'Qui serve la lettera piccola!'):'Quasi! Cerca '+(c===' '?'la barra spaziatrice':c.toUpperCase())+'.')};dis();g()}
+function abbina(coppie,f){/* trascina l'etichetta vicino alla descrizione giusta */const c=el('div','col'),r=el('div','',null,c),ch=el('div','rig','',c);r.style.cssText=`display:grid;grid-template-columns:${innerHeight>innerWidth?'1fr':'1fr 1fr'};gap:10px;width:100%`;c.style.gap='14px';c.style.padding='14px';
+ const sl=mix(coppie).map(p=>{const s=el('div','slot',`<b></b><span>${p[1]}</span>`,r);s.p=p;return s}),ets=mix(coppie).map(p=>{const e=el('div','chip',p[0],ch);e.p=p;return e});let n=0;
+ const g=()=>{const e=ets.find(e=>!e.ok);e&&goal('drag',e,sl.find(s=>s.p===e.p))};
+ ets.forEach(e=>drag(e,{to:()=>sl.filter(s=>!s.ok),on(s){if(s.p!==e.p){sbaglio('Non è il suo posto. Leggi bene e riprova!');return false}s.ok=e.ok=1;s.classList.add('ok');s.firstChild.innerHTML=e.innerHTML;e.style.visibility='hidden';bene();prog(++n,coppie.length);if(n===coppie.length)f();else g();return true}}));g()}
+function scelte(t,o,f){/* risposta giusta per prima */S.querySelector('.sc')?.remove();const c=el('div','col sc',`<div style="font-size:29px;font-weight:700;line-height:1.3;max-width:800px;background:#fff;border-radius:18px;padding:18px 24px">${t}</div>`);let g;mix(o.map((x,i)=>[x,i])).forEach(([x,i])=>{const b=clk(el('button','btn',x[0],c),()=>{if(i)return sbaglio(x[1]);b.style.background='var(--lime)';c.style.pointerEvents='none';tip(x[1]);bene();later(()=>{c.remove();f()},2300)});if(!i)g=b});goal('click',g)}
+const CHIP=(c,t)=>`<svg viewBox="0 0 60 50"><path d="M12 2v46M24 2v46M36 2v46M48 2v46" stroke="#ffd23c" stroke-width="4"/><rect x="5" y="8" width="50" height="34" rx="5" fill="${c}"/><text x="30" y="33" text-anchor="middle" font-size="22">${t}</text></svg>`;
+
+const CAP=[['Word: scrivere','#2c7fd6'],['Word: pagine belle','#7443bd'],['Word: pagine da maestro','#d5487b'],['Excel: le celle','#2f9e57'],['Excel: i conti','#ff8a1f'],['Excel in ordine, e tutti e due insieme','#c9452f']];
+/* i bottoni: disegno, nome, a che cosa serve */
+const RI=(a,b,c)=>`<svg viewBox="0 0 30 26" width="34" height="30"><path d="M${a[0]} 4h${a[1]}M${b[0]} 13h${b[1]}M${c[0]} 22h${c[1]}" stroke="#12344a" stroke-width="4" stroke-linecap="round"/></svg>`;
+const R={salva:['💾','Salva','conserva il tuo lavoro'],stampa:['🖨️','Stampa','mette la pagina sulla carta'],annulla:['↩️','Annulla','torna indietro di un passo'],ripeti:['↪️','Ripeti','rifà quello che hai annullato'],taglia:['✂️','Taglia','toglie una parola per spostarla'],copia:['📄','Copia','prende una copia'],incolla:['📋','Incolla','mette giù quello che hai preso'],
+ G:['<b style="font-weight:800">G</b>','Grassetto','fa le lettere più grosse e scure'],C:['<em>C</em>','Corsivo','fa le lettere inclinate'],S:['<u>S</u>','Sottolineato','mette una riga sotto'],piu:['A▲','Più grande','ingrandisce le lettere'],meno:['A▼','Più piccolo','rimpicciolisce le lettere'],colore:['🎨','Colore','colora le lettere'],
+ sx:[RI([3,24],[3,14],[3,20]),'A sinistra','mette la riga a sinistra'],cen:[RI([3,24],[8,14],[5,20]),'Al centro','mette la riga in mezzo'],dx:[RI([3,24],[13,14],[7,20]),'A destra','mette la riga a destra'],elenco:['<svg viewBox="0 0 30 26" width="34" height="30"><path d="M12 4h15M12 13h15M12 22h15" stroke="#12344a" stroke-width="4" stroke-linecap="round"/><path d="M4 4h0M4 13h0M4 22h0" stroke="#d5487b" stroke-width="7" stroke-linecap="round"/></svg>','Elenco','fa una lista con i puntini'],img:['🖼️','Immagine','mette una figura nella pagina'],
+ somma:['Σ','Somma','somma tutti i numeri'],az:['A↓Z','Ordina','mette i nomi in ordine alfabetico'],za:['9↓1','Dal più grande','mette prima i numeri grandi'],grafico:['📊','Grafico','trasforma i numeri in un disegno'],secchio:['🪣','Colore cella','colora le celle']};
+function app(k,rib){S.innerHTML='';S.style.background='';const a=el('div','app '+k,`<header>${k==='wd'?'📘 Word':'📗 Excel'}</header>`);a.b={};if(rib.length)a.r=el('div','rib','',a);
+ rib.forEach(id=>{const[i,n,d]=R[id],b=a.b[id]=el('button','rb',`<i>${i}</i>${n}`,a.r);clk(b,()=>{if(fine)return;if(!a.w)return tip(`${n}: ${d}. Adesso però non serve.`);if(a.w[0]!==id)return sbaglio(`Questo è ${n}. Cerca ${R[a.w[0]][1]}.`);const f=a.w[1];a.w=null;f()})});
+ a.ar=el('div','area','',a);a.chiedi=(id,f)=>{a.w=[id,f];goal('click',a.b[id])};if(k==='wd')a.pg=el('div','pag','',a.ar);return a}
+const wd=(...r)=>app('wd',r);
+function frase(a,t,st){const p=el('p','',null,a.pg);if(st)p.style.cssText=st;p.w=t.split(' ').map((x,i)=>{if(i)p.append(' ');return el('span','pa',x,p)});return p}
+/* selezionare trascinando: parole in fila oppure un rettangolo di celle */
+const fila=(a,b)=>{const r=[];for(let i=Math.min(a,b);i<=Math.max(a,b);i++)r.push(i);return r};
+function selez(c,list,i,j,tra,fn,msg){let a=-1,b,id,ok=0;const giusta=String(tra(i,j)),su=v=>{const e=document.elementFromPoint(v.clientX,v.clientY);return list.findIndex(l=>l.contains(e))},dip=s=>list.forEach((l,k)=>l.classList.toggle('sel',s.includes(k)));goal('sel',list[i],list[j]);
+ const mv=v=>{if(v.pointerId!==id)return;const k=su(v);if(k>=0&&k!==b){b=k;dip(tra(a,b));attesa()}},up=v=>{if(v.pointerId!==id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);id=null;if(ok||fine)return;if(String(tra(a,b))===giusta){ok=1;fn()}else{dip([]);tip(msg)}};
+ c.addEventListener('pointerdown',v=>{if(ok||id!=null||v.button>0)return;a=b=su(v);if(a<0)return;v.preventDefault();try{v.target.releasePointerCapture(v.pointerId)}catch(_){}id=v.pointerId;tic();dip(tra(a,a));addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+function parola(p,i,fn){/* doppio clic sulla parola i */p.vo=i;p.go=fn;goal('dbl',p.w[i]);if(p.pronta)return;p.pronta=1;p.w.forEach((e,k)=>dbl(e,()=>{if(p.vo==null)return;if(k!==p.vo)return sbaglio('Questa è un\'altra parola. Cerca '+p.w[p.vo].textContent.replace(/[.,!]/g,'')+'.');p.vo=null;nosel();e.classList.add('sel');p.go()}))}
+const nosel=()=>S.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+function scriviPag(a,p,txt,fn){/* scrive dentro la pagina; le lettere chiare sono da copiare */let i=0;const min=/[a-z]/.test(txt),t=kb(a.ar,min),n={' ':'la barra Spazio','.':'il punto',',':'la virgola','!':'il punto esclamativo'};const dis=()=>p.innerHTML=txt.slice(0,i)+'<span class="cur"></span><span class="fan">'+txt.slice(i)+'</span>',g=()=>goal('key',null,()=>min&&/[A-Z]/.test(txt[i])&&!shift?'Shift':txt[i]);
+ key=k=>{const c=txt[i];if(min?k===c:k.toUpperCase()===c){i++;if(i===txt.length){key=null;goal('wait');p.textContent=txt;bene();later(()=>{t.remove();fn()},500);return}dis();g()}else sbaglio(min&&k.toUpperCase()===c.toUpperCase()?(/[A-Z]/.test(c)?'Qui serve la lettera grande: usa Maiusc.':'Qui serve la lettera piccola.'):'Adesso serve '+(n[c]||c.toUpperCase())+'.')};dis();g()}
+/* il foglio di Excel */
+const SEG={'=':'uguale','+':'più','-':'meno','*':'asterisco, che vuol dire per','/':'barra, che vuol dire diviso',Enter:'Invio'};
+function xl(rib,{c=5,r=7,pad=true}={}){const a=app('xl',rib);a.fb=el('div','fb','<b></b><span></span>',a.ar);const m=el('div','xm','',a.ar),g=a.g=el('div','gri','',m);a.m=m;a.nc=c;g.style.gridTemplateColumns=`42px repeat(${c},1fr)`;a.C={};a.list=[];el('b','','',g);for(let x=0;x<c;x++)el('b','','ABCDEFG'[x],g);
+ for(let y=1;y<=r;y++){el('b','',y,g);for(let x=0;x<c;x++){const e=el('div','ce','',g);e.n='ABCDEFG'[x]+y;e.v='';a.C[e.n]=e;a.list.push(e);clk(e,()=>a.tocca(e))}}
+ a.att=e=>{g.querySelectorAll('.att').forEach(x=>x.classList.remove('att'));e.classList.add('att');a.fb.firstChild.textContent=e.n;a.fb.lastChild.textContent=e.f||e.v};
+ a.set=(n,v,f)=>{const e=a.C[n];e.v=v;if(f)e.f=f;e.textContent=v;e.classList.toggle('num',v!==''&&!isNaN(v));return e};a.dati=o=>Object.entries(o).forEach(([n,v])=>a.set(n,v));
+ a.tocca=e=>{if(fine)return;if(!a.cw){if(key)tip('Adesso usa la tastiera.');else a.att(e);return}if(a.cw[0]!==e.n)return sbaglio(`Questa è la cella ${e.n}. Cerca la colonna ${a.cw[0][0]} e la riga ${a.cw[0][1]}.`);const f=a.cw[1];a.cw=null;f(e)};
+ a.cella=(n,f)=>{a.cw=[n,f];goal('click',a.C[n])};a.rett=(i,j)=>{const x=[i%c,j%c].sort((p,q)=>p-q),y=[i/c|0,j/c|0].sort((p,q)=>p-q),o=[];for(let k=y[0];k<=y[1];k++)for(let h=x[0];h<=x[1];h++)o.push(k*c+h);return o};a.ix=n=>a.list.indexOf(a.C[n]);
+ if(pad){const p=el('div','pad','',m);[...'789+456-123*0=/'].forEach(k=>K(p,k,k));K(p,'Backspace','⌫');K(p,'Enter','Invio ↵','inv')}a.att(a.C.A1);return a}
+function batti(a,n,tok,fn){/* numeri e formule: i pezzi che iniziano con @ si prendono cliccando la cella */const e=a.C[n];let i=0,buf='';a.att(e);e.classList.remove('num');const mos=()=>{e.innerHTML=buf+'<span class="cur"></span>';a.fb.lastChild.textContent=buf;},T=tok.concat('Enter');
+ const st=()=>{mos();const t=T[i];if(t[0]==='@'){key=()=>tip(`Adesso clicca sulla cella ${t.slice(1)}.`);a.cella(t.slice(1),()=>{buf+=t.slice(1);i++;st()});return}a.cw=null;goal('key',null,t);key=k=>{if(k!==t)return k==='Enter'?tip('Aspetta, non hai finito!'):sbaglio('Adesso serve '+(SEG[t]||t)+'.');i++;if(t==='Enter'){key=null;if(buf[0]==='='){const[,x,o,y]=buf.match(/^=([A-Z]\d)(.)([A-Z]\d)$/),p=+a.C[x].v,q=+a.C[y].v;a.set(n,o==='+'?p+q:o==='-'?p-q:o==='*'?p*q:p/q,buf)}else a.set(n,buf);a.fb.lastChild.textContent=buf;fn()}else{buf+=k;st()}}};st()}
+function riempi(a,da,fino,vals,fn){/* il quadratino in basso a destra */const e=a.C[da],h=el('div','abs qd','',e),col=da[0],dest=a.C[fino];goal('drag',h,dest);a.att(e);let f=0;drag(h,{to:()=>a.list.filter(x=>x.n[0]===col&&x!==e),on(t){if(f)return false;if(t!==dest){tip(`Continua fino alla cella ${fino}.`);return false}f=1;let r=+da[1];vals.forEach((v,i)=>later(()=>{a.set(col+(r+1+i),v).classList.add('sel');tic()},i*130));h.style.visibility='hidden';later(()=>{h.remove();nosel();fn()},vals.length*130+700);return true}})}
+const dopo=(n,ms=1400)=>later(n,ms);
+function galleria(a,t,voci,f){const w=fin(a,t,'<div class="rig"></div>',{x:8,y:14,w:84,h:66});w.classList.add('gal');let g;voci.forEach(([h,v,no])=>{const b=clk(el('button','btn',h,w.m.firstChild),()=>{if(no)return sbaglio(no);w.remove();f(v)});if(!no)g=g||b});goal('click',g);return w}
+const torta=(v,c)=>{let s=0;const T=v.reduce((a,b)=>a+b);return `conic-gradient(${v.map((x,i)=>`${c[i]} ${s/T*100}% ${(s+=x)/T*100}%`).join()})`};
+
+const L=[
+{id:'apri',c:0,t:'Apri Word',e:'📘',im:'Word è un programma per scrivere. Si apre con il doppio clic e ti dà un foglio bianco.',q:['A che cosa serve Word?','A scrivere testi','A guardare film','A telefonare'],run(){
+ const d=desk(),w=ico(d,'📘','Word',14,16),x=ico(d,'📗','Excel',14,44);let a,att;
+ seq([n=>{say('Ecco due programmi: Word per scrivere, Excel per i conti. Apri Word con un doppio clic.');goal('dbl',w);let f=0;dbl(w,()=>{if(!f++)n()});dbl(x,()=>sbaglio('Questo è Excel, lo usiamo dopo. Apri Word!'))},
+ n=>{say('Word ti chiede da dove vuoi partire. Scegli Documento vuoto.');const g=fin(d,'📘 Word','<div class="rig"></div>',{x:8,y:6,w:84,h:74});g.classList.add('gal');[['<div class="fo"></div>Documento vuoto'],['<div class="fo">🎂</div>Invito'],['<div class="fo">✉️</div>Lettera']].forEach(([h],i)=>{const b=clk(el('button','btn',h,g.m.firstChild),()=>i?sbaglio('Questo è già pronto. Scegli quello tutto bianco!'):n());b.style.fontSize='20px';if(!i)goal('click',b)})},
+ n=>{a=wd('salva','G','C','S','img');const cu=el('span','cur','',el('p','',null,a.pg));cu.style.cssText='width:7px;font-size:60px';say('Questo è il foglio bianco. Cliccaci sopra!');goal('click',a.pg);a.pg.addEventListener('click',()=>{if(att==='p'){att='';n()}});att='p'},
+ n=>{say('In alto ci sono i bottoni, tutti in fila: si chiama barra multifunzione. Clicca sulla barra.');goal('click',a.r);att='r';a.r.addEventListener('click',()=>{if(att==='r'){att='';n()}})},
+ n=>{say('La stanghetta che lampeggia è il cursore. Le lettere escono proprio lì!');goal('wait');dopo(n,3000)}])}},
+{id:'frase',c:0,t:'Scrivi una frase',e:'✍️',im:'una frase inizia con la lettera grande e finisce con il punto.',q:['Con che cosa finisce una frase?','Con il punto','Con uno spazio','Con un numero'],run(){
+ let a;const s=t=>n=>{a=wd();scriviPag(a,el('p','',null,a.pg),t,n)};say(touch?'Scrivi nel foglio le lettere chiare. Per la lettera grande tocca prima Maiusc.':'Scrivi nel foglio le lettere chiare. Per la lettera grande tieni giù Maiusc. Alla fine metti il punto.');seq([s('Ciao.'),s('Io ho un cane.'),s('Si chiama Blu.')])}},
+{id:'correggi',c:0,t:'Correggi un errore',e:'🔧',im:'clicchi dove c\'è l\'errore, il cursore va lì, e poi cancelli o aggiungi una lettera.',q:['Per correggere una parola devi riscrivere tutto?','No, clicco sull\'errore','Sì, sempre','Compro un altro computer'],run(){
+ const F=(t,i,del,c,msg,msg2)=>n=>{const a=wd(),p=el('p','gra',null,a.pg);let pos=-1,s=t;const ok=j=>del?t[j-1]===t[i]&&Math.abs(j-1-i)<3:j===i+1;
+  const dis=()=>{p.innerHTML='';let w=el('span','nb','',p);[...s].forEach((ch,j)=>{if(ch===' '){p.append(' ');w=el('span','nb','',p)}else{const e=el('span','le',ch,w);e.j=j}if(j+1===pos)el('span','cur','',w)})};dis();say(msg);goal('click',()=>p.querySelectorAll('.le')[[...t.slice(0,i)].filter(x=>x!==' ').length]);
+  p.addEventListener('click',v=>{const e=v.target.closest('.le');if(!e||s!==t)return;const r=e.getBoundingClientRect();pos=e.j+(v.clientX>=r.left+r.width/2||(del?t[e.j]===t[i]&&Math.abs(e.j-i)<3:e.j===i)?1:0);tic();dis();if(!ok(pos)){key=null;return tip('Il cursore è qui. Spostalo vicino all\'errore!')}
+   say(msg2);goal('key',null,del?'Backspace':c);key=k=>{if(del?k!=='Backspace':k.toUpperCase()!==c)return sbaglio(del?'Usa il tasto che cancella.':'Serve la '+c+'.');key=null;s=del?t.slice(0,i)+t.slice(i+1):t.slice(0,i+1)+c.toLowerCase()+t.slice(i+1);pos=del?i:i+2;dis();dopo(n,1100)}});kb(a.ar)};
+ seq([F('Il gattto dorme',5,1,'','C\'è una T di troppo in gatto! Clicca vicino alle tre T.','Il cursore è al posto giusto. Cancella una T.'),F('Il cne corre',3,0,'A','Manca una lettera: cane! Clicca sulla C di cane, un po\' a destra.','Perfetto. Adesso scrivi la A.'),F('La luuna brilla',4,1,'','C\'è una U di troppo! Clicca vicino alle due U.','Cancella una U.')])}},
+{id:'annulla',c:0,t:'Torna indietro',e:'↩️',im:'con Annulla torni indietro di un passo. Con Ripeti rifai quello che avevi annullato. Da tastiera, Annulla è Ctrl e Z.',q:['Hai cancellato tutto per sbaglio. Che cosa premi?','Annulla','Stampa','Il tasto di accensione'],run(){
+ const a=wd('salva','annulla','ripeti','copia'),T=['Il drago Blu vola sul mare.','Ha visto una balena!'],ps=T.map(t=>frase(a,t)),via=b=>ps.forEach(p=>p.style.visibility=b?'hidden':''),col=b=>ps.forEach(p=>{p.style.color=b?'#d5487b':'';p.style.rotate=b?'180deg':''});
+ seq([n=>{say('Che bella storia! Ma attento, arriva il gatto sulla tastiera…');goal('wait');dopo(()=>{via(1);male();n()},2600)},n=>{say('Oh no, ha cancellato tutto! Niente paura: clicca su Annulla.');a.chiedi('annulla',()=>{via(0);n()})},n=>{goal('wait');dopo(()=>{col(1);male();say('Il gatto ha girato le righe! Torna indietro di nuovo.');a.chiedi('annulla',()=>{col(0);n()})},1200)},n=>{say('E se ti piacevano girate? Clicca su Ripeti per rifarlo.');a.chiedi('ripeti',()=>{col(1);dopo(n)})},n=>{say('Meglio dritte! Ancora Annulla.');a.chiedi('annulla',()=>{col(0);dopo(n,900)})}])}},
+{id:'seleziona',c:0,t:'Seleziona le parole',e:'🖍️',im:'prima si seleziona, poi si cambia. Doppio clic prende una parola, trascinando ne prendi tante.',q:['Come selezioni una parola sola?','Con un doppio clic','Con Invio','Con la rotellina'],run(){
+ const a=wd(),p=frase(a,'Il pirata cerca il tesoro nella grotta.','font-size:1.15em;line-height:1.7');
+ const s=(i,j,t)=>n=>{nosel();say(t);selez(p,p.w,i,j,fila,()=>dopo(n,800),'Quasi! Parti dalla prima parola, tieni giù e arriva fino all\'ultima.')};
+ seq([n=>{say('Selezionare vuol dire colorare le parole da cambiare. Fai doppio clic su pirata.');parola(p,1,()=>dopo(n,700))},n=>{say('Adesso doppio clic su tesoro.');parola(p,4,()=>dopo(n,700))},s(3,4,'Ora due parole insieme: premi su IL, tieni giù, arriva a TESORO e lascia.'),s(0,6,'E adesso tutta la frase, dalla prima all\'ultima parola!')])}},
+{id:'stile',c:1,t:'Grassetto e corsivo',e:'🅱️',im:'G è il grassetto, C è il corsivo, S è il sottolineato. Prima selezioni, poi clicchi.',q:['Quale bottone fa le lettere più grosse e scure?','La G di grassetto','La C di corsivo','La S di sottolineato'],run(){
+ const a=wd('G','C','S'),p=frase(a,'Il leone ruggisce, il topo sussurra, la regina comanda.','line-height:1.6');const s=(i,b,st,t)=>n=>{say(t);parola(p,i,()=>{tip('Selezionata! Adesso clicca su '+R[b][1]+'.');a.chiedi(b,()=>{p.w[i].style.cssText+=';'+st;nosel();dopo(n,800)})})};
+ seq([s(2,'G','font-weight:800','Doppio clic su ruggisce, poi clicca sulla G: diventa grassetto.'),s(5,'C','font-style:italic','Doppio clic su sussurra, poi clicca sulla C: diventa corsivo.'),s(7,'S','text-decoration:underline','Doppio clic su regina, poi clicca sulla S: diventa sottolineato.')])}},
+{id:'grande',c:1,t:'Grande e piccolo',e:'🔎',im:'il titolo si fa grande, il resto più piccolo. Così chi legge capisce subito di che cosa parli.',q:['Che cosa si scrive più grande?','Il titolo','Il punto','Gli spazi'],run(){
+ const a=wd('G','piu','meno','colore'),t=frase(a,'Il mio cane','font-size:26px;transition:.3s'),b=frase(a,'Corre, salta e mangia le mie scarpe.','font-size:54px;line-height:1.1;transition:.3s');
+ const g=(p,id,z)=>n=>{let i=0;const f=()=>a.chiedi(id,()=>{p.style.fontSize=z[i++]+'px';if(i===z.length){nosel();dopo(n,800)}else{bene();f()}});f();tip('Clicca tre volte su '+R[id][1]+'.')};
+ seq([n=>{say('Il titolo è troppo piccolo! Selezionalo tutto: trascina da IL fino a CANE.');selez(t,t.w,0,2,fila,n,'Prendi tutto il titolo, dalla prima all\'ultima parola.')},g(t,'piu',[38,52,66]),n=>{say('Invece questa riga è troppo grande. Selezionala tutta, da CORRE a SCARPE.');selez(b,b.w,0,6,fila,n,'Prendi tutta la riga, da CORRE fino a SCARPE.')},g(b,'meno',[46,39,32])])}},
+{id:'colore',c:1,t:'Parole colorate',e:'🎨',im:'le parole possono cambiare colore. Usane pochi, così il testo si legge bene.',q:['Che cosa fai prima di scegliere il colore?','Seleziono la parola','Spengo lo schermo','Premo Invio'],run(){
+ const a=wd('G','piu','colore','annulla'),p=frase(a,'Il fuoco è rosso, il mare è blu, il prato è verde.','line-height:1.6'),K3={rosso:'#d92d20',blu:'#1f5fd0',verde:'#2b8a3e'};
+ seq([[3,'rosso'],[7,'blu'],[11,'verde']].map(([i,c])=>n=>{say(`Doppio clic su ${c}, poi clicca su Colore e scegli il ${c}.`);parola(p,i,()=>a.chiedi('colore',()=>galleria(a,'🎨 Colore',Object.keys(K3).map(k=>[`<div style="width:110px;height:84px;border-radius:12px;background:${K3[k]}"></div>${k}`,k,k===c?'':`Questo è ${k}. Cerca il ${c}!`]),()=>{p.w[i].style.color=K3[c];p.w[i].style.fontWeight=800;nosel();dopo(n,800)})))}))}},
+{id:'allinea',c:1,t:'Sinistra, centro, destra',e:'↔️',im:'il titolo sta bene al centro, la data a destra, la storia a sinistra.',q:['Dove sta bene il titolo?','Al centro','Fuori dal foglio','Sotto l\'ultima riga'],run(){
+ const a=wd('G','sx','cen','dx'),P=['La mia gita','2 giugno','Siamo andati al lago in treno.'].map((t,i)=>frase(a,t,i?'':'font-size:1.3em;font-weight:800'));P[2].style.textAlign='right';P.forEach(p=>clk(p,()=>{if(a.vo&&a.vo[0]===p){const f=a.vo[1];a.vo=null;nosel();p.classList.add('sel');f()}else if(a.vo)sbaglio('Questa è un\'altra riga.')}));
+ const s=(i,b,al,t)=>n=>{say(t);a.vo=[P[i],()=>{tip('Adesso clicca su '+R[b][1]+'.');a.chiedi(b,()=>{P[i].style.textAlign=al;nosel();dopo(n,800)})}];goal('click',P[i])};
+ seq([s(0,'cen','center','Mettiamo in ordine la pagina. Clicca sul titolo, poi sul bottone Al centro.'),s(1,'dx','right','La data va a destra. Clicca sulla data, poi su A destra.'),s(2,'sx','left','La storia va a sinistra. Clicca sulla storia, poi su A sinistra.')])}},
+{id:'copia',c:1,t:'Copia e incolla',e:'📋',im:'copi una volta e incolli quante volte vuoi. Da tastiera: Ctrl e C per copiare, Ctrl e V per incollare.',q:['Dopo Copia, la frase di prima sparisce?','No, resta dov\'era','Sì, per sempre','Diventa un numero'],run(){
+ const a=wd('taglia','copia','incolla','G'),p=frase(a,'Bum bum fa il tamburo!','color:#7443bd;font-weight:700'),x=frase(a,'Marcia Teo.'),v1=el('p','vuo','',a.pg),y=frase(a,'Marcia Leo.'),v2=el('p','vuo','',a.pg);[v1,v2].forEach(v=>clk(v,()=>{if(a.vo===v){a.vo=null;v.innerHTML='<span class="cur"></span>';v.f()}}));
+ const in_=(v,t)=>n=>{say(t);a.vo=v;goal('click',v);v.f=()=>{tip('Il cursore è lì. Adesso clicca su Incolla!');a.chiedi('incolla',()=>{v.textContent='Bum bum fa il tamburo!';v.className='';v.style.cssText='color:#7443bd;font-weight:700';dopo(n,800)})}};
+ seq([n=>{say('Questa canzone ha un ritornello. Invece di riscriverlo, lo copiamo! Seleziona tutta la riga viola.');selez(p,p.w,0,4,fila,n,'Prendi tutta la riga viola, da BUM fino a TAMBURO.')},n=>{say('Ora clicca su Copia. Il computer se la ricorda!');a.chiedi('copia',()=>{nosel();n()})},in_(v1,'Clicca sulla prima riga vuota, poi su Incolla.'),in_(v2,'Ancora! Clicca sull\'altra riga vuota e incolla di nuovo.')])}},
+{id:'taglia',c:1,t:'Taglia e sposta',e:'✂️',im:'Taglia toglie la parola, Incolla la mette nel posto nuovo. Così sposti senza riscrivere.',q:['Per spostare una parola usi…','Taglia e poi Incolla','Solo Stampa','Solo Grassetto'],run(){
+ const a=wd('taglia','copia','incolla','annulla'),M=(w,t)=>n=>{a.pg.innerHTML='';const p=frase(a,w,'font-weight:800;color:#d5487b'),r=t.map(x=>frase(a,x)),v=el('p','vuo','',a.pg);say(`${w} è nel posto sbagliato, deve stare in fondo! Selezionala con un doppio clic.`);parola(p,0,()=>{tip('Adesso clicca su Taglia: la parola si stacca.');a.chiedi('taglia',()=>{p.textContent='';p.style.display='none';say('L\'hai in mano tu! Clicca sulla riga vuota in fondo e poi su Incolla.');goal('click',v);let f=0;clk(v,()=>{if(f++)return;v.innerHTML='<span class="cur"></span>';a.chiedi('incolla',()=>{v.className='';v.textContent=w;v.style.cssText='font-weight:800;color:#d5487b';dopo(n,1100)})})})})};
+ seq([M('FINE',['La volpe trova casa.','E dorme felice.']),M('Federico',['Cara nonna,','ti mando un bacio.'])])}},
+{id:'elenco',c:2,t:'La lista della spesa',e:'🛒',im:'l\'elenco mette un puntino davanti a ogni riga. Con Invio nasce un puntino nuovo.',q:['Nell\'elenco, come fai una riga nuova?','Premo Invio','Premo la S','Scuoto il mouse'],run(){
+ const a=wd('G','elenco','img'),P=['Latte','Pane','Mele'].map(t=>frase(a,t)),W=P.map(p=>p.w[0]);a.pg.classList.add('str');let q,t;
+ seq([n=>{say('Facciamo la lista della spesa! Seleziona le tre righe, da LATTE fino a MELE.');selez(a.pg,W,0,2,fila,n,'Parti da LATTE, tieni giù e scendi fino a MELE.')},n=>{say('Clicca su Elenco: compaiono i puntini.');a.chiedi('elenco',()=>{P.forEach(p=>p.classList.add('pun'));nosel();dopo(n,800)})},n=>{say('Manca l\'uva! Premi Invio per fare un puntino nuovo.');t=kb(a.ar);goal('key',null,'Enter');key=k=>{if(k!=='Enter')return sbaglio('Prima premi Invio.');key=null;t.remove();q=el('p','pun','',a.pg);n()}},n=>{say('Adesso scrivi UVA.');scriviPag(a,q,'UVA',n)}])}},
+{id:'immagine',c:2,t:'Metti una figura',e:'🖼️',im:'con Immagine metti una figura nella pagina. Tirando l\'angolo la fai grande o piccola.',q:['Che cosa tiri per ingrandire una figura?','L\'angolo','Il titolo','Il cavo del mouse'],run(){
+ const a=wd('G','elenco','img','stampa');frase(a,'Il mio animale','font-weight:800');let b;
+ seq([n=>{say('Una pagina con le figure è più bella! Clicca su Immagine.');a.chiedi('img',n)},n=>{say('Scegli la figura che ti piace.');galleria(a,'🖼️ Immagini',['🐶','🦊','🐢','🦜'].map(e=>[`<span style="font-size:84px;line-height:1.1">${e}</span>`,e]),e=>{b=el('div','abs fig',e,a.pg);n()})},
+ n=>{say('È piccolina! Prendi il quadratino nell\'angolo e tiralo fino al riquadro giallo.');const k=z=>{b.style.width=b.style.height=z+'px';b.style.fontSize=z*.78+'px'},X=40,Y=86,h=el('div','abs man','',a.pg),z=el('div','abs zon','',a.pg);k(90);h.style.left=X+90-16+'px';h.style.top=Y+90-16+'px';goal('drag',h,z);a.pg.addEventListener('pointermove',v=>{if(h.classList.contains('su'))k(Math.max(70,Math.min(270,(v.clientX-a.pg.getBoundingClientRect().left)/sc-X)))});
+  drag(h,{to:[z],on(){k(240);h.style.visibility=z.style.visibility='hidden';dopo(n,1000);return true}});h.addEventListener('pointerdown',()=>addEventListener('pointerup',()=>later(()=>{if(h.isConnected&&h.style.visibility!=='hidden')k(90)},0),{once:true}))}])}},
+{id:'errori',c:2,t:'La riga rossa',e:'〰️',im:'la riga rossa vuol dire: controlla questa parola. Con il tasto destro Word ti suggerisce come si scrive.',q:['Che cosa vuol dire la riga rossa sotto una parola?','Forse c\'è un errore','È una parola bella','Il computer è rotto'],run(){
+ const a=wd(),p=frase(a,'Oggi a squola ho fatto un qvadro con aqua e colori.','line-height:1.8');const s=(i,g,w1,w2)=>n=>{const e=p.w[i];say((touch?'Tieni premuto il dito':'Premi il tasto destro')+` sulla parola ${e.textContent} e scegli come si scrive bene.`);e.att=1;goal('ctx',e);ctx(e,()=>{if(a.querySelector('.men')||e.ok||!e.att)return;const m=el('div','men','',a);m.style.cssText='left:50%;bottom:20px;translate:-50% 0;width:300px';let b0;mix([g,w1,w2]).forEach(t=>{const b=clk(el('button','',t,m),()=>{if(t!==g)return sbaglio('No, non si scrive così. Riprova!');e.ok=1;m.remove();e.textContent=g;e.classList.remove('err');dopo(n,900)});if(t===g)b0=b});goal('click',b0)})};[2,6,8].forEach(i=>p.w[i].classList.add('err'));
+ seq([s(2,'scuola','squola','scola'),s(6,'quadro','cuadro','qvadro'),s(8,'acqua','aqua','accua')])}},
+{id:'stampa',c:2,t:'Salva e stampa',e:'🖨️',im:'prima salvi con un nome, così lo ritrovi. Poi, se ti serve sulla carta, lo stampi.',q:['Che cosa fai prima di stampare?','Salvo il lavoro','Cancello tutto','Spengo il computer'],run(){
+ let a=wd('salva','G','stampa'),nome='',w,c=1;frase(a,'Il mio drago','font-weight:800;text-align:center');frase(a,'È nero, vola veloce e ha paura dei topi.');
+ seq([n=>{say('La tua storia è finita. Clicca su Salva!');a.chiedi('salva',n)},
+ n=>{w=fin(a,'💾 Salva con nome','',{x:1,y:1,w:98,h:96});w.classList.add('gal');const f=el('div','foglio','',w.m);f.style.cssText='background:#eaf4f2;font-size:34px;min-height:66px;padding:8px 18px';kb(w.m);const o=el('button','btn','💾 Salva',w.m),m=()=>f.innerHTML=nome+'<span class="cur"></span>',g=()=>nome.length<3?goal('key',null,'BLU'[nome.length]):goal('click',o);m();say('Dai un nome al file e poi clicca su Salva.');const ok=()=>{if(nome.trim().length<2)return tip('Scrivi un nome di almeno due lettere.');key=null;w.remove();n()};key=k=>{if(k==='Backspace')nome=nome.slice(0,-1);else if(k==='Enter')return ok();else if(/^[\p{L}\d ]$/u.test(k)&&nome.length<10)nome+=k.toUpperCase();m();g()};clk(o,ok);g()},
+ n=>{a.querySelector('header').textContent='📘 '+nome+' – Word';say('Salvato! Guarda in alto: c\'è il nome. Ora clicca su Stampa.');a.chiedi('stampa',n)},
+ n=>{w=fin(a,'🖨️ Stampa','<div>Quante copie?</div>',{x:14,y:12,w:72,h:72});w.classList.add('gal');say('Una per te e una per la nonna: servono 2 copie. Poi clicca su Stampa.');const r=el('div','rig','',w.m),me=el('button','btn','–',r),nu=el('b','','1',r),pi=el('button','btn','+',r),st=el('button','btn','🖨️ Stampa',w.m);nu.style.fontSize='54px';const g=()=>{nu.textContent=c;goal('click',c<2?pi:c>2?me:st)};clk(me,()=>{c=Math.max(1,c-1);g()});clk(pi,()=>{c=Math.min(9,c+1);g()});clk(st,()=>c===2?n():sbaglio('Servono 2 copie!'));g()},
+ n=>{w.m.innerHTML='<div style="font-size:120px;line-height:1;z-index:2;position:relative">🖨️</div><div class="fo esce">🐉</div>';say('Bzzz, bzzz! La stampante mette la pagina sulla carta.');goal('wait');dopo(n,2600)}])}},
+{id:'celle',c:3,t:'Le celle di Excel',e:'📗',im:'Excel è un foglio a quadretti. Ogni quadretto è una cella e ha un nome: la lettera della colonna e il numero della riga.',q:['La cella B3 è…','Nella colonna B, riga 3','Nella colonna 3, riga B','Fuori dal foglio'],run(){
+ const a=xl([],{pad:false}),T=mix(['💎','🪙','👑','🗝️','🧭','🦜']);say('Questo è Excel: un foglio a quadretti. Giochiamo alla caccia al tesoro!');const P=['B2',...mix(['D4','A6','E1','C5','B7'])];goal('wait');dopo(()=>seq(P.map((c,i)=>n=>{say(i?`Cerca la cella ${c}.`:`Il primo tesoro è nella cella B2: scendi dalla lettera B fino alla riga 2 e clicca.`);a.cella(c,e=>{a.att(e);e.textContent=T[i];e.style.fontSize='30px';n()})})),2600)}},
+{id:'numeri',c:3,t:'Scrivi nelle celle',e:'🔢',im:'clicchi la cella, scrivi e premi Invio. Invio ti porta nella cella sotto.',q:['Dopo aver scritto in una cella, che cosa premi?','Invio','La X rossa','Niente, spengo'],run(){
+ const a=xl([]);a.dati({A1:'Animali',B1:'Quanti'});const X=[['🐔 Galline','8'],['🐮 Mucche','3'],['🐑 Pecore','12'],['🐷 Maiali','5']];X.forEach(([t],i)=>a.set('A'+(i+2),t));
+ seq([n=>{say('La fattoria ha bisogno di te! Clicca sulla cella B2, accanto alle galline.');a.cella('B2',()=>n())},...X.map(([t,v],i)=>n=>{say(`Quante sono? Scrivi ${v} e premi Invio.`);batti(a,'B'+(i+2),[...v],n)})])}},
+{id:'riempi',c:3,t:'Il quadratino magico',e:'✨',im:'se tiri il quadratino nell\'angolo della cella, Excel capisce la regola e continua da solo.',q:['Scrivi 1 e 2, poi tiri il quadratino. Che cosa esce?','3, 4, 5 e così via','Sempre 1','Un disegno'],run(){
+ const a=xl([],{pad:false});a.dati({A1:1,A2:2,B1:'Lun',C1:10,C2:20,D1:'Gen'});const s=(d,f,v,t,z)=>n=>{nosel();(z||[d]).forEach(c=>a.C[c].classList.add('sel'));say(t);riempi(a,d,f,v,n)};
+ seq([s('A2','A7',[3,4,5,6,7],'Qui c\'è scritto 1 e 2. Prendi il quadratino verde nell\'angolo e tiralo giù fino ad A7.',['A1','A2']),s('B1','B7',['Mar','Mer','Gio','Ven','Sab','Dom'],'Funziona anche con i giorni! Tira il quadratino di LUN fino a B7.'),s('C2','C7',[30,40,50,60,70],'10, 20… e poi? Tira giù fino a C7.',['C1','C2']),s('D1','D7',['Feb','Mar','Apr','Mag','Giu','Lug'],'E con i mesi! Tira GEN fino a D7.')])}},
+{id:'pixel',c:3,t:'Disegna con le celle',e:'❤️',im:'le celle si possono colorare. Con tanti quadretti colorati nasce un disegno: si chiama pixel art.',q:['Nella pixel art il disegno è fatto di…','Tanti quadretti','Tante lettere','Un filo solo'],run(){
+ const a=xl(['G','secchio','somma'],{pad:false}),M=['.#.#.','#####','#####','.###.','..#..'],V=new Set;M.forEach((r,y)=>[...r].forEach((c,x)=>c==='#'&&V.add('ABCDE'[x]+(y+1))));const N=V.size;const mo=el('div','mod','<b>Modello</b><div>'+M.join('').replace(/./g,c=>`<i${c==='#'?' class="p"':''}></i>`)+'</div>',a.m);
+ seq([n=>{say('Facciamo un cuore con le celle! Prendi il secchiello del colore.');a.chiedi('secchio',n)},n=>{say('Guarda il modello e clicca le stesse celle. Ogni clic colora un quadretto!');const g=()=>goal('click',a.C[[...V][0]]);a.cw=null;a.tocca=e=>{if(fine||e.ok)return;if(!V.has(e.n))return sbaglio(`La cella ${e.n} nel modello è bianca.`);e.ok=1;V.delete(e.n);e.style.background='#e23b4e';nota(600+(N-V.size)*30,.08);$('#pr i').style.width=50+50*(N-V.size)/N+'%';V.size?g():dopo(n,700)};g()}])}},
+{id:'formula',c:4,t:'La prima formula',e:'🟰',im:'una formula inizia sempre con l\'uguale. Poi clicchi le celle e metti il segno: il conto lo fa Excel.',q:['Con quale segno inizia una formula?','Con l\'uguale','Con il punto','Con la chiocciola'],run(){
+ const a=xl([]);const s=(r,x,y,t)=>n=>{a.dati({['A'+r]:x,['B'+r]:y});say(t);a.cella('C'+r,()=>{tip('Ora: uguale, clicca il primo numero, più, clicca il secondo numero, Invio.');batti(a,'C'+r,['=','@A'+r,'+','@B'+r],()=>{tip(`${x} più ${y} fa ${x+y}. L'ha calcolato Excel!`);dopo(n,2300)})})};
+ seq([s(1,4,3,'Excel sa fare i conti! Clicca sulla cella C1, dove va il risultato.'),s(3,20,15,'Un\'altra! Clicca sulla cella C3.'),s(5,125,250,'Numeri grandi? Per Excel è uguale! Clicca sulla cella C5.')])}},
+{id:'segni',c:4,t:'Più, meno, per, diviso',e:'✖️',im:'nei conti di Excel per si scrive con l\'asterisco e diviso si scrive con la barra.',q:['In Excel, come si scrive per?','Con l\'asterisco *','Con la lettera X','Con il punto'],run(){
+ const a=xl([]);const s=(r,x,o,y,t)=>n=>{a.dati({['A'+r]:x,['B'+r]:y});say(t);a.cella('C'+r,()=>batti(a,'C'+r,['=','@A'+r,o,'@B'+r],()=>{tip('Il risultato è '+a.C['C'+r].v+'!');dopo(n,2000)}))};
+ seq([s(1,10,'-',4,'Avevi 10 biscotti e ne hai mangiati 4. Clicca su C1 e fai la formula con il meno.'),s(3,3,'*',5,'3 scatole con 5 matite. Clicca su C3 e usa l\'asterisco: vuol dire per.'),s(5,12,'/',4,'12 caramelle per 4 amici. Clicca su C5 e usa la barra: vuol dire diviso.')])}},
+{id:'somma',c:4,t:'La magia di SOMMA',e:'🧮',im:'SOMMA aggiunge tutti i numeri di una colonna in un colpo solo. Il suo simbolo è Σ.',q:['Che cosa fa SOMMA?','Aggiunge tanti numeri insieme','Cancella i numeri','Cambia colore'],run(){
+ const a=xl(['G','somma','grafico']);const s=(c,r,v,t)=>n=>{v.forEach((x,i)=>a.set(c+(i+1),x));const d=c+(r+1),T=v.reduce((p,q)=>p+q);say(t);a.cella(d,e=>{a.att(e);tip('Adesso clicca su Somma, il bottone con il simbolo Σ.');a.chiedi('somma',()=>{const f=`=SOMMA(${c}1:${c}${r})`;v.forEach((x,i)=>a.C[c+(i+1)].classList.add('sel'));e.textContent=f;a.fb.lastChild.textContent=f;tip(`${f} vuol dire: somma da ${c}1 fino a ${c}${r}. Premi Invio!`);goal('key',null,'Enter');key=k=>{if(k!=='Enter')return sbaglio('Premi Invio.');key=null;nosel();a.set(d,T,f);a.att(e);dopo(n,1500)}})})};
+ seq([s('A',4,[2,5,3,10],'Quanto fa tutta la colonna? Clicca sulla cella A5, sotto i numeri.'),s('C',6,[12,7,30,1,25,5],'Adesso una colonna più lunga. Clicca sulla cella C7.')])}},
+{id:'cambia',c:4,t:'Cambia un numero',e:'🍕',im:'se cambi un numero, la formula rifà il conto da sola. Non devi calcolare di nuovo.',q:['Cambi un numero e c\'è una SOMMA. Che cosa succede?','Il totale cambia da solo','Devo rifare tutto','Excel si chiude'],run(){
+ const a=xl([]);a.dati({A1:'Merenda',B1:'Euro',A2:'🍕 Pizza',A3:'🥤 Succo',A4:'🍦 Gelato',A6:'Totale',B2:8,B3:3,B4:2});const tot=()=>{a.set('B6',+a.C.B2.v+ +a.C.B3.v+ +a.C.B4.v,'=SOMMA(B2:B4)').style.cssText='background:#fff3b8;font-weight:800'};tot();
+ const s=(c,v,t,f)=>n=>{say(t);a.cella(c,()=>batti(a,c,[...v],()=>{tot();a.C.B6.classList.add('sel');tip(f);dopo(()=>{nosel();n()},3000)}))};
+ seq([s('B2','6','In B6 c\'è una SOMMA. Oggi la pizza costa meno: clicca su B2, scrivi 6 e premi Invio. Guarda il totale!','Il totale è sceso da 13 a 11, da solo!'),s('B3','5','Il succo adesso costa 5. Clicca su B3, scrivi 5 e premi Invio.','Il totale è salito a 13!'),
+ n=>{say('Hai 15 euro. Pizza e succo fanno 11. Quanto può costare il gelato? Clicca su B4 e scrivilo.');const f=()=>a.cella('B4',e=>{a.att(e);let b='';const m=()=>{e.innerHTML=b+'<span class="cur"></span>';a.fb.lastChild.textContent=b};m();const g=()=>goal('key',null,()=>b==='4'?'Enter':b?'Backspace':'4');g();key=k=>{if(/\d/.test(k)&&b.length<2)b+=k;else if(k==='Backspace')b=b.slice(0,-1);else if(k==='Enter'&&b){key=null;a.set('B4',+b);tot();if(+b===4){tip('11 più 4 fa 15. Giusto!');dopo(n,1800)}else{sbaglio(`Così il totale fa ${a.C.B6.v}. Deve fare 15: riprova!`);f()}return}m();g()}});f()}])}},
+{id:'ordina',c:5,t:'Metti in ordine',e:'🏅',im:'Excel mette in ordine nomi e numeri con un clic, anche se sono tantissimi.',q:['Vuoi vedere chi ha più punti. Come ordini?','Dal numero più grande','Dalla A alla Z','A caso'],run(){
+ const a=xl(['G','az','za','somma'],{pad:false});let D=[['Teo',35],['Anna',50],['Leo',20],['Sara',65],['Bruno',40]];const m=()=>D.forEach((r,i)=>{a.set('A'+(i+2),r[0]);a.set('B'+(i+2),r[1])});a.dati({A1:'Nome',B1:'Punti'});['A1','B1'].forEach(c=>a.C[c].style.cssText='background:#d8f0dc;font-weight:800');m();
+ seq([n=>{say('Ecco i punti della gara. Metti i nomi in ordine alfabetico: clicca sul bottone A Z.');a.chiedi('az',()=>{D.sort((x,y)=>x[0]<y[0]?-1:1);m();dopo(n,1300)})},n=>{say('Adesso la classifica: clicca su Dal più grande, così chi ha più punti va in alto.');a.chiedi('za',()=>{D.sort((x,y)=>y[1]-x[1]);m();dopo(n,1000)})},n=>{say('Chi ha vinto? Clicca sul suo nome.');a.cella('A2',e=>{e.textContent='🏆 Sara';dopo(n,1000)})},n=>{say('E chi ha meno punti? Clicca sul suo nome.');a.cella('A6',()=>n())}])}},
+{id:'grafico',c:5,t:'Il grafico',e:'📊',im:'il grafico trasforma i numeri in un disegno. La colonna più alta è il numero più grande.',q:['Nel grafico, la colonna più alta è…','Il numero più grande','Il numero più piccolo','Un errore'],run(){
+ const a=xl(['G','somma','grafico'],{c:4,r:6,pad:false}),F=[['🍓 Fragole',5],['🍎 Mele',3],['🍌 Banane',8],['🍇 Uva',6]],Q=['#e23b4e','#58a83a','#ffc21f','#7443bd'];F.forEach(([t,v],i)=>{a.set('A'+(i+1),t);a.set('B'+(i+1),v)});
+ const tocca=(w,i,t)=>n=>{say(t);const B=w().querySelectorAll('[data-i]');w().vo=i;w().go=n;goal('click',B[i])};let w;
+ seq([n=>{say('Ecco la frutta preferita della classe. Seleziona tutti i dati: trascina da A1 fino a B4.');selez(a.g,a.list,a.ix('A1'),a.ix('B4'),a.rett,n,'Parti da A1, tieni giù e arriva fino a B4, in basso a destra.')},n=>{say('Clicca su Grafico.');a.chiedi('grafico',n)},
+ n=>{say('Scegli il grafico a colonne.');galleria(a,'📊 Grafico',[['<svg width="120" height="90"><path d="M20 86V46M60 86V16M100 86V34" stroke="#2f9e57" stroke-width="24"/></svg><br>Colonne',1],[`<div style="width:90px;height:90px;border-radius:50%;margin:auto;background:${torta([5,3,8],Q)}"></div>Torta`,2,'Questa è la torta, bella anche lei! Ma adesso scegli le colonne.']],()=>{w=fin(a,'📊 Frutta preferita','<div class="gra4">'+F.map(([t,v],i)=>`<button data-i="${i}"><b>${v}</b><span style="height:${v*9}%;background:${Q[i]}"></span>${t}</button>`).join('')+'</div>',{x:5,y:5,w:90,h:88});w.classList.add('gal');w.querySelectorAll('[data-i]').forEach(b=>clk(b,()=>{if(w.vo==null)return;if(+b.dataset.i!==w.vo)return sbaglio('Guarda bene quanto sono alte le colonne!');w.vo=null;w.go()}));n()})},
+ tocca(()=>w,2,'I numeri sono diventati un disegno! Qual è la frutta preferita? Clicca la colonna più alta.'),tocca(()=>w,1,'E quella che piace di meno? Clicca la colonna più bassa.')])}},
+{id:'quale',c:5,t:'Word o Excel?',e:'🤔',im:'per scrivere usi Word. Per numeri, tabelle e conti usi Excel.',q:['Devi fare la somma dei soldi del salvadanaio. Che cosa usi?','Excel','Word','Il cestino'],run(){
+ S.style.background='linear-gradient(#dcebfb,#dcf3df)';const c=el('div','col'),b=el('div','',null,c),r=el('div','rig','',c);b.style.cssText='background:#fff;border-radius:22px;padding:22px;font-weight:700;font-size:32px;line-height:1.3;width:92%;min-height:190px;display:grid;place-items:center';let w=-1,go;const B=[['📘','Word'],['📗','Excel']].map(([e,t],i)=>{const k=clk(el('button','btn',`<div style="font-size:84px;line-height:1.1">${e}</div>${t}`,r),()=>{if(w<0)return;if(i!==w)return sbaglio(w?'Qui ci sono numeri e conti!':'Qui c\'è da scrivere!');w=-1;tip('Giusto!');bene();dopo(go,1000)});k.style.width='200px';return k});
+ seq(mix([['💌','Una lettera alla nonna',0],['📖','Una storia di pirati',0],['🎂','L\'invito per la festa',0],['📰','Il giornalino della classe',0],['💰','I soldi del salvadanaio',1],['⚽','I punti del campionato',1],['🌡️','La temperatura di ogni giorno, con il grafico',1],['🛒','Quanto costa tutta la spesa',1]]).map(([e,t,i])=>n=>{say('Che cosa usi: Word o Excel?');b.innerHTML=`<div><div style="font-size:70px;line-height:1.1">${e}</div>${t}</div>`;w=i;go=n;goal('click',B[i])}))}},
+{id:'finale',c:5,t:'La grande festa',e:'🏆',im:'tutto! Sai scrivere con Word e fare i conti con Excel. Ecco il tuo diploma.',q:['Quale coppia è giusta?','Word per scrivere, Excel per i conti','Word per i conti, Excel per cantare','Sono uguali'],run(){
+ let a,p,nome='';
+ seq([n=>{const c=el('div','col','<b style="font-size:32px">Come ti chiami?</b>'),f=el('div','foglio','',c);S.style.background='#cfe9ea';kb(c);const o=el('button','btn','Entra',c),m=()=>f.innerHTML=nome+'<span class="cur"></span>',g=()=>goal('key',null,nome.length<3?'TEO'[nome.length]:'Enter');m();say('Organizziamo una festa! Prima scrivi il tuo nome e premi Invio.');const ok=()=>{if(nome.trim().length<2)return tip('Scrivi il tuo nome.');key=null;SAVE.nome=nome.trim();salva();n()};key=k=>{if(k==='Backspace')nome=nome.slice(0,-1);else if(k==='Enter')return ok();else if(/^[\p{L}\d ]$/u.test(k)&&nome.length<14)nome+=k.toUpperCase();m();g()};clk(o,ok);g()},
+ n=>{a=xl(['G','somma','grafico']);a.dati({A1:'Festa',B1:'Euro',A2:'🍕 Pizze',B2:20,A3:'🥤 Bibite',B3:8,A4:'🎂 Torta',A5:'Totale'});say('Quanto costa la festa? La torta costa 15 euro. Clicca su B4, scrivi 15 e premi Invio.');a.cella('B4',()=>batti(a,'B4',['1','5'],n))},
+ n=>{say('Adesso il totale. Clicca su B5, poi sul bottone Somma, poi premi Invio.');a.cella('B5',e=>{a.att(e);a.chiedi('somma',()=>{e.textContent='=SOMMA(B2:B4)';['B2','B3','B4'].forEach(c=>a.C[c].classList.add('sel'));goal('key',null,'Enter');key=k=>{if(k!=='Enter')return sbaglio('Premi Invio.');key=null;nosel();a.set('B5',43,'=SOMMA(B2:B4)');a.att(e);dopo(n,1400)}})})},
+ n=>{a=wd('G','cen','img','salva');p=el('p','',null,a.pg);say('43 euro, bravissimo! Ora apriamo Word per l\'invito. Scrivi FESTA.');scriviPag(a,p,'FESTA',n)},
+ n=>{p.remove();p=frase(a,'FESTA','font-size:1.5em');frase(a,'Sabato a casa di '+SAVE.nome.replace(/[<>&]/g,''));say('Il titolo deve farsi notare. Doppio clic su FESTA, poi Grassetto.');parola(p,0,()=>a.chiedi('G',()=>{p.style.fontWeight=800;n()}))},
+ n=>{say('Adesso mettilo al centro.');a.chiedi('cen',()=>{p.style.textAlign='center';nosel();n()})},
+ n=>{say('Aggiungi una figura allegra: clicca su Immagine e scegli.');a.chiedi('img',()=>galleria(a,'🖼️ Immagini',['🎈','🎂','🐉','🥳'].map(e=>[`<span style="font-size:84px;line-height:1.1">${e}</span>`,e]),e=>{const f=el('p','',e.repeat(3),a.pg);f.style.cssText='text-align:center;font-size:84px;line-height:1.2';n()}))},
+ n=>{say('Ultima cosa, la più importante: salva!');a.chiedi('salva',()=>dopo(n,700))}])}}
+];
+/* comandi fissi */
+$('#lista').onclick=mappa;$('#rileggi').onclick=()=>{const v=voce;voce=true;parla(testo);voce=v};$('#aiuto').onclick=()=>{mostra();attesa()};
+const ico2=()=>{$('#audio').textContent=muto?'🔇':'🔊';$('#voce').textContent=voce?'🗣️ Sì':'🗣️ No'};$('#audio').onclick=()=>{muto=!muto;ico2();tic()};$('#voce').onclick=()=>{voce=!voce;SAVE.voce=voce?1:0;salva();if(voce){if(cur>=0)parla(testo)}else zitto();ico2()};ico2();
+addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';attesa()},true);S.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pagehide',zitto);document.fonts?.ready.then(fit);
+mappa();
+</script>
+</body>
+</html>
